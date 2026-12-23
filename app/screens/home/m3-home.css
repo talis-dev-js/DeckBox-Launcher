@@ -1,0 +1,245 @@
+/* M3-068 · Главная (oh-*) в Material 3.
+   Слой над home.css, включается атрибутом html[data-m3].
+   Все правила начинаются с «html[data-m3] #ohRoot»: это перебивает
+   «#ohRoot button { background: none }» из home.css.
+   !important стоит только там, где его же ставит home.css (кнопки, виджеты,
+   пилюли, кольцо фокуса); уйдёт вместе со старым слоем. */
+
+.m3-glance { display: none; }
+
+html[data-m3] #ohRoot {
+  --m3h-ease: var(--md-sys-motion-easing-emphasized-decelerate, cubic-bezier(.05, .7, .1, 1));
+  --m3h-dur: var(--md-sys-motion-duration-medium1, 250ms);
+  --m3h-fast: var(--md-sys-motion-duration-short3, 150ms);
+}
+
+/* ── At a Glance: приветствие и дата ── */
+html[data-m3] #ohRoot .m3-glance {
+  display: grid; gap: .1rem; padding: 1rem 4vw 0;
+}
+html[data-m3] #ohRoot .m3-glance-greet {
+  font-size: var(--md-sys-typescale-title-small-size);
+  line-height: var(--md-sys-typescale-title-small-line);
+  font-weight: var(--md-sys-typescale-title-small-weight);
+  letter-spacing: var(--md-sys-typescale-title-small-tracking);
+  color: var(--md-sys-color-on-surface-variant);
+}
+html[data-m3] #ohRoot .m3-glance-date {
+  display: block;
+  font-size: var(--md-sys-typescale-headline-medium-size);
+  line-height: var(--md-sys-typescale-headline-medium-line);
+  font-weight: var(--md-sys-typescale-headline-medium-weight);
+  letter-spacing: var(--md-sys-typescale-headline-medium-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+html[data-m3] #ohRoot .m3-glance-date::first-letter { text-transform: uppercase; }
+
+/* ── hero ── */
+html[data-m3] #ohRoot .oh-copy {
+  width: min(44rem, 100%); gap: .7rem; padding: 1.5rem 1.75rem;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container) 90%, transparent);
+  box-shadow: var(--md-sys-elevation-level1);
+}
+html[data-m3] #ohRoot .oh-kicker {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  backdrop-filter: none;
+  padding: .3rem 1rem;
+  font-size: var(--md-sys-typescale-label-large-size);
+  line-height: var(--md-sys-typescale-label-large-line);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+html[data-m3] #ohTitle {
+  font-size: clamp(2.25rem, 3.8vw, 4rem); line-height: 1.12;
+  font-weight: 700; letter-spacing: -.02em;
+  color: var(--md-sys-color-on-surface);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+html[data-m3] #ohRoot .oh-tags {
+  min-height: 0; color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+html[data-m3] #ohRoot .oh-tags:empty { display: none; }
+html[data-m3] #ohDescription {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-large-size);
+  line-height: var(--md-sys-typescale-body-large-line);
+  letter-spacing: var(--md-sys-typescale-body-large-tracking);
+  -webkit-line-clamp: 2;
+}
+html[data-m3] #ohRoot .oh-actions { gap: .75rem; margin-top: .4rem; }
+
+/* filled */
+html[data-m3] #ohRoot .oh-primary {
+  height: 3.5rem; padding: 0 2rem !important; gap: .6rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: 600; letter-spacing: var(--md-sys-typescale-label-large-tracking);
+}
+/* filled tonal */
+html[data-m3] #ohRoot .oh-circle {
+  width: 3.5rem; height: 3.5rem; border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container);
+  backdrop-filter: none;
+}
+
+/* ── заголовки рядов ── */
+html[data-m3] #ohRoot .oh-row-head h2 {
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
+  font-weight: var(--md-sys-typescale-title-large-weight);
+  letter-spacing: var(--md-sys-typescale-title-large-tracking);
+  color: var(--md-sys-color-on-surface);
+}
+html[data-m3] #ohRoot .oh-row-head small {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+/* приветствие и дата теперь в At a Glance */
+html[data-m3] #ohRoot .oh-screen .oh-row-head small { display: none; }
+
+/* ── карточки «Продолжить» ── */
+html[data-m3] #ohRoot .oh-card {
+  --tint: var(--md-sys-color-primary);
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: color-mix(in srgb, var(--tint) 16%, var(--md-sys-color-surface-container-high));
+  color: var(--md-sys-color-on-surface);
+  box-shadow: none;
+  transition: transform var(--m3h-dur) var(--m3h-ease), box-shadow var(--m3h-dur) var(--m3h-ease), opacity var(--m3h-fast) linear;
+}
+html[data-m3] #ohRoot .oh-card.oh-youtube { --tint: #ff2d3d; }
+html[data-m3] #ohRoot .oh-card.oh-twitch  { --tint: #9146ff; }
+html[data-m3] #ohRoot .oh-card strong {
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+}
+html[data-m3] #ohRoot .oh-card:not(:has(.oh-img:not([hidden]))) .oh-shade { display: none; }
+html[data-m3] #ohRoot .oh-card:has(.oh-img:not([hidden])) strong { color: #fff; }
+/* иконка в круглой маске */
+html[data-m3] #ohRoot .oh-card .oh-sym { inset: 0 0 2.2rem 0; }
+html[data-m3] #ohRoot .oh-card .oh-sym svg {
+  width: 3.5rem; height: 3.5rem; padding: .9rem; box-sizing: border-box;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: color-mix(in srgb, var(--tint) 30%, var(--md-sys-color-surface-container-highest));
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ── приложения ── */
+html[data-m3] #ohRoot .oh-ico {
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: color-mix(in srgb, hsl(var(--h, 210) 65% 55%) 30%, var(--md-sys-color-surface-container-highest));
+  color: var(--md-sys-color-on-surface);
+  box-shadow: none;
+  transition: transform var(--m3h-dur) var(--m3h-ease), box-shadow var(--m3h-dur) var(--m3h-ease);
+}
+html[data-m3] #ohRoot .oh-app-all .oh-ico {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  backdrop-filter: none;
+}
+html[data-m3] #ohRoot .oh-name {
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+  color: var(--md-sys-color-on-surface);
+}
+
+/* ── постеры ── */
+html[data-m3] #ohRoot .oh-cover {
+  border-radius: var(--md-sys-shape-corner-large-increased);
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: none;
+  transition: transform var(--m3h-dur) var(--m3h-ease), box-shadow var(--m3h-dur) var(--m3h-ease);
+}
+
+/* ── «Устройство» ── */
+html[data-m3] #ohRoot .oh-status { gap: 1rem; }
+html[data-m3] #ohRoot .oh-widget {
+  gap: .75rem; padding: 1.5rem !important;
+  border-radius: var(--md-sys-shape-corner-extra-large);
+  background: var(--md-sys-color-surface-container) !important;
+  color: var(--md-sys-color-on-surface);
+  backdrop-filter: none;
+  box-shadow: none !important;
+}
+html[data-m3] #ohRoot .oh-wt {
+  gap: .75rem; color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+html[data-m3] #ohRoot .oh-wt svg {
+  flex: none; width: 2.5rem; height: 2.5rem; padding: .6rem; box-sizing: border-box;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+html[data-m3] #ohRoot .oh-widget h2 {
+  font-size: var(--md-sys-typescale-headline-small-size);
+  line-height: var(--md-sys-typescale-headline-small-line);
+  font-weight: var(--md-sys-typescale-headline-small-weight);
+  letter-spacing: var(--md-sys-typescale-headline-small-tracking);
+}
+html[data-m3] #ohRoot .oh-widget p {
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+/* ── быстрые переходы ── */
+html[data-m3] #ohRoot .oh-quick { gap: .75rem; }
+html[data-m3] #ohRoot .oh-pill {
+  height: 3.5rem; padding: 0 1.5rem !important; gap: .6rem;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high) !important;
+  color: var(--md-sys-color-on-surface);
+  backdrop-filter: none;
+  font-size: var(--md-sys-typescale-label-large-size);
+  font-weight: var(--md-sys-typescale-label-large-weight);
+}
+
+/* ── state layer ── */
+html[data-m3] #ohRoot :is(.oh-primary, .oh-circle, .oh-pill, .oh-widget) { position: relative; }
+html[data-m3] #ohRoot :is(.oh-primary, .oh-circle, .oh-pill, .oh-widget)::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: currentColor; opacity: 0; pointer-events: none;
+  transition: opacity var(--m3h-fast) linear;
+}
+html[data-m3] #ohRoot :is(.oh-primary, .oh-circle, .oh-pill, .oh-widget):hover::before {
+  opacity: var(--md-sys-state-hover-opacity);
+}
+html[data-m3] #ohRoot :is(.oh-primary, .oh-circle, .oh-pill, .oh-widget).focused::before {
+  opacity: var(--md-sys-state-focus-opacity);
+}
+html[data-m3] #ohRoot :is(.oh-primary, .oh-circle, .oh-pill, .oh-widget):active::before {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+
+/* ── фокус (зеркало правил home.css с data-m3 вместо data-ou) ── */
+html[data-m3] body.oh-home #ohRoot :is(.oh-card, .oh-primary, .oh-circle, .oh-widget, .oh-pill).focused {
+  outline: 3px solid var(--md-sys-color-primary) !important;
+  outline-offset: 3px !important; z-index: 3;
+}
+html[data-m3] body.oh-home #ohRoot .oh-card.focused {
+  transform: scale(1.04); box-shadow: var(--md-sys-elevation-level3);
+}
+html[data-m3] body.oh-home #ohRoot :is(.oh-primary, .oh-circle, .oh-pill).focused { transform: scale(1.03); }
+html[data-m3] body.oh-home #ohRoot .oh-widget.focused { transform: scale(1.02); }
+html[data-m3] body.oh-home #ohRoot .oh-app.focused .oh-ico,
+html[data-m3] body.oh-home #ohRoot .oh-poster.focused .oh-cover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px var(--md-sys-color-background), 0 0 0 6px var(--md-sys-color-primary);
+}
+
+/* ── классы размера окна ── */
+@media (max-width: 839px) {
+  html[data-m3] #ohRoot .oh-status { grid-template-columns: 1fr; }
+}
+@media (max-width: 599px) {
+  html[data-m3] #ohRoot .oh-copy { padding: 1.25rem; }
+  html[data-m3] #ohRoot .m3-glance { padding-top: .5rem; }
+}

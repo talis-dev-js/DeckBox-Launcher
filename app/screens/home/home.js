@@ -259,6 +259,11 @@ window.LivingHome = (() => {
 
                 <div class="oh-screen">
 
+                    <div class="m3-glance">
+                        <span class="m3-glance-greet">${greeting()}</span>
+                        <span class="m3-glance-date">${esc(date)}</span>
+                    </div>
+
                     <section class="oh-hero">
                         <div class="oh-copy" id="ohCopy">
                             <div class="oh-kicker" id="ohLabel">DeckBox</div>
