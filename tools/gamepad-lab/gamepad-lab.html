@@ -1,0 +1,231 @@
+
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeckBox Gamepad Lab</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at top,#243345,transparent 65%),
+        #10141c;
+    color: #f2f5fc;
+    font-family: system-ui,sans-serif;
+    display: grid;
+    place-items: center;
+}
+
+main {
+    width: min(94vw,1100px);
+    padding: 3vh 2vw;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+h1 {
+    font-size: clamp(1.7rem,3vw,3rem);
+    letter-spacing: -.055em;
+    margin: 0;
+}
+
+#device {
+    color: #b8d2fb;
+    font-size: 1.1rem;
+    margin: 1.2rem 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.panel {
+    background: #ffffff09;
+    border: 1px solid #ffffff16;
+    border-radius: 24px;
+    padding: 1.2rem;
+}
+
+h2 {
+    font-size: 1.1rem;
+    margin: 0 0 1rem;
+    font-weight: 600;
+}
+
+.sticks {
+    display: flex;
+    justify-content: space-around;
+    gap: 1rem;
+    text-align: center;
+}
+
+.stick {
+    width: clamp(100px,15vw,170px);
+    aspect-ratio: 1;
+    border: 2px solid #ffffff28;
+    border-radius: 50%;
+    background:
+        linear-gradient(#ffffff15,#ffffff15) center/1px 100% no-repeat,
+        linear-gradient(#ffffff15,#ffffff15) center/100% 1px no-repeat,
+        #111721;
+    position: relative;
+}
+
+.dead {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 20%;
+    height: 20%;
+    border: 1px dashed #ffffff45;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+}
+
+.dot {
+    width: 16px;
+    height: 16px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    background: #b4d4ff;
+    border-radius: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 14px #8bbcff55;
+}
+
+#buttons {
+    display: grid;
+    grid-template-columns: repeat(5,minmax(0,1fr));
+    gap: .55rem;
+}
+
+.key {
+    min-height: 2.8rem;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    border: 1px solid #ffffff14;
+    background: #ffffff08;
+    font-size: .9rem;
+    font-weight: 650;
+    text-align: center;
+}
+
+.key.on {
+    background: #b4d4ff;
+    color: #10141c;
+}
+
+.value {
+    color: #b0bdcf;
+    font-variant-numeric: tabular-nums;
+    font-size: .9rem;
+}
+
+.track {
+    height: .85rem;
+    border-radius: 999px;
+    background: #ffffff10;
+    overflow: hidden;
+    margin: .7rem 0 1rem;
+}
+
+.fill {
+    height: 100%;
+    width: 0;
+    background: #afcdf8;
+    border-radius: 999px;
+}
+
+footer {
+    margin-top: 1rem;
+    color: #a4b2c6;
+    text-align: center;
+}
+
+@media(max-width:750px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+    <h1>Gamepad Lab</h1>
+    <strong>DeckBox</strong>
+</header>
+
+<div id="device">Нажмите кнопку на геймпаде</div>
+
+<div class="grid">
+    <section class="panel">
+        <h2>Аналоговые стики</h2>
+
+        <div class="sticks">
+            <div>
+                <div class="stick">
+                    <div class="dead"></div>
+                    <div id="left" class="dot"></div>
+                </div>
+                <p>Левый</p>
+                <div id="lv" class="value">0.00 / 0.00</div>
+            </div>
+
+            <div>
+                <div class="stick">
+                    <div class="dead"></div>
+                    <div id="right" class="dot"></div>
+                </div>
+                <p>Правый</p>
+                <div id="rv" class="value">0.00 / 0.00</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Кнопки</h2>
+        <div id="buttons"></div>
+    </section>
+
+    <section class="panel">
+        <h2>Аналоговые триггеры</h2>
+
+        <div id="ltv">LT — 0%</div>
+        <div class="track"><div id="lt" class="fill"></div></div>
+
+        <div id="rtv">RT — 0%</div>
+        <div class="track"><div id="rt" class="fill"></div></div>
+    </section>
+
+    <section class="panel">
+        <h2>Состояние контроллера</h2>
+        <p id="mapping">Ожидание подключения</p>
+        <p id="axes">Количество осей: —</p>
+        <p id="drift">Отклонение стиков: —</p>
+        <p id="count">Подключено: 0</p>
+    </section>
+</div>
+
+<footer>
+    Проверьте все кнопки и отпустите стики для оценки отклонения.
+</footer>
+</main>
+<script src="gamepad-lab.js"></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+/* ONEUI-026 · остров. Первая часть переписана из nothing/island-tv.css
+   (html[data-nd] -> html[data-ou]), вторая часть: One UI-правки. */
+
+/* ISLAND-010 · DeckBox: остров для дивана и большого экрана
+   Всё в em. Масштаб панели: меняй font-size в первом правиле.
+   Скругление: --ic-r. */
+
+html[data-ou] #island {
+  font-size: clamp(16px, 1.25vw, 32px);
+  --ic-bg: #0d0d0e;
+  --ic-card: #1a1a1c;
+  --ic-card-hi: #26262a;
+  --ic-line: rgb(255 255 255 / .09);
+  --ic-dim: #9a9a9f;
+  --ic-r: 1.1em;
+  --nd-island-h: 2.7em;
+  --nd-mascot-w: 2.2em;
+  --nd-mascot-h: 1.9em;
+  width: clamp(17em, 26vw, 24em);
+}
+html[data-ou] #island #islandLabel { font-size: 1.05em; }
+html[data-ou] #island #islandExtra { font-size: .85em; }
+
+/* ── открытая панель ───────────────────────────────── */
+html[data-ou] #island.open {
+  width: min(94vw, 31em);
+  background: var(--ic-bg) !important;
+  border: 1px solid var(--ic-line) !important;
+  border-radius: 1.5em !important;
+}
+html[data-ou] #island.open #islandContent {
+  max-height: calc(100vh - 6em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+html[data-ou] #island .cc.cc-tv {
+  display: grid;
+  gap: 1.1em;
+  padding: 1.1em 1.3em 1.2em;
+  font-size: 1em;
+  border-top: 1px solid var(--ic-line);
+}
+
+/* шапка */
+html[data-ou] #island .cc-tv .cc-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 1em;
+}
+html[data-ou] #island .cc-tv .cc-head-text { display: grid; gap: .25em; }
+html[data-ou] #island .cc-tv .cc-clock {
+  font-family: "Inter", system-ui, sans-serif !important;
+  font-size: 2.6em; font-weight: 700; line-height: 1;
+  letter-spacing: -.02em !important;
+  font-variant-numeric: tabular-nums;
+}
+html[data-ou] #island .cc-tv .cc-date { color: var(--ic-dim); font-size: .9em; }
+
+html[data-ou] #island .cc-tv .cc-head .cc-tile {
+  flex: none; width: 3.4em; height: 3.4em; min-height: 0;
+  padding: 0 !important;
+  background: var(--ic-card) !important;
+  border: 0 !important;
+  border-radius: var(--ic-r) !important;
+  color: #fff;
+}
+html[data-ou] #island .cc-tv .cc-head .cc-tile svg { width: 1.5em; height: 1.5em; }
+html[data-ou] #island .cc-tv .cc-head .cc-tile .cc-tile-text {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+html[data-ou] #island .cc-tv .cc-head .cc-tile { position: relative; }
+html[data-ou] #island .cc-tv .cc-head .cc-tile:is(.focused, :focus-visible) {
+  outline: 3px solid #fff !important; outline-offset: 3px !important;
+  background: var(--ic-card-hi) !important;
+}
+
+/* слайдеры */
+html[data-ou] #island .cc-tv .cc-sliders { display: grid; gap: .7em; }
+html[data-ou] #island .cc-tv .cc-slider {
+  display: grid !important; gap: .8em;
+  padding: .9em 1.1em !important;
+  background: var(--ic-card) !important;
+  border: 0 !important;
+  border-radius: var(--ic-r) !important;
+}
+html[data-ou] #island .cc-tv .cc-slider-head {
+  display: flex; align-items: center; gap: .7em;
+  margin: 0; font-size: 1em; color: #fff;
+}
+html[data-ou] #island .cc-tv .cc-slider-head svg { width: 1.4em; height: 1.4em; }
+html[data-ou] #island .cc-tv .cc-slider-value {
+  margin-left: auto; font-size: 1.1em; font-weight: 700; color: #fff;
+}
+html[data-ou] #island .cc-tv .cc-slider-sub { display: none !important; }
+
+html[data-ou] #island .cc-tv .cc-range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: .75em; margin: .2em 0;
+  border-radius: 99px;
+  background: linear-gradient(to right,
+    #fff 0, #fff var(--v, 0%),
+    rgb(255 255 255 / .16) var(--v, 0%), rgb(255 255 255 / .16) 100%);
+}
+html[data-ou] #island .cc-tv .cc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 1.6em; height: 1.6em; border-radius: 50%;
+  background: #fff; border: .25em solid var(--ic-card);
+  transition: transform .12s;
+}
+html[data-ou] #island .cc-tv .cc-range:disabled { opacity: .4; }
+html[data-ou] #island .cc-tv .cc-range:is(.focused, :focus-visible) { outline: none !important; }
+
+html[data-ou] #island .cc-tv .cc-slider:is(.focused, :has(.cc-range:is(.focused, :focus-visible))) {
+  outline: 3px solid #fff !important; outline-offset: 3px !important;
+  background: var(--ic-card-hi) !important;
+}
+html[data-ou] #island .cc-tv .cc-slider:has(.cc-range:is(.focused, :focus-visible)) .cc-range::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+/* плитки */
+html[data-ou] #island .cc-tv .cc-tiles {
+  display: grid !important;
+  grid-template-columns: repeat(3, 1fr) !important;
+  gap: .7em !important;
+  background: none !important; border: 0 !important; padding: 0 !important;
+}
+html[data-ou] #island .cc-tv .cc-tiles .cc-tile {
+  min-height: 6.2em;
+  gap: .45em;
+  padding: .8em .5em !important;
+  background: var(--ic-card) !important;
+  border: 0 !important;
+  border-radius: var(--ic-r) !important;
+  color: #fff;
+  transition: transform .12s, background .12s;
+}
+html[data-ou] #island .cc-tv .cc-tiles .cc-tile svg { width: 1.9em; height: 1.9em; }
+html[data-ou] #island .cc-tv .cc-tile-text {
+  display: grid; gap: .15em; justify-items: center;
+  max-width: 100%; font-size: 1em; line-height: 1.2;
+}
+html[data-ou] #island .cc-tv .cc-tile-text strong { font-size: .95em; font-weight: 600; }
+html[data-ou] #island .cc-tv .cc-tiles .cc-tile-text small {
+  display: block !important;
+  max-width: 100%; font-size: .78em; color: var(--ic-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+html[data-ou] #island .cc-tv .cc-tiles .cc-tile:is(.focused, :focus-visible) {
+  outline: 3px solid #fff !important; outline-offset: 3px !important;
+  background: var(--ic-card-hi) !important;
+  transform: scale(1.04);
+}
+html[data-ou] #island .cc-tv .cc-tiles .cc-tile:is(.on, .active, .enabled, [aria-pressed="true"]) {
+  background: #fff !important; color: #000 !important;
+}
+html[data-ou] #island .cc-tv .cc-tiles .cc-tile:is(.on, .active, .enabled, [aria-pressed="true"]) small {
+  color: rgb(0 0 0 / .6);
+}
+
+/* скрытые метрики */
+html[data-ou] #island .cc-tv .cc-stash { display: none !important; }
+
+/* подсказки геймпада */
+html[data-ou] #island .cc-tv .cc-foot {
+  display: flex; justify-content: center; gap: 1.4em;
+  padding-top: .2em; font-size: .85em; color: var(--ic-dim);
+}
+html[data-ou] #island .cc-tv .cc-foot span { display: inline-flex; align-items: center; gap: .4em; }
+html[data-ou] #island .cc-tv .cc-foot b {
+  display: inline-grid; place-items: center;
+  min-width: 1.8em; height: 1.8em; padding: 0 .35em;
+  background: var(--ic-card-hi) !important;
+  border: 0 !important; border-radius: 99px !important;
+  color: #fff; font-weight: 600;
+}
+
+
+/* ── ONEUI-026 · One UI поверх ── */
+html[data-ou] #island {
+  --ic-bg: #0b0b0c;
+  --ic-card: #1c1c1e;
+  --ic-card-hi: #2c2c2e;
+  --ic-line: rgb(255 255 255 / .06);
+  --ic-dim: #9b9ba1;
+  --ic-r: 1.35em;
+  box-shadow: 0 .35em 1.4em rgb(0 0 0 / .35);
+}
+html[data-ou] #island.open {
+  border-radius: 2em !important;
+  box-shadow: 0 1em 4em rgb(0 0 0 / .5);
+}
+html[data-ou] #islandShade:not(.hidden) {
+  background: rgb(0 0 0 / .4);
+  backdrop-filter: blur(18px) saturate(1.2);
+}

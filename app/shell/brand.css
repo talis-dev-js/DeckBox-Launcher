@@ -1,0 +1,26 @@
+/* BRAND-011 · DeckBox: логотип-Мяво и вордмарк */
+html[data-nd] .logo.has-mochi,
+html .logo.has-mochi {
+  width: 2.4em; height: 2.1em;
+  display: grid; place-items: center;
+  background: none !important; border: 0 !important;
+  font-size: inherit !important;
+}
+html[data-nd] .logo.has-mochi > svg { display: block !important; }
+html .logo.has-mochi svg {
+  width: 100%; height: 100%;
+  overflow: visible; shape-rendering: crispEdges;
+}
+html .boot-brand .logo.has-mochi { width: 5em; height: 4.4em; }
+
+html[data-nd] .brand > span,
+html[data-nd] .boot-brand > span {
+  font-family: "Doto", "Inter", sans-serif !important;
+  font-weight: 700;
+  letter-spacing: .02em !important;
+}
+html[data-nd] .brand > span strong,
+html[data-nd] .boot-brand > span strong {
+  color: var(--nd-red, #D71921);
+  font-weight: 900;
+}

@@ -1,0 +1,479 @@
+/* WIZARD-049 · мастер первой настройки (замена genesis.js).
+   API прежний: render, next, previous, restart, handle, active, move. */
+window.DeckGenesis = (() => {
+    "use strict";
+
+    const version = "1.0.0";
+    const routes = ["welcome", "play", "look", "mascot", "done"];
+
+    const devices = [
+        ["tv", "Телевизор", "Играю с дивана", "tv"],
+        ["monitor", "Монитор", "Сижу за столом", "monitor"],
+        ["portable", "Портатив", "Небольшой экран", "gamepad-2"]
+    ];
+
+    const state = { started: false, preview: null, page: "" };
+
+    function current() {
+        return routes[setupStep] || routes[0];
+    }
+
+    function active() {
+        return !config.configured && !$("setup").classList.contains("hidden");
+    }
+
+    function keep() {
+        config.genesisStep = setupStep;
+        config.genesisVersion = version;
+        save();
+    }
+
+    /* ---------- темы ---------- */
+
+    function pretty(text) {
+        return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function themeSnapshot() {
+        return {
+            theme: config.theme,
+            customHue: config.customHue,
+            customSaturation: config.customSaturation,
+            customLightness: config.customLightness,
+            customDark: config.customDark
+        };
+    }
+
+    function setPalette(id) {
+        if (id.startsWith("extra-")) {
+            const palette = extraPalettes[id.slice(6)];
+            if (!palette) return;
+            config.theme = 11;
+            config.customHue = palette.hue;
+            config.customSaturation = palette.saturation;
+            config.customLightness = palette.lightness;
+            config.customDark = palette.dark;
+            return;
+        }
+        const index = Number(id);
+        if (Number.isInteger(index) && index >= 0 && index < themes.length) {
+            config.theme = index;
+        }
+    }
+
+    function themeName() {
+        if (config.theme === 11) {
+            const match = Object.entries(extraPalettes).find(([key, p]) =>
+                p.hue === config.customHue &&
+                p.saturation === config.customSaturation &&
+                p.lightness === config.customLightness &&
+                p.dark === config.customDark
+            );
+            return match ? pretty(match[0]) : "Своя тема";
+        }
+        return themes[config.theme]?.name || "Своя тема";
+    }
+
+    function themeList() {
+        const regular = themes.map((t, i) => ({
+            id: String(i),
+            name: t.name,
+            bg: t.colors[0],
+            fg: t.colors[3],
+            a: t.colors[5],
+            b: t.colors[4]
+        }));
+        const extras = Object.entries(extraPalettes).map(([key, p]) => {
+            const c = l => `hsl(${p.hue} ${p.saturation}% ${l}%)`;
+            return {
+                id: "extra-" + key,
+                name: pretty(key),
+                bg: c(p.dark ? 12 : p.lightness),
+                fg: c(p.dark ? 92 : 20),
+                a: c(p.dark ? 72 : 48),
+                b: c(p.dark ? 70 : 45)
+            };
+        });
+        return [...regular, ...extras];
+    }
+
+    function previewTheme(id) {
+        if (!active() || current() !== "look") return;
+        if (state.preview === id) return;
+
+        const original = themeSnapshot();
+        try {
+            setPalette(id);
+            applyTheme();
+            state.preview = id;
+        } finally {
+            Object.assign(config, original);
+        }
+
+        const item = themeList().find(t => t.id === id);
+        const cap = document.getElementById("wzThemeName");
+        if (item && cap) cap.textContent = item.name;
+    }
+
+    function clearPreview() {
+        if (state.preview !== null) {
+            state.preview = null;
+            applyTheme();
+        }
+        const cap = document.getElementById("wzThemeName");
+        if (cap) cap.textContent = themeName();
+    }
+
+    /* ---------- разметка ---------- */
+
+    function btn(action, label, ico, cls = "") {
+        return `<button class="wz-btn ${cls}" data-action="${esc(action)}">` +
+            `<span>${esc(label)}</span>${ico ? icon(ico) : ""}</button>`;
+    }
+
+    function mochiSvg() {
+        let s = "";
+        try { s = mochi("wz-mochi-svg"); } catch (e) { s = ""; }
+        return s.replace('viewBox="0 0 32 22"', 'viewBox="1 3 29 17"');
+    }
+
+    function copy(title, text) {
+        return `<div class="wz-copy"><h1>${esc(title)}</h1><p>${esc(text)}</p></div>`;
+    }
+
+    function card(id, title, text, ico) {
+        const sel = config.displayMode === id;
+        return `<button class="wz-card ${sel ? "wz-sel" : ""}" data-action="gx:set:displayMode:${id}" aria-pressed="${sel}">` +
+            `${icon(ico)}<b>${esc(title)}</b><span>${esc(text)}</span></button>`;
+    }
+
+    function rowToggle(key, title, text, ico) {
+        return `<button class="wz-row" data-action="gx:toggle:${key}">` +
+            `<span class="wz-ico">${icon(ico)}</span>` +
+            `<span class="wz-txt"><b>${esc(title)}</b><small>${esc(text)}</small></span>` +
+            `<span class="wz-switch ${config[key] ? "on" : ""}"><i></i></span></button>`;
+    }
+
+    function rowCycle(key, title, value, ico) {
+        return `<button class="wz-row" data-action="gx:cat:${key}">` +
+            `<span class="wz-ico">${icon(ico)}</span>` +
+            `<span class="wz-txt"><b>${esc(title)}</b></span>` +
+            `<span class="wz-val">${esc(value)}</span></button>`;
+    }
+
+    function themeChips() {
+        const now = themeName();
+        return themeList().map(t =>
+            `<button class="wz-theme ${now === t.name ? "wz-sel" : ""}" ` +
+            `data-action="gx:theme:${esc(t.id)}" data-gx-theme="${esc(t.id)}" aria-label="${esc(t.name)}">` +
+            `<span class="wz-orb" style="background:${t.bg};color:${t.fg}">` +
+            `<i style="background:${t.a}"></i><b style="background:${t.b}"></b></span>` +
+            `<em>${esc(t.name)}</em></button>`
+        ).join("");
+    }
+
+    function padLine() {
+        const pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
+        return pad
+            ? `${icon("gamepad-2")}<b>Геймпад подключён</b><span>${esc(String(pad.id).slice(0, 48))}</span>`
+            : `${icon("keyboard")}<b>Геймпад не найден</b><span>Можно управлять с клавиатуры</span>`;
+    }
+
+    function deviceName() {
+        return (devices.find(d => d[0] === config.displayMode) || devices[0])[1];
+    }
+
+    const screens = {
+        welcome() {
+            return `<div class="wz-scene">
+                <div class="wz-mochi wz-big">${mochiSvg()}</div>
+                ${copy("Добро пожаловать", "Настроим DeckBox за минуту.")}
+                <div class="wz-actions">${btn("setup-next", "Начать", "arrow-right")}</div>
+            </div>`;
+        },
+
+        play() {
+            return `<div class="wz-scene">
+                ${copy("Как будешь играть?", "Выбери основное устройство.")}
+                <div class="wz-cards">
+                    ${devices.map(d => card(d[0], d[1], d[2], d[3])).join("")}
+                </div>
+                <div class="wz-pad" id="wzPad">${padLine()}</div>
+                <div class="wz-actions">
+                    ${btn("gx:next", "Продолжить", "arrow-right")}
+                    ${btn("test-vibration", "Проверить вибрацию", "vibrate", "ghost")}
+                </div>
+            </div>`;
+        },
+
+        look() {
+            return `<div class="wz-scene wz-wide">
+                ${copy("Выбери настроение", "Переключай темы, окно меняется сразу.")}
+                <div class="wz-themes">${themeChips()}</div>
+                <h2 class="wz-caption" id="wzThemeName">${esc(themeName())}</h2>
+                <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
+            </div>`;
+        },
+
+        mascot() {
+            return `<div class="wz-split">
+                <div class="wz-side">
+                    <div class="wz-mochi">${mochiSvg()}</div>
+                    ${copy("Это Мяво", "Живёт в динамическом острове.")}
+                </div>
+                <div class="wz-side">
+                    <div class="wz-list">
+                        ${rowToggle("mascot", "Показывать Мяво", "Помощник в динамическом острове", "cat")}
+                        ${rowCycle("coat", "Расцветка", deckMascotLabel("coat"), "palette")}
+                        ${rowCycle("behavior", "Поведение", deckMascotLabel("behavior"), "sparkles")}
+                    </div>
+                    <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
+                </div>
+            </div>`;
+        },
+
+        done() {
+            return `<div class="wz-split">
+                <div class="wz-side">
+                    <div class="wz-mochi">${mochiSvg()}</div>
+                    ${copy("Всё готово", "Устраивайся поудобнее.")}
+                </div>
+                <div class="wz-side">
+                    <div class="wz-sum">
+                        <div><span>Тема</span><strong>${esc(themeName())}</strong></div>
+                        <div><span>Устройство</span><strong>${esc(deviceName())}</strong></div>
+                        <div><span>Мяво</span><strong>${config.mascot ? esc(deckMascotLabel("coat")) : "Отключён"}</strong></div>
+                    </div>
+                    <div class="wz-actions">${btn("gx:finish", "На главный экран", "house")}</div>
+                </div>
+            </div>`;
+        }
+    };
+
+    /* ---------- отрисовка и переходы ---------- */
+
+    function render(index = 0) {
+        const root = $("setup");
+
+        if (!state.started) {
+            state.started = true;
+            const stored = Number(config.genesisStep);
+            if (config.genesisVersion === version &&
+                Number.isInteger(stored) && stored >= 0 && stored < routes.length) {
+                setupStep = stored;
+            } else {
+                setupStep = 0;
+            }
+        }
+
+        setupStep = Math.max(0, Math.min(routes.length - 1, setupStep));
+
+        clearPreview();
+
+        const page = current();
+        const changed = state.page !== page;
+        state.page = page;
+
+        root.classList.remove("hidden", "gx-native");
+        root.classList.add("wz");
+        document.body.classList.add("gx-running");
+
+        const dots = routes.map((n, i) =>
+            `<i class="${i < setupStep ? "done" : i === setupStep ? "now" : ""}"></i>`
+        ).join("");
+
+        root.innerHTML = `
+            <div class="wz-frame">
+                <div class="wz-dots">${dots}</div>
+                <div class="wz-stage ${changed ? "wz-enter" : ""}" id="wzStage">${screens[page]()}</div>
+                <div class="wz-bottom">
+                    ${setupStep > 0 ? btn("gx:back", "Назад", "arrow-left", "ghost small") : "<span></span>"}
+                    <div class="wz-hints"><span>Ⓐ Выбрать</span><span>Ⓑ Назад</span></div>
+                    <span></span>
+                </div>
+            </div>`;
+
+        icons();
+        if (typeof updateIsland === "function") updateIsland();
+
+        if (changed && (page === "play" || page === "look")) {
+            const sel = root.querySelector(".wz-sel");
+            if (sel) index = Math.max(0, Array.from(focusable()).indexOf(sel));
+        }
+
+        setFocus(index);
+        keep();
+    }
+
+    function next() {
+        clearPreview();
+        setupStep = Math.min(routes.length - 1, setupStep + 1);
+        render();
+    }
+
+    function previous() {
+        clearPreview();
+        setupStep = Math.max(0, setupStep - 1);
+        render();
+    }
+
+    function restart() {
+        clearPreview();
+        setupStep = 0;
+        config.genesisStep = 0;
+        state.started = false;
+        state.page = "";
+    }
+
+    function finish() {
+        clearPreview();
+        state.started = false;
+        state.page = "";
+
+        delete config.genesisStep;
+        config.genesisVersion = version;
+
+        document.body.classList.remove("gx-running");
+        $("setup").classList.remove("wz");
+
+        return action("setup-finish");
+    }
+
+    /* ---------- навигация геймпадом ---------- */
+
+    function moveNative(direction) {
+        const list = Array.from(focusable());
+        if (!list.length) return;
+
+        const source = list[focusIndex] || list[0];
+        const a = source.getBoundingClientRect();
+        const x = a.left + a.width / 2;
+        const y = a.top + a.height / 2;
+
+        const axes = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+        const axis = axes[direction];
+        if (!axis) return;
+
+        let best = -1;
+        let bestScore = Infinity;
+
+        list.forEach((element, index) => {
+            if (element === source) return;
+            const b = element.getBoundingClientRect();
+            const dx = b.left + b.width / 2 - x;
+            const dy = b.top + b.height / 2 - y;
+            const forward = dx * axis[0] + dy * axis[1];
+            if (forward < 3) return;
+            const sideways = Math.abs(dx * axis[1] - dy * axis[0]);
+            const score = forward + sideways * 2.6;
+            if (score < bestScore) {
+                bestScore = score;
+                best = index;
+            }
+        });
+
+        if (best < 0) {
+            best = (direction === "right" || direction === "down")
+                ? Math.min(list.length - 1, focusIndex + 1)
+                : Math.max(0, focusIndex - 1);
+        }
+
+        setFocus(best);
+
+        const target = list[best];
+        if (target) {
+            target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+        }
+    }
+
+    /* ---------- действия ---------- */
+
+    async function handle(value) {
+        const [, name, key, id] = value.split(":");
+
+        if (!active()) return;
+
+        const index = focusIndex;
+
+        switch (name) {
+            case "next":
+                next();
+                return;
+
+            case "back":
+                previous();
+                return;
+
+            case "finish":
+                await finish();
+                return;
+
+            case "theme":
+                clearPreview();
+                setPalette(key);
+                applyTheme();
+                break;
+
+            case "set":
+                if (key !== "displayMode") return;
+                if (!devices.some(d => d[0] === id)) return;
+                config.displayMode = id;
+                applyTheme();
+                break;
+
+            case "toggle":
+                if (key !== "mascot") return;
+                config.mascot = !config.mascot;
+                applyTheme();
+                break;
+
+            case "cat":
+                if (!["coat", "behavior"].includes(key)) return;
+                deckMascotCycle(key);
+                break;
+
+            default:
+                return;
+        }
+
+        keep();
+        render(index);
+    }
+
+    document.addEventListener("focusin", event => {
+        if (!active() || current() !== "look") return;
+        const item = event.target.closest("[data-gx-theme]");
+        if (item) previewTheme(item.dataset.gxTheme);
+        else clearPreview();
+    });
+
+    document.addEventListener("pointerover", event => {
+        if (!active() || current() !== "look") return;
+        if (document.body.classList.contains("gamepad")) return;
+        const item = event.target.closest("[data-gx-theme]");
+        if (item) previewTheme(item.dataset.gxTheme);
+        else if (event.target.closest("#setup")) clearPreview();
+    });
+
+    function padRefresh() {
+        if (!active() || current() !== "play") return;
+        const el = document.getElementById("wzPad");
+        if (el) {
+            el.innerHTML = padLine();
+            icons();
+        }
+    }
+
+    window.addEventListener("gamepadconnected", padRefresh);
+    window.addEventListener("gamepaddisconnected", padRefresh);
+
+    return {
+        render,
+        next,
+        previous,
+        restart,
+        handle,
+        active,
+        move: moveNative
+    };
+})();

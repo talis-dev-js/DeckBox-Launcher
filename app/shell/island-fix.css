@@ -1,0 +1,93 @@
+/* ONEUI-029 · остров. Грузится после oneui/island.css и перекрывает его. */
+
+/* ── капсула ───────────────────────────────────────── */
+html[data-ou] #island {
+  --oi-w: clamp(17em, 26vw, 24em);
+  --oi-r: 1.45em;
+  box-sizing: border-box;
+  width: var(--oi-w) !important;
+  max-width: calc(100vw - 2rem);
+  border: 0 !important;
+  border-radius: var(--oi-r) !important;
+  background: rgb(20 20 22 / .74) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+  backdrop-filter: blur(28px) saturate(1.6);
+  box-shadow: 0 .4em 1.6em rgb(0 0 0 / .38), inset 0 0 0 1px rgb(255 255 255 / .07);
+  transition:
+    width .42s cubic-bezier(.2, .9, .25, 1),
+    border-radius .42s cubic-bezier(.2, .9, .25, 1),
+    box-shadow .3s ease;
+}
+html[data-ou] #island.expanded-label:not(.open) {
+  --oi-w: clamp(19em, 31vw, 28em);
+}
+html[data-ou] #island[data-pulse="download"]:not(.open),
+html[data-ou] #island[data-pulse="update"]:not(.open) {
+  box-shadow: 0 .4em 1.6em rgb(0 0 0 / .38),
+              inset 0 0 0 1.5px color-mix(in srgb, var(--accent, #fff) 70%, transparent);
+}
+
+html[data-ou] #island.open {
+  --oi-r: 2em;
+  width: min(calc(100vw - 2rem), 31em) !important;
+  background: rgb(16 16 18 / .94) !important;
+  border: 0 !important;
+  border-radius: var(--oi-r) !important;
+  box-shadow: 0 1em 4em rgb(0 0 0 / .55), inset 0 0 0 1px rgb(255 255 255 / .08);
+}
+
+html[data-ou] #islandTrigger:is(.focused, :focus-visible) {
+  background: transparent;
+  outline: 3px solid #fff;
+  outline-offset: -4px;
+  border-radius: inherit;
+}
+
+/* ── закрытый остров не оставляет полосу ───────────── */
+html[data-ou] #island #islandContent > .cc {
+  transition: padding .38s cubic-bezier(.2, .9, .25, 1), border-color .2s ease;
+}
+html[data-ou] #island:not(.open) #islandContent > .cc {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  border-top-width: 0 !important;
+}
+html[data-ou] #island:not(.open) #islandContent {
+  pointer-events: none;
+}
+
+/* ── один скролл: внутри .cc ───────────────────────── */
+html[data-ou] #island.open #islandContent {
+  max-height: none;
+  overflow: hidden;
+}
+html[data-ou] #island.open #islandContent > .cc {
+  max-height: calc(100vh - 7em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+html[data-ou] #island.open #islandContent > .cc::-webkit-scrollbar { display: none; }
+
+/* ── недоступные элементы: видны, в фокусе, но приглушены ── */
+html[data-ou] #island .cc-tile[aria-disabled="true"] > * {
+  opacity: .42;
+}
+html[data-ou] #island .cc-slider:has(.cc-range[aria-disabled="true"]) > * {
+  opacity: .42;
+}
+html[data-ou] #island .cc-range[aria-disabled="true"] {
+  pointer-events: none;
+}
+html[data-ou] #island .cc-tile[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* плавный скролл при переходе фокуса */
+html[data-ou] #island .cc { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ou] #island,
+  html[data-ou] #island #islandContent > .cc { transition-duration: 1ms; }
+  html[data-ou] #island .cc { scroll-behavior: auto; }
+}

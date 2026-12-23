@@ -1,0 +1,365 @@
+/* Настройки: One UI / ColorOS (патч 036). Только классы se-*. */
+
+#shell #content .se-page {
+    --se-mute: color-mix(in srgb, var(--text) 58%, transparent);
+    --se-ring: 0 0 0 .17rem var(--text);
+
+    position: relative;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: clamp(15rem, 24vw, 20rem) minmax(0, 1fr);
+    gap: clamp(1rem, 2.6vw, 2.6rem);
+    color: var(--text);
+}
+
+/* ── левая колонка ── */
+#shell #content .se-page .se-side {
+    display: flex;
+    flex-direction: column;
+    gap: .8rem;
+    min-height: 0;
+}
+
+#shell #content .se-page .se-side h1 {
+    margin: .3rem .7rem .1rem;
+    font-size: clamp(1.9rem, 3.2vw, 2.8rem);
+    font-weight: 700;
+    letter-spacing: -.03em;
+    line-height: 1.1;
+}
+
+#shell #content .se-page .se-nav {
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+    min-height: 0;
+    padding: .3rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+#shell #content .se-page .se-nav::-webkit-scrollbar { display: none; }
+
+#shell #content .se-page .se-cat {
+    display: flex;
+    align-items: center;
+    gap: .8rem;
+    width: 100%;
+    padding: .65rem .9rem .65rem .65rem;
+    border: 0 !important;
+    border-radius: 1.6rem;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text) !important;
+    font: inherit;
+    font-size: 1.02rem;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+#shell #content .se-page .se-cat-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    background: var(--surface2);
+}
+#shell #content .se-page .se-cat-ico svg { width: 1.2rem; height: 1.2rem; }
+
+#shell #content .se-page .se-cat-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#shell #content .se-page .se-cat.active {
+    background: color-mix(in srgb, var(--accent) 20%, var(--surface)) !important;
+    font-weight: 600;
+}
+#shell #content .se-page .se-cat.active .se-cat-ico {
+    background: color-mix(in srgb, var(--accent) 32%, var(--surface2));
+    color: var(--accent);
+}
+
+#shell #content .se-page .se-cat.focused {
+    background: var(--surface2) !important;
+    box-shadow: var(--se-ring) !important;
+    transform: scale(1.02);
+}
+
+/* ── правая часть ── */
+#shell #content .se-page .se-scroll {
+    min-height: 0;
+    padding: .3rem .5rem 2.5rem .3rem;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+#shell #content .se-page .se-scroll::-webkit-scrollbar { display: none; }
+
+#shell #content .se-page .se-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+    max-width: 60rem;
+}
+
+#shell #content .se-page[data-enter="yes"] .se-main {
+    animation: se-in .34s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes se-in {
+    from { opacity: 0; transform: translateY(.8rem); }
+    to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #shell #content .se-page[data-enter="yes"] .se-main { animation: none; }
+}
+
+#shell #content .se-page .se-head h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+#shell #content .se-page .se-head p {
+    margin: .3rem 0 0;
+    color: var(--se-mute);
+    font-size: 1rem;
+}
+
+/* ── карточка-сводка ── */
+#shell #content .se-page .se-summary {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.2rem;
+    padding: 1.3rem 1.6rem;
+    border-radius: var(--ou-r-xl, 1.8rem);
+    background: linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--accent) 34%, var(--surface)),
+        var(--surface) 75%
+    );
+    box-shadow: var(--ou-shadow-1, 0 .3rem 1rem rgba(0,0,0,.18));
+}
+#shell #content .se-page .se-sum-copy { min-width: 0; display: flex; flex-direction: column; gap: .25rem; }
+#shell #content .se-page .se-sum-copy span { color: var(--se-mute); font-size: .95rem; }
+#shell #content .se-page .se-sum-copy strong {
+    font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -.02em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#shell #content .se-page .se-sum-art {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 5rem;
+    height: 4.6rem;
+}
+#shell #content .se-page .db-mochi-preview { width: 4.6rem; height: 4.6rem; max-width: 100%; }
+
+#shell #content .se-page .se-palette { display: flex; gap: .4rem; }
+#shell #content .se-page .se-palette span {
+    width: 2.2rem; height: 2.2rem; border-radius: 50%;
+    background: var(--sample);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18);
+}
+#shell #content .se-page .se-meter { display: flex; align-items: flex-end; gap: .22rem; height: 3.4rem; }
+#shell #content .se-page .se-meter i {
+    display: block; width: .34rem; height: var(--bar); border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 18%, transparent);
+}
+#shell #content .se-page .se-meter i.lit { background: var(--accent); }
+#shell #content .se-page .se-layout { display: grid; grid-template-columns: repeat(3, 1.6rem); gap: .3rem; }
+#shell #content .se-page .se-layout i {
+    display: block; height: 1.1rem; border-radius: .4rem;
+    background: color-mix(in srgb, var(--text) 22%, transparent);
+}
+#shell #content .se-page .se-layout i:first-child { grid-column: span 3; height: 1.8rem; background: var(--accent); }
+#shell #content .se-page .se-hero-icon {
+    display: grid; place-items: center; width: 4.2rem; height: 4.2rem; border-radius: 50%;
+    background: color-mix(in srgb, var(--accent) 26%, var(--surface2));
+    color: var(--accent);
+}
+#shell #content .se-page .se-hero-icon svg { width: 2.1rem; height: 2.1rem; }
+
+/* ── группы-карточки ── */
+#shell #content .se-page .se-groups { display: flex; flex-direction: column; gap: 1.4rem; }
+
+#shell #content .se-page .se-group > h3 {
+    margin: 0 0 .5rem .9rem;
+    color: var(--se-mute);
+    font-size: .95rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+#shell #content .se-page .se-rows {
+    display: flex;
+    flex-direction: column;
+    gap: .12rem;
+    padding: .35rem;
+    border-radius: var(--ou-r-lg, 1.5rem);
+    background: var(--surface);
+    box-shadow: var(--ou-shadow-1, 0 .3rem 1rem rgba(0,0,0,.18));
+}
+
+#shell #content .se-page .se-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-height: 4rem;
+    box-sizing: border-box;
+    padding: .7rem 1rem;
+    border: 0 !important;
+    border-radius: 1.15rem;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--text) !important;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color .16s ease, box-shadow .16s ease;
+}
+
+#shell #content .se-page .se-row.focused {
+    background: var(--surface2) !important;
+    box-shadow: inset var(--se-ring) !important;
+}
+
+#shell #content .se-page .se-ico {
+    display: grid;
+    place-items: center;
+    width: 2.7rem;
+    height: 2.7rem;
+    border-radius: .95rem;
+    background: color-mix(in srgb, var(--accent) 16%, var(--surface2));
+    color: var(--accent);
+}
+#shell #content .se-page .se-ico svg { width: 1.3rem; height: 1.3rem; }
+
+#shell #content .se-page .se-copy { min-width: 0; display: flex; flex-direction: column; gap: .12rem; }
+#shell #content .se-page .se-copy strong {
+    font-size: 1.05rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#shell #content .se-page .se-copy small {
+    color: var(--se-mute);
+    font-size: .88rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#shell #content .se-page .se-end {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    color: var(--se-mute);
+    font-variant-numeric: tabular-nums;
+    font-weight: 550;
+}
+#shell #content .se-page .se-end > svg { width: 1.2rem; height: 1.2rem; opacity: .7; }
+
+/* ── переключатель ── */
+#shell #content .se-page .se-switch {
+    position: relative;
+    display: block;
+    width: 3.1rem;
+    height: 1.8rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 24%, var(--surface2));
+    transition: background-color .2s ease;
+}
+#shell #content .se-page .se-switch i {
+    position: absolute;
+    top: .2rem;
+    left: .2rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,.35);
+    transition: transform .22s cubic-bezier(.2, .8, .2, 1);
+}
+#shell #content .se-page .se-switch.on { background: var(--accent); }
+#shell #content .se-page .se-switch.on i { transform: translateX(1.3rem); }
+#shell #content .se-page .se-row.focused .se-switch i { width: 1.55rem; }
+#shell #content .se-page .se-row.focused .se-switch.on i { transform: translateX(1.15rem); }
+
+/* ── слайдер ── */
+#shell #content .se-page .se-slider {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
+    width: clamp(9rem, 22vw, 16rem);
+}
+#shell #content .se-page .se-track {
+    position: relative;
+    flex: 1;
+    height: .36rem;
+    margin: 0 .55rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+#shell #content .se-page .se-track i {
+    position: relative;
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--accent);
+}
+#shell #content .se-page .se-track i::after {
+    content: "";
+    position: absolute;
+    right: -.55rem;
+    top: 50%;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin-top: -.55rem;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    transition: transform .18s ease;
+}
+#shell #content .se-page .se-row.focused .se-track i::after { transform: scale(1.3); }
+#shell #content .se-page .se-slider b {
+    min-width: 3.4rem;
+    color: var(--text);
+    font-weight: 600;
+    text-align: right;
+}
+
+@media (max-width: 980px) {
+    #shell #content .se-page { grid-template-columns: 13.5rem minmax(0, 1fr); }
+    #shell #content .se-page .se-slider { width: 11rem; }
+    #shell #content .se-page .se-summary { grid-template-columns: minmax(0, 1fr); }
+    #shell #content .se-page .se-sum-art { justify-content: flex-start; }
+}
+
+/* 037: строки сброса и питания красные (раньше задавалось в foundation.css) */
+#shell #content .se-page .se-row:is([data-action="reset"], [data-action="power"]) {
+    color: var(--color-error, #ff6b6b) !important;
+}
+#shell #content .se-page .se-row:is([data-action="reset"], [data-action="power"]) .se-ico {
+    background: color-mix(in srgb, var(--color-error, #ff6b6b) 16%, var(--surface2));
+    color: var(--color-error, #ff6b6b);
+}
+#shell #content .se-page .se-row:is([data-action="reset"], [data-action="power"]) .se-copy small,
+#shell #content .se-page .se-row:is([data-action="reset"], [data-action="power"]) .se-end {
+    color: color-mix(in srgb, var(--color-error, #ff6b6b) 70%, var(--se-mute));
+}
+
+/* 037: анимация пиксельного маскота в карточке-сводке */

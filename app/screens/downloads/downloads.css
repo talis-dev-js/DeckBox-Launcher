@@ -1,0 +1,200 @@
+/* Загрузки · карточки с кольцом прогресса (патч 034) */
+
+#shell #content .page-heading .dl-title {
+    min-width: 0;
+}
+
+#shell #content .dl-list {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    margin: 0 -.7rem;
+    padding: .3rem .7rem 1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scroll-padding: 1rem;
+    scrollbar-width: none;
+}
+
+#shell #content .dl-list::-webkit-scrollbar {
+    display: none;
+}
+
+#shell #content .dl-group {
+    display: flex;
+    flex-direction: column;
+    gap: .55rem;
+}
+
+#shell #content .dl-group h3 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: .8rem .5rem .1rem;
+    font-size: .8rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+#shell #content .dl-group h3 span {
+    min-width: 1.5rem;
+    padding: .1rem .5rem;
+    border-radius: 99rem;
+    text-align: center;
+    letter-spacing: 0;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+#shell #content .dl-list .dl-card {
+    appearance: none;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.1rem;
+    width: 100%;
+    margin: 0;
+    padding: .8rem 1.3rem .8rem .9rem;
+    border: 0;
+    border-radius: 1.6rem;
+    outline: 0;
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: 0 .25rem .9rem rgb(0 0 0 / .14);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        transform .25s var(--spring, cubic-bezier(.2, .9, .3, 1.2)),
+        background .25s ease,
+        box-shadow .25s ease;
+}
+
+#shell #content .dl-list .dl-card.focused {
+    background: var(--surface2, var(--surface));
+    box-shadow:
+        0 0 0 .17rem var(--text),
+        0 .9rem 1.9rem rgb(0 0 0 / .32);
+}
+
+body:not(.reduced) #shell #content .dl-list .dl-card.focused {
+    transform: scale(1.015);
+}
+
+body:not(.reduced) #shell #content .dl-list .dl-card.pressed {
+    transform: scale(.985);
+}
+
+/* Кольцо */
+#shell #content .dl-ring {
+    --ring: var(--accent);
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    color: var(--text);
+}
+
+#shell #content .dl-ring[data-state="done"],
+#shell #content .dl-ring[data-state="seed"] {
+    --ring: #3ec97b;
+    color: #3ec97b;
+}
+
+#shell #content .dl-ring[data-state="paused"] {
+    --ring: color-mix(in srgb, var(--text) 45%, transparent);
+    color: var(--muted);
+}
+
+#shell #content .dl-ring[data-state="check"],
+#shell #content .dl-ring[data-state="queue"] {
+    --ring: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+
+#shell #content .dl-ring svg:not(.dl-mark) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#shell #content .dl-ring circle {
+    fill: none;
+    stroke-width: 5;
+}
+
+#shell #content .dl-ring .trk {
+    stroke: color-mix(in srgb, var(--text) 14%, transparent);
+}
+
+#shell #content .dl-ring .bar {
+    stroke: var(--ring);
+}
+
+#shell #content .dl-ring b {
+    font-size: .95rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#shell #content .dl-ring .dl-mark {
+    width: 1.5rem;
+    height: 1.5rem;
+}
+
+/* Текст */
+#shell #content .dl-copy {
+    display: flex;
+    flex-direction: column;
+    gap: .22rem;
+    min-width: 0;
+}
+
+#shell #content .dl-copy strong {
+    font-size: 1.02rem;
+    font-weight: 650;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#shell #content .dl-copy small {
+    font-size: .86rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#shell #content .dl-side {
+    text-align: right;
+    white-space: nowrap;
+}
+
+#shell #content .dl-side em {
+    font-style: normal;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+}
+
+#shell #content .dl-side .chip {
+    display: inline-block;
+    padding: .3rem .8rem;
+    border-radius: 99rem;
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+
+#shell #content .dl-card[data-state="done"] .chip,
+#shell #content .dl-card[data-state="seed"] .chip {
+    color: #3ec97b;
+    background: color-mix(in srgb, #3ec97b 16%, transparent);
+}

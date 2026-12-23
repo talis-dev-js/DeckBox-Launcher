@@ -1,0 +1,627 @@
+/* DECKBOX 0.6 LIVING HOME */
+
+#lhWallpaper {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background: #121722;
+    isolation: isolate;
+}
+
+#lhWallpaper::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(
+            ellipse at 75% 30%,
+            #5a6d97,
+            transparent 65%
+        ),
+        linear-gradient(130deg,#171c2b,#273044);
+}
+
+#lhWallpaper[data-kind="youtube"]::before {
+    background:
+        radial-gradient(
+            ellipse at 78% 32%,
+            #af2436,
+            transparent 58%
+        ),
+        radial-gradient(
+            ellipse at 55% 75%,
+            #621a27,
+            transparent 65%
+        ),
+        linear-gradient(130deg,#131117,#35151e);
+}
+
+#lhWallpaper[data-kind="twitch"]::before {
+    background:
+        radial-gradient(
+            ellipse at 74% 32%,
+            #834bcf,
+            transparent 60%
+        ),
+        radial-gradient(
+            ellipse at 60% 85%,
+            #37206a,
+            transparent 70%
+        ),
+        linear-gradient(130deg,#14111e,#302043);
+}
+
+#lhWallpaper[data-kind="store"]::before {
+    background:
+        radial-gradient(
+            ellipse at 76% 28%,
+            #4383b8,
+            transparent 60%
+        ),
+        linear-gradient(145deg,#121b2b,#1d354d);
+}
+
+.lh-bg-image {
+    position: absolute;
+    inset: -2%;
+    width: 104%;
+    height: 104%;
+    object-fit: cover;
+    object-position: center 38%;
+    opacity: 0;
+    transition:
+        opacity .52s var(--ease),
+        filter .5s var(--ease),
+        transform .65s var(--ease);
+}
+
+.lh-bg-image.visible {
+    opacity: 1;
+}
+
+#lhWallpaper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            90deg,
+            rgba(8,11,18,.86) 0%,
+            rgba(8,11,18,.55) 36%,
+            rgba(8,11,18,.08) 82%
+        ),
+        linear-gradient(
+            0deg,
+            rgba(8,11,18,.98) 0%,
+            rgba(8,11,18,.76) 20%,
+            transparent 67%
+        ),
+        linear-gradient(
+            180deg,
+            rgba(8,11,18,.68),
+            transparent 35%
+        );
+    transition: background-color .45s var(--ease);
+}
+
+#lhWallpaper.lh-dim::after {
+    background-color: rgba(8,11,18,.58);
+}
+
+#lhWallpaper.lh-dim .lh-bg-image {
+    filter: blur(16px);
+    transform: scale(1.07);
+}
+
+.lh-root::-webkit-scrollbar,
+.lh-carousel::-webkit-scrollbar {
+    display: none;
+}
+
+.lh-cinematic {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 100%;
+    gap: 1.1rem;
+    padding-top: .65rem;
+}
+
+.lh-copy {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    max-width: 57%;
+    padding-left: .2rem;
+    padding-block: .6rem;
+}
+
+.lh-label {
+    font-size: .82rem;
+    text-transform: uppercase;
+    letter-spacing: .18rem;
+    font-weight: 750;
+    color: #ffffffac;
+    margin-bottom: .65rem;
+}
+
+.lh-copy h1 {
+    max-width: 100%;
+    font-size: clamp(2.5rem, 5.2vw, 5.1rem);
+    font-weight: 850;
+    line-height: .99;
+    letter-spacing: -.18rem;
+    color: #fff;
+    text-wrap: balance;
+    text-shadow: 0 .35rem 1.4rem #00000030;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    padding-bottom: .12em;
+}
+
+.lh-tags {
+    color: #ffffffba;
+    font-size: .88rem;
+    font-weight: 550;
+    margin-top: .5rem;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 100%;
+    text-overflow: ellipsis;
+}
+
+.lh-tags:empty {
+    display: none;
+}
+
+.lh-copy p {
+    max-width: 36rem;
+    color: #ffffffbc;
+    font-size: 1.03rem;
+    font-weight: 450;
+    line-height: 1.55;
+    margin-top: .8rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.lh-actions {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    margin-top: 1.25rem;
+}
+
+.lh-primary,
+.lh-circle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 3.35rem;
+    border-radius: 1.15rem;
+    font-weight: 750;
+}
+
+.lh-primary {
+    background: #fff;
+    color: #151922;
+    padding: 0 1.8rem;
+    gap: .75rem;
+    font-size: 1.02rem;
+}
+
+.lh-primary svg {
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+.lh-circle {
+    width: 3.35rem;
+    background: #ffffff19;
+    color: #fff;
+    backdrop-filter: blur(18px);
+    border: 1px solid #ffffff15;
+}
+
+.lh-circle svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.lh-carousel-area {
+    flex-shrink: 0;
+}
+
+.lh-row-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .25rem;
+}
+
+.lh-row-header h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -.025rem;
+}
+
+.lh-row-header small {
+    color: #ffffff85;
+    font-size: .85rem;
+}
+
+.lh-carousel {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    padding: .85rem .65rem;
+    margin: 0 -.65rem;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    scroll-padding-inline: 1rem;
+}
+
+.lh-tile {
+    position: relative;
+    flex: 0 0 clamp(10.2rem, 14vw, 16rem);
+    aspect-ratio: 1.48;
+    border-radius: 1.25rem;
+    overflow: hidden;
+    isolation: isolate;
+    background: #263346;
+    color: #fff;
+    opacity: .76;
+    transition:
+        transform .3s var(--spring),
+        opacity .3s var(--ease),
+        box-shadow .3s var(--ease);
+}
+
+.lh-tile.lh-selected,
+.lh-tile:hover {
+    opacity: 1;
+}
+
+.lh-tile img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .55s var(--ease);
+    pointer-events: none;
+}
+
+.lh-tile.focused img {
+    transform: scale(1.07);
+}
+
+.lh-tile-shade {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(
+            0deg,
+            #000000ad,
+            transparent 65%
+        );
+}
+
+.lh-tile strong {
+    position: absolute;
+    left: .9rem;
+    right: .8rem;
+    bottom: .75rem;
+    font-size: .95rem;
+    font-weight: 700;
+    color: #fff;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.lh-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    inset: 0 0 13%;
+}
+
+.lh-symbol svg {
+    width: 2.9rem;
+    height: 2.9rem;
+    stroke-width: 1.7;
+}
+
+.lh-youtube {
+    background: linear-gradient(135deg,#fa3e43,#b20e25);
+}
+
+.lh-twitch {
+    background: linear-gradient(135deg,#a574fa,#5926b9);
+}
+
+.lh-store {
+    background: linear-gradient(135deg,#4f89b7,#244367);
+}
+
+.lh-down {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    font-size: .78rem;
+    color: #ffffff75;
+    margin: .1rem 0 .2rem;
+}
+
+.lh-down svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+/* BENTO */
+
+.lh-bento {
+    position: relative;
+    min-height: 100%;
+    padding: 1.3rem .25rem 1.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.15rem;
+}
+
+.lh-greeting {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.lh-greeting h2 {
+    font-size: 2rem;
+    letter-spacing: -.065rem;
+    font-weight: 760;
+}
+
+.lh-greeting span {
+    color: #ffffffa6;
+    font-size: .95rem;
+}
+
+.lh-bento-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 1.1rem;
+}
+
+.lh-feature,
+.lh-media,
+.lh-widget,
+.lh-quick {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    color: #fff;
+    border: 1px solid #ffffff13;
+}
+
+.lh-feature {
+    min-height: 11rem;
+    background: #253753;
+    isolation: isolate;
+}
+
+#lhFeaturedImage,
+#lhFeaturedImage img,
+.lh-feature-shade {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+#lhFeaturedImage img {
+    object-fit: cover;
+    transition: transform .6s var(--ease);
+}
+
+.lh-feature.focused img {
+    transform: scale(1.08);
+}
+
+.lh-feature-shade {
+    background:
+        linear-gradient(90deg,#080e1bd9,#080e1b28),
+        linear-gradient(0deg,#080e1b80,transparent);
+}
+
+.lh-feature-text {
+    display: flex;
+    flex-direction: column;
+    gap: .7rem;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+    padding: 1.65rem;
+}
+
+.lh-feature-text small {
+    font-size: .73rem;
+    letter-spacing: .12rem;
+    color: #ffffffb0;
+}
+
+.lh-feature-text h2 {
+    font-size: 1.85rem;
+    max-width: 90%;
+    line-height: 1.12;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.lh-feature-text > span {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    font-size: .9rem;
+    font-weight: 650;
+}
+
+.lh-feature-text > span svg {
+    width: 1rem;
+}
+
+.lh-media {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    min-height: 11rem;
+}
+
+.lh-media svg {
+    width: 3.5rem;
+    height: 3.5rem;
+    transition: transform .3s var(--spring);
+}
+
+.lh-media.focused svg {
+    transform: scale(1.12);
+}
+
+.lh-media strong {
+    font-size: 1.25rem;
+}
+
+.lh-status-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.1rem;
+}
+
+.lh-widget,
+.lh-quick {
+    background: #ffffff10;
+    backdrop-filter: blur(22px);
+}
+
+.lh-widget {
+    padding: 1.25rem 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: .45rem;
+}
+
+.lh-widget > div:first-child {
+    display: flex;
+    gap: .55rem;
+    align-items: center;
+    color: #ffffffac;
+    font-size: .9rem;
+}
+
+.lh-widget > div:first-child svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.lh-widget h2 {
+    font-size: 1.45rem;
+    letter-spacing: -.04rem;
+    margin-top: .2rem;
+}
+
+.lh-widget p {
+    color: #ffffff9c;
+    font-size: .9rem;
+}
+
+.lh-widget #downloadProgress,
+.lh-widget #storageProgress {
+    width: 100%;
+    margin-top: .3rem;
+}
+
+.lh-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(6,minmax(0,1fr));
+    gap: 1rem;
+}
+
+.lh-quick {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1.2rem .6rem;
+    min-height: 6.3rem;
+    font-size: .92rem;
+    font-weight: 650;
+}
+
+.lh-quick svg {
+    width: 1.65rem;
+    height: 1.65rem;
+}
+
+.lh-widget.focused,
+.lh-quick.focused,
+.lh-circle.focused {
+    background: #ffffff29;
+}
+
+@media (max-aspect-ratio: 4/3) {
+    .lh-copy {
+        max-width: 75%;
+    }
+
+    .lh-quick-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+
+    .lh-copy h1 {
+        font-size: 3.4rem;
+    }
+
+    .lh-feature-text h2 {
+        font-size: 1.45rem;
+    }
+}
+
+@media (max-height: 650px) {
+    .lh-copy h1 {
+        font-size: 3rem;
+    }
+
+    .lh-copy p {
+        -webkit-line-clamp: 2;
+    }
+
+    .lh-tile {
+        flex-basis: 11rem;
+    }
+
+    .lh-actions {
+        margin-top: .8rem;
+    }
+
+    .lh-down {
+        display: none;
+    }
+}

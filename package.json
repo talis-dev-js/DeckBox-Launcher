@@ -1,0 +1,25 @@
+{
+  "name": "deckui",
+  "version": "0.0.1",
+  "description": "Console-style, gamepad-driven interface for Linux",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "python3 launcher.py",
+    "dev": "python3 launcher.py --dev",
+    "preview": "python3 launcher.py --browser",
+    "preview-dev": "python3 launcher.py --browser --dev",
+    "electron": "python3 launcher.py --electron"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2"
+  },
+  "dependencies": {
+    "lucide": "1.94.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/talis-dev-js/DeckBox-Launcher.git"
+  }
+}

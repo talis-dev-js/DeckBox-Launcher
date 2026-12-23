@@ -1,0 +1,168 @@
+/* Приложения · сетка сквиркл-иконок (патч 033) */
+
+#shell #content .app-tiles {
+    --face: clamp(4.4rem, min(8.6vw, 16vh), 7.4rem);
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr));
+    grid-auto-rows: max-content;
+    align-content: center;
+    justify-items: center;
+    gap: clamp(.9rem, 2.4vh, 1.8rem) 1rem;
+    padding: .9rem .5rem 1.2rem;
+    overflow: visible;
+}
+
+#shell #content .app-tiles[data-cols="4"] {
+    --face: clamp(4.6rem, min(11vw, 17vh), 7.6rem);
+}
+
+#shell #content .app-tiles .app-tile {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .7rem;
+    width: 100%;
+    max-width: calc(var(--face) * 1.5);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1.4rem;
+    background: none;
+    box-shadow: none;
+    outline: 0;
+    transform: none;
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+}
+
+#shell #content .app-tiles .app-tile .face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--face);
+    height: var(--face);
+    border-radius: 30%;
+    overflow: hidden;
+    color: #fff;
+    background:
+        linear-gradient(160deg, rgb(255 255 255 / .22), transparent 55%),
+        linear-gradient(145deg,
+            color-mix(in srgb, var(--accent) 28%, hsl(var(--th) 62% 56%)),
+            color-mix(in srgb, var(--accent) 22%, hsl(calc(var(--th) + 36) 58% 34%)));
+    box-shadow:
+        0 .5rem 1.2rem rgb(0 0 0 / .28),
+        inset 0 1px 0 rgb(255 255 255 / .28);
+    transition:
+        transform .28s var(--spring, cubic-bezier(.2, .9, .3, 1.2)),
+        box-shadow .25s ease;
+}
+
+@supports (corner-shape: squircle) {
+    #shell #content .app-tiles .app-tile .face {
+        corner-shape: squircle;
+        border-radius: 38%;
+    }
+}
+
+#shell #content .app-tiles .face b {
+    font-size: calc(var(--face) * .46);
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 .08em .3em rgb(0 0 0 / .35);
+}
+
+#shell #content .app-tiles .face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+#shell #content .app-tiles .face svg:not(.lucide) {
+    width: 62%;
+    height: 62%;
+}
+
+#shell #content .app-tiles .face.brand-youtube {
+    background: linear-gradient(145deg, #ff4b4b, #c4161c);
+}
+
+#shell #content .app-tiles .face.brand-twitch {
+    background: linear-gradient(145deg, #9b5cff, #5a2bc2);
+}
+
+#shell #content .app-tiles .badge {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 50%;
+    background: rgb(0 0 0 / .42);
+    color: #fff;
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+}
+
+#shell #content .app-tiles .badge.fav { top: .4rem; right: .4rem; }
+#shell #content .app-tiles .badge.kind { bottom: .4rem; left: .4rem; }
+
+#shell #content .app-tiles .badge svg {
+    width: .82rem;
+    height: .82rem;
+}
+
+#shell #content .app-tiles .name {
+    max-width: 100%;
+    font-size: .92rem;
+    font-weight: 600;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: color-mix(in srgb, var(--text) 74%, transparent);
+    transition: color .2s ease;
+}
+
+/* Фокус */
+#shell #content .app-tiles .app-tile.focused .face {
+    box-shadow:
+        0 0 0 .2rem var(--text),
+        0 0 0 .42rem color-mix(in srgb, var(--accent) 55%, transparent),
+        0 1.2rem 2.2rem rgb(0 0 0 / .45);
+}
+
+body:not(.reduced) #shell #content .app-tiles .app-tile.focused .face {
+    transform: translateY(-.25rem) scale(1.1);
+}
+
+body:not(.reduced) #shell #content .app-tiles .app-tile.pressed .face {
+    transform: scale(.94);
+}
+
+#shell #content .app-tiles .app-tile.focused .name {
+    color: var(--text);
+}
+
+/* Загрузка */
+#shell #content .app-tiles .tile-skel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .7rem;
+}
+
+#shell #content .app-tiles .skel-face {
+    width: var(--face);
+    height: var(--face);
+    border-radius: 30%;
+}
+
+#shell #content .app-tiles .skel-line {
+    width: calc(var(--face) * .8);
+    height: .8rem;
+    border-radius: .4rem;
+}

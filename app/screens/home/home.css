@@ -1,0 +1,170 @@
+/* ONEUI-028 · Главная: Android TV x Xbox x One UI. Классы oh-*, тело body.oh-home. */
+
+/* ── фон ── */
+html[data-ou] body.oh-home #wallpaper { visibility: hidden; }
+
+#ohWallpaper {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: var(--bg); pointer-events: none;
+  --oh-tint: var(--accent);
+}
+#ohWallpaper[data-kind="youtube"] { --oh-tint: #ff2d3d; }
+#ohWallpaper[data-kind="twitch"]  { --oh-tint: #9146ff; }
+#ohWallpaper::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(90% 80% at 78% 18%, color-mix(in srgb, var(--oh-tint) 46%, transparent), transparent 70%),
+    radial-gradient(60% 60% at 8% 100%, color-mix(in srgb, var(--oh-tint) 22%, transparent), transparent 70%);
+  transition: background .6s;
+}
+#ohWallpaper .oh-layer { position: absolute; inset: 0; transition: opacity .5s, filter .5s; }
+#ohWallpaper.oh-dim .oh-layer { opacity: .22; filter: blur(18px); }
+.oh-bg-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: 70% 20%;
+  opacity: 0; transform: scale(1.05);
+  transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform 1.4s cubic-bezier(.2,.8,.2,1);
+}
+.oh-bg-img.visible { opacity: 1; transform: scale(1); }
+#ohWallpaper::after {
+  content: ""; position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 30%,
+      color-mix(in srgb, var(--bg) 25%, transparent) 62%, transparent 100%),
+    linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 26%, transparent 58%);
+}
+
+/* ── каркас ── */
+#ohRoot {
+  position: relative; height: 100%;
+  overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+  scrollbar-width: none; color: var(--text); padding-bottom: 4rem;
+}
+#ohRoot::-webkit-scrollbar { display: none; }
+#ohRoot button {
+  appearance: none; border: 0; background: none; color: inherit; font: inherit;
+  padding: 0; margin: 0; text-align: left; cursor: pointer; box-shadow: none;
+}
+#ohRoot [hidden], .oh-img[hidden] { display: none !important; }
+.oh-screen { min-height: 100%; display: flex; flex-direction: column; }
+
+/* ── hero ── */
+.oh-hero { flex: 1 1 auto; display: flex; align-items: flex-end; padding: 2rem 4vw 1rem; }
+.oh-copy { max-width: min(46rem, 58vw); display: grid; gap: .9rem; }
+.oh-kicker {
+  justify-self: start; padding: .4rem 1.05rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  backdrop-filter: blur(16px); font-weight: 600; font-size: .95rem;
+}
+#ohTitle {
+  margin: 0; font-size: clamp(2.4rem, 4.6vw, 5rem); line-height: 1.02;
+  font-weight: 800; letter-spacing: -.035em; text-wrap: balance;
+}
+.oh-tags { color: var(--muted); font-weight: 600; min-height: 1.3em; }
+#ohDescription {
+  margin: 0; max-width: 38rem; color: var(--muted); font-size: 1.1rem; line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.oh-actions { display: flex; align-items: center; gap: .9rem; margin-top: .6rem; }
+.oh-primary {
+  display: inline-flex !important; align-items: center; gap: .7rem;
+  height: 3.6rem; padding: 0 2rem !important; border-radius: 999px;
+  background: var(--accent) !important; color: var(--color-on-accent, #fff) !important;
+  font-weight: 700; font-size: 1.1rem;
+}
+.oh-circle {
+  width: 3.6rem; height: 3.6rem; border-radius: 50%; display: grid !important; place-items: center;
+  background: var(--ou-glass) !important; backdrop-filter: blur(18px);
+}
+
+/* ── секции и ряды ── */
+.oh-section { padding-top: .8rem; }
+.oh-row-head { display: flex; align-items: baseline; gap: .9rem; padding: 0 4vw; }
+.oh-row-head h2 { margin: 0; font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
+.oh-row-head small { color: var(--muted); font-size: .95rem; }
+.oh-rail {
+  position: relative; display: flex; gap: 1.1rem; overflow-x: hidden;
+  padding: 1.1rem 4vw 1.6rem;
+}
+.oh-name {
+  display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-weight: 600; font-size: .95rem;
+}
+.oh-sym { position: absolute; inset: 0; display: grid; place-items: center; }
+.oh-sym svg { width: 3rem; height: 3rem; }
+.oh-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* карточки 16:9 */
+.oh-card {
+  position: relative; flex: none; width: clamp(15rem, 17vw, 24rem); aspect-ratio: 16 / 9;
+  border-radius: var(--ou-r-lg, 1.4rem); overflow: hidden;
+  background: color-mix(in srgb, var(--surface2) 78%, var(--accent) 22%);
+  box-shadow: var(--ou-shadow-1);
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s, box-shadow .22s;
+}
+.oh-card.oh-youtube { background: linear-gradient(135deg, #ff2d3d, #7d0f1b); color: #fff; }
+.oh-card.oh-twitch  { background: linear-gradient(135deg, #9146ff, #3d1b8c); color: #fff; }
+.oh-card.oh-store   { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #000)); color: var(--color-on-accent, #fff); }
+.oh-card .oh-shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / .72), transparent 55%); }
+.oh-card strong {
+  position: absolute; left: 1rem; right: 1rem; bottom: .8rem; color: #fff;
+  font-size: 1.05rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+/* иконки приложений */
+.oh-apps { gap: 1.4rem; }
+.oh-app { flex: none; width: 7.5rem; display: grid !important; justify-items: center; gap: .75rem; text-align: center !important; }
+.oh-ico {
+  position: relative; width: 6.4rem; height: 6.4rem; border-radius: 30%;
+  display: grid; place-items: center; overflow: hidden; font-size: 2.4rem; font-weight: 800; color: #fff;
+  background: linear-gradient(145deg, hsl(var(--h, 210) 70% 58%), hsl(calc(var(--h, 210) + 30) 65% 38%));
+  box-shadow: var(--ou-shadow-1);
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s;
+}
+.oh-ico img { width: 100%; height: 100%; object-fit: cover; }
+.oh-app-all .oh-ico { background: color-mix(in srgb, var(--text) 14%, transparent); color: var(--text); backdrop-filter: blur(16px); }
+.oh-ico svg { width: 2.2rem; height: 2.2rem; }
+
+/* постеры */
+.oh-posters { gap: 1.1rem; }
+.oh-poster { flex: none; width: clamp(9rem, 10.5vw, 14rem); display: grid !important; gap: .7rem; }
+.oh-cover {
+  position: relative; display: block; aspect-ratio: 2 / 3; border-radius: var(--ou-r-md, 1rem); overflow: hidden;
+  background: color-mix(in srgb, var(--surface2) 78%, var(--accent) 22%); box-shadow: var(--ou-shadow-1);
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .22s;
+}
+
+/* устройство */
+.oh-status { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; padding: 1rem 4vw; }
+.oh-widget {
+  display: grid !important; gap: .55rem; padding: 1.4rem 1.6rem !important; border-radius: var(--ou-r-lg, 1.4rem);
+  background: var(--ou-glass) !important; backdrop-filter: blur(22px) saturate(1.3);
+  box-shadow: var(--ou-shadow-1) !important; transition: transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.oh-wt { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-weight: 600; }
+.oh-widget h2 { margin: 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
+.oh-widget p { margin: 0; color: var(--muted); }
+.oh-quick { display: flex; flex-wrap: wrap; gap: .8rem; padding: .4rem 4vw 2rem; }
+.oh-pill {
+  display: inline-flex !important; align-items: center; gap: .6rem; height: 3.2rem; padding: 0 1.4rem !important;
+  border-radius: 999px; background: var(--ou-glass) !important; backdrop-filter: blur(16px);
+  font-weight: 600; transition: transform .22s cubic-bezier(.2,.8,.2,1);
+}
+
+/* ── фокус ── */
+html[data-ou] body.oh-home #ohRoot :is(.oh-card, .oh-primary, .oh-circle, .oh-widget, .oh-pill).focused {
+  outline: 3px solid var(--text) !important; outline-offset: 3px !important; z-index: 3;
+}
+html[data-ou] body.oh-home #ohRoot .oh-card.focused { transform: scale(1.07); box-shadow: var(--ou-shadow-3); }
+html[data-ou] body.oh-home #ohRoot :is(.oh-primary, .oh-circle, .oh-widget, .oh-pill).focused { transform: scale(1.04); }
+html[data-ou] body.oh-home #ohRoot :is(.oh-app, .oh-poster).focused { outline: none !important; }
+html[data-ou] body.oh-home #ohRoot .oh-app.focused .oh-ico,
+html[data-ou] body.oh-home #ohRoot .oh-poster.focused .oh-cover {
+  transform: scale(1.1);
+  box-shadow: 0 0 0 3px var(--bg), 0 0 0 6px var(--text), var(--ou-shadow-3);
+}
+.oh-rail:has(.focused) > :not(.focused) { opacity: .72; }
+
+body.reduced #ohRoot * { transition: none !important; }
+
+@media (max-width: 900px) { .oh-copy { max-width: 82vw; } .oh-status { grid-template-columns: 1fr; } }

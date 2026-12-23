@@ -1,0 +1,104 @@
+const {
+    contextBridge,
+    ipcRenderer
+} = require("electron");
+
+
+contextBridge.exposeInMainWorld("deck", {
+
+    mediaClose: () =>
+        ipcRenderer.invoke("deck-media-close"),
+
+    onMediaState: callback =>
+        ipcRenderer.on(
+            "deck-media-state",
+            (_event, state) => callback(state)
+        ),
+
+    // DECKBOX_STEAM_ENGINE_V1
+
+    steamFeatured: () =>
+        ipcRenderer.invoke("steam-featured"),
+
+    steamSearch: query =>
+        ipcRenderer.invoke("steam-search", query),
+
+    steamBrowse: options => ipcRenderer.invoke("steam-browse", options),
+    steamOpen: (kind, id) => ipcRenderer.invoke("steam-open", kind, id),
+    steamDetails: id =>
+        ipcRenderer.invoke("steam-details", id),
+
+
+
+    runtimeInfo: () =>
+        ipcRenderer.invoke("deck-runtime-info"),
+
+    volume: direction =>
+        ipcRenderer.invoke("deck-volume", direction),
+
+    fullscreen: () =>
+        ipcRenderer.invoke("deck-fullscreen"),
+
+    systemInfo: () =>
+        ipcRenderer.invoke("system-info"),
+
+    applications: () =>
+        ipcRenderer.invoke("applications"),
+
+    launch: id =>
+        ipcRenderer.invoke("launch-application", id),
+
+    power: action =>
+        ipcRenderer.invoke("power", action),
+
+    checkUpdates: () =>
+        ipcRenderer.invoke("check-updates"),
+
+    installUpdates: () =>
+        ipcRenderer.invoke("install-updates"),
+
+    ccStatus: full =>
+        ipcRenderer.invoke("deck-cc-full-status", full),
+
+    ccMicToggle: () => ipcRenderer.invoke("deck-cc-mic-toggle"),
+
+    setVolume: value =>
+        ipcRenderer.invoke("deck-set-volume", value),
+
+    setBrightness: value =>
+        ipcRenderer.invoke("deck-set-brightness", value),
+
+    controlStatus: () =>
+        ipcRenderer.invoke("deck-cc-status"),
+
+    brightness: direction =>
+        ipcRenderer.invoke("deck-brightness", direction),
+
+    wifiToggle: () =>
+        ipcRenderer.invoke("deck-wifi-toggle"),
+
+    bluetoothToggle: () =>
+        ipcRenderer.invoke("deck-bluetooth-toggle"),
+
+    checkAppUpdate: () =>
+        ipcRenderer.invoke("check-app-update"),
+
+    // TORRENT-018
+    torrentFiles: () => ipcRenderer.invoke("torrent-files"),
+    addTorrentFile: index => ipcRenderer.invoke("add-torrent-file", index),
+    openDownloadsDir: () => ipcRenderer.invoke("open-downloads-dir"),
+    downloads: () =>
+        ipcRenderer.invoke("downloads"),
+
+    clipboardMagnet: () =>
+        ipcRenderer.invoke("magnet-clipboard"),
+
+    addMagnet: link =>
+        ipcRenderer.invoke("add-magnet", link),
+
+    downloadAction: (id, action) =>
+        ipcRenderer.invoke("download-action", id, action),
+
+    onPowerMenu: callback =>
+        ipcRenderer.on("open-power-menu", callback)
+});

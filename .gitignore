@@ -1,0 +1,12 @@
+node_modules/
+electron-runtime/
+.deckbox-backups/
+__pycache__/
+*.log
+*.pyc
+torrent/
+tools/updates/
+tools/updater/
+tools/dead-css-report.txt
+tools/i18n-todo.py
+tools/scan-dead-css.py

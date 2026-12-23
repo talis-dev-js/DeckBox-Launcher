@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ru" data-ou="1">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        http-equiv="Content-Security-Policy"
+        content="
+            default-src 'self';
+            script-src 'self';
+            style-src 'self' 'unsafe-inline';
+            img-src 'self' data: https://*.steamstatic.com https://*.steamusercontent.com https://*.steamcontent.com https://steamstatic.com https://steamusercontent.com https://steamcontent.com;
+            object-src 'none';
+            base-uri 'none';
+        "
+    >
+
+    <title>DeckBox — Living Room</title>
+    <link rel="stylesheet" href="app/ui/style.css">
+    <link rel="stylesheet" href="app/screens/store/store.css">
+    <link rel="stylesheet" href="app/screens/home/home-base.css">
+    <link rel="stylesheet" href="app/screens/genesis/genesis.css">
+    <link rel="stylesheet" href="app/screens/genesis/wizard.css">
+    <link rel="stylesheet" href="app/shell/keyboard.css">
+    <!-- DECKBOX_EVOLUTION_FOUNDATION -->
+    <link rel="stylesheet" href="app/ui/console.css">
+    <!-- DECKBOX_FORM_01 -->
+    <link rel="stylesheet" href="app/ui/foundation.css">
+    <!-- DECKBOX_FORM_COMPONENTS_001 -->
+    <link rel="stylesheet" href="app/shell/shell.css">
+<!-- NOTHING-007 begin -->
+<link rel="stylesheet" href="app/ui/fonts.css">
+<!-- NOTHING-007 end -->
+<!-- ISLAND-010 begin -->
+<!-- ISLAND-010 end -->
+<!-- BRAND-011 begin -->
+<link rel="stylesheet" href="app/shell/brand.css">
+<!-- BRAND-011 end -->
+<!-- HOME-012 begin -->
+<!-- HOME-012 end -->
+<!-- ONEUI-026 begin -->
+<link rel="stylesheet" href="app/ui/oneui.css">
+<link rel="stylesheet" href="app/shell/island.css">
+<!-- ONEUI-026 end -->
+  <link rel="stylesheet" href="app/shell/island-fix.css">
+<!-- ONEUI-028 begin -->
+<link rel="stylesheet" href="app/screens/home/home.css">
+<link rel="stylesheet" href="app/screens/apps/apps.css">
+<link rel="stylesheet" href="app/screens/downloads/downloads.css">
+<link rel="stylesheet" href="app/screens/store/store-ui.css">
+<link rel="stylesheet" href="app/screens/settings/settings-ui.css">
+<link rel="stylesheet" href="app/shell/boot.css">
+<!-- ONEUI-028 end -->
+</head>
+
+<body>
+
+    <div id="wallpaper">
+        <div class="ambient ambient-a"></div>
+        <div class="ambient ambient-b"></div>
+    </div>
+
+    <div id="boot">
+        <div class="boot-brand">
+            <div class="boot-mochi"><svg viewBox="1 3 29 17" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="display:block;width:100%;height:100%"><path d="M2 14h6v1h-6ZM1 15h8v2h-8ZM1 17h3v1h-3ZM6 17h5v1h-5Z"></path><path fill-rule="evenodd" d="M9 17V11H10V10H11V9H13V8H14V7H15V6H16V5H17V4H18V3H19V4H20V6H21V8H23V7H24V6H25V5H26V4H27V3H28V4H29V13H30V18H29V19H28V20H15V19H13V18H9ZM16 8H17V7H18V6H19V8H18V9H16ZM25 8H26V7H27V6H28V9H27V8ZM16 15h3v1h-3ZM24 15h3v1h-3Z"></path></svg></div>
+
+            <span>Добро пожаловать</span>
+        </div>
+
+        <div class="boot-progress">
+            <div></div>
+        </div>
+
+        <small>DeckBox · Living Room</small>
+    </div>
+
+    <div id="shell">
+
+        <header>
+            <div class="brand">
+                <div class="logo">
+                    <i></i><i></i><i></i><i></i>
+                </div>
+
+                <span>Deck<strong>Box</strong></span>
+            </div>
+
+            <div class="status">
+                <span id="gamepadStatus"></span>
+                <span id="networkStatus"></span>
+                <span id="batteryStatus"></span>
+                <strong id="clock">00:00</strong>
+            </div>
+        </header>
+
+        <nav id="tabs"></nav>
+
+        <main id="content"></main>
+
+        <div id="pagination"></div>
+
+        <footer>
+            <div id="hints"></div>
+
+            <div class="footer-right">
+                <span class="live-dot"></span>
+                <span id="inputMode">Клавиатура</span>
+            </div>
+        </footer>
+
+    </div>
+
+    <div id="islandShade" class="hidden"></div>
+
+    <section id="island">
+        <button id="islandTrigger" data-action="island">
+            <div id="mascot"></div>
+
+            <span id="islandLabel">Мяво рядом</span>
+
+            <span id="islandExtra"></span>
+        </button>
+
+        <div id="islandContent"></div>
+        <div id="islandProgress"></div>
+    </section>
+
+    <div id="modal" class="hidden">
+        <div id="modalBody"></div>
+    </div>
+
+    <section id="setup" class="hidden"></section>
+
+    
+    <div id="toast" class="hidden"></div>
+
+    <div id="keyboardOverlay" class="hidden"></div>
+
+    <div id="devOverlay" class="hidden"></div>
+
+
+    <script src="app/core/i18n/i18n.js"></script>
+    <script src="app/core/i18n/en-01.js"></script>
+    <script src="app/core/i18n/en-02.js"></script>
+    <script src="app/core/i18n/en-03.js"></script>
+    <script src="assets/vendor/lucide.min.js"></script>
+    <script src="app/screens/store/store.js"></script>
+    <script src="app/screens/store/store-ui.js"></script>
+    <script src="app/screens/home/home.js"></script>
+    <script src="app/screens/genesis/wizard.js"></script>
+    <script src="app/core/runtime.js"></script>
+    <script src="app/shell/navigation.js"></script>
+    <script src="app/shell/pagination.js"></script>
+    <script src="app/shell/hints.js"></script>
+
+    <!-- SPLIT-032 begin -->
+    <script src="app/shell/mascot-prefs.js"></script>
+    <script src="app/core/config.js"></script>
+    <script src="app/ui/palettes.js"></script>
+    <script src="app/core/state.js"></script>
+    <script src="app/ui/helpers.js"></script>
+    <script src="app/ui/theme.js"></script>
+    <script src="app/ui/components.js"></script>
+    <script src="app/shell/mochi.js"></script>
+    <script src="app/core/feedback.js"></script>
+    <script src="app/shell/pulse.js"></script>
+    <script src="app/shell/island.js"></script>
+    <script src="app/shell/control-center.js"></script>
+    <script src="app/screens/home/home-page.js"></script>
+    <script src="app/screens/apps/apps.js"></script>
+    <script src="app/screens/apps/tiles.js"></script>
+    <script src="app/screens/downloads/downloads.js"></script>
+    <script src="app/screens/downloads/cards.js"></script>
+    <script src="app/screens/settings/settings.js"></script>
+    <script src="app/screens/settings/themes.js"></script>
+    <script src="app/screens/system/system.js"></script>
+    <script src="app/core/focus-nav.js"></script>
+    <script src="app/core/render.js"></script>
+    <script src="app/shell/dialogs.js"></script>
+    <script src="app/core/setup.js"></script>
+    <script src="app/core/actions.js"></script>
+    <script src="app/core/input-keyboard.js"></script>
+    <script src="app/core/input-gamepad.js"></script>
+    <script src="app/core/init.js"></script>
+    <script src="app/core/state-late.js"></script>
+    <script src="app/screens/personalization/personalization.js"></script>
+    <script src="app/screens/apps/favorites.js"></script>
+    <script src="app/screens/statistics/statistics.js"></script>
+    <script src="app/screens/developer/developer.js"></script>
+    <script src="app/shell/keyboard.js"></script>
+    <script src="app/core/boot.js"></script>
+    <!-- SPLIT-032 end -->
+
+
+    <!-- DECKBOX EVOLUTION MODULES -->
+    <script defer src="app/core/evolution/core.js"></script>
+    <script defer src="app/core/evolution/background.js"></script>
+    <script defer src="app/core/evolution/notifications.js"></script>
+    <script defer src="app/core/evolution/achievements.js"></script>
+    <script defer src="app/core/evolution/ambient.js"></script>
+    <script defer src="app/core/evolution/boot.js"></script>
+<!-- NOTHING-007 begin -->
+<!-- NOTHING-007 end -->
+<!-- ISLAND-010 begin -->
+<script defer src="app/shell/island-paint.js"></script>
+<!-- ISLAND-010 end -->
+<!-- BRAND-011 begin -->
+<script defer src="app/shell/brand.js"></script>
+<!-- BRAND-011 end -->
+<!-- ONEUI-026 begin -->
+<script defer src="app/ui/oneui.js"></script>
+<!-- ONEUI-026 end -->
+  <script src="app/shell/island-nav.js"></script>
+</body>
+</html>

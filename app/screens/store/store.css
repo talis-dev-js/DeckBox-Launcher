@@ -1,0 +1,72 @@
+/* DECKBOX STORE 1.0 */
+
+#content[data-view="store"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.ds-tools {
+    display: flex;
+    align-items: center;
+}
+
+.ds-tools {
+    gap: .75rem;
+}
+
+.ds-search-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.ds-search-dialog input {
+    width: 100%;
+    border: .16rem solid transparent;
+    outline: none;
+    color: var(--text);
+    background: var(--surface2);
+    border-radius: 1rem;
+    padding: 1rem 1.25rem;
+    font-size: 1.15rem;
+    user-select: text;
+}
+
+.ds-search-dialog input:focus {
+    border-color: var(--accent);
+}
+
+.ds-search-dialog input::placeholder {
+    color: var(--muted);
+}
+
+@media (max-width: 850px) {
+
+    .ds-tools {
+        gap: .5rem;
+    }
+}
+
+/* DECKBOX GAMEPAD STORE V2 */
+
+/* STORE-015 */
+
+/* STORE-017 */
+.ds-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 6vh;
+    transform: translateX(-50%);
+    z-index: 100000;
+    max-width: 80vw;
+    padding: .9em 1.6em;
+    border-radius: 1.2em;
+    background: var(--surface, #222);
+    color: var(--text, #fff);
+    box-shadow: 0 .5em 2em rgba(0, 0, 0, .45);
+    font-size: clamp(16px, 1.25vw, 30px);
+    font-weight: 600;
+    pointer-events: none;
+}

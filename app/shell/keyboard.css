@@ -1,0 +1,153 @@
+/* KEYBOARD-053 · экранная клавиатура в стиле Twitch */
+html[data-ou] body #keyboardOverlay:not(.hidden) {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 0 0 clamp(12px, 3vh, 32px);
+    background: linear-gradient(to top, rgba(0, 0, 0, .6), rgba(0, 0, 0, 0) 60%);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    animation: kbxFade .18s ease-out;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-win {
+    width: min(94vw, 960px);
+    padding: 14px;
+    border-radius: 28px;
+    background: rgba(20, 20, 24, .96);
+    border: 1px solid rgba(255, 255, 255, .08);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .55);
+    color: #fff;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-input {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    height: 3.4rem;
+    padding: 0 1.2rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .09);
+    font-size: 1.1rem;
+    font-weight: 600;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-input span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-empty span {
+    opacity: .45;
+    font-weight: 500;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-caret {
+    flex: none;
+    width: 2px;
+    height: 1.4em;
+    margin-left: 3px;
+    background: var(--accent, #fff);
+    animation: kbxBlink 1s steps(1) infinite;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-lang {
+    flex: none;
+    min-width: 3.4rem;
+    height: 3.4rem;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--accent, rgba(255, 255, 255, .2));
+    color: #fff;
+    font-size: .9rem;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-key {
+    all: unset;
+    box-sizing: border-box;
+    flex: 1 1 0;
+    min-width: 0;
+    height: clamp(40px, 5.4vh, 54px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .11);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .12s, color .12s, transform .12s;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-actions .kbx-key {
+    font-size: .95rem;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-key:hover {
+    background: rgba(255, 255, 255, .2);
+}
+
+html[data-ou] body #keyboardOverlay .kbx-key.kbx-lit {
+    box-shadow: inset 0 0 0 2px #fff;
+}
+
+html[data-ou] body #keyboardOverlay .kbx-key.kbx-on {
+    background: #fff;
+    color: #111;
+    transform: scale(1.06);
+}
+
+html[data-ou] body #keyboardOverlay .kbx-hints {
+    margin-top: 12px;
+    text-align: center;
+    font-size: .8rem;
+    opacity: .6;
+}
+
+@keyframes kbxFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes kbxBlink {
+    50% { opacity: 0; }
+}
+
+@media (max-width: 640px) {
+    html[data-ou] body #keyboardOverlay .kbx-key { font-size: .95rem; }
+    html[data-ou] body #keyboardOverlay .kbx-actions .kbx-key { font-size: .8rem; }
+    html[data-ou] body #keyboardOverlay .kbx-hints { display: none; }
+}
+
+body.reduced #keyboardOverlay,
+body.reduced #keyboardOverlay * {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #keyboardOverlay, #keyboardOverlay * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

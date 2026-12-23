@@ -1,0 +1,791 @@
+/* ============================================================
+   FORM 2.0 / SHELL COMPONENTS
+   UPDATE 001
+   ============================================================ */
+
+/* Component-local design tokens */
+
+#shell {
+    --f-shell-ink: var(--form-ink, #f5f5f3);
+    --f-shell-sub: var(--form-sub, #aaa9ad);
+    --f-shell-red: var(--form-red, #e32b32);
+    --f-shell-line: #ffffff25;
+
+    --f-shell-mono:
+        "JetBrains Mono",
+        "DejaVu Sans Mono",
+        monospace;
+
+    --f-shell-ease: cubic-bezier(.2,.75,.2,1);
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+
+body:not(.gx-running) #shell #tabs[data-form-component="navigation"] {
+    gap: clamp(.3rem, .75vw, 1rem);
+    align-items: center;
+
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
+
+body:not(.gx-running) #shell #tabs .tab.form-nav-item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: .55rem;
+
+    position: relative;
+
+    padding: .78rem 1rem;
+
+    min-width: 0;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: .75rem;
+
+    color: #a4a4a9;
+
+    font-size: 1rem;
+    font-weight: 530;
+    letter-spacing: -.02em;
+
+    box-shadow: none;
+    text-shadow: none;
+
+    transition:
+        color 170ms var(--f-shell-ease),
+        background-color 170ms var(--f-shell-ease);
+}
+
+body:not(.gx-running) #shell #tabs .tab.form-nav-item svg {
+    width: 1.14rem;
+    height: 1.14rem;
+
+    color: currentColor;
+    stroke-width: 1.8;
+}
+
+#shell #tabs .form-nav-label {
+    white-space: nowrap;
+}
+
+body:not(.gx-running) #shell #tabs .tab.form-nav-item.active {
+    background: transparent;
+    color: var(--f-shell-ink);
+
+    border-color: transparent;
+
+    font-weight: 680;
+    box-shadow: none;
+}
+
+body:not(.gx-running) #shell #tabs .tab.form-nav-item.active svg {
+    color: var(--f-shell-ink);
+    stroke-width: 2.05;
+}
+
+#shell #tabs .form-nav-indicator {
+    position: absolute;
+    display: block;
+
+    left: 50%;
+    bottom: .12rem;
+
+    width: 1.55rem;
+    height: .18rem;
+
+    border-radius: 999px;
+    background: var(--f-shell-red);
+
+    opacity: 0;
+    transform: translateX(-50%) scaleX(.2);
+
+    pointer-events: none;
+
+    transition:
+        opacity 160ms var(--f-shell-ease),
+        transform 230ms var(--f-shell-ease);
+}
+
+#shell #tabs .form-nav-item.active .form-nav-indicator {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1);
+}
+
+body:not(.gx-running) #shell #tabs .tab.form-nav-item.focused,
+body:not(.gx-running) #shell #tabs .tab.form-nav-item:focus-visible {
+    outline: .15rem solid var(--f-shell-ink);
+    outline-offset: .1rem;
+    box-shadow: none;
+}
+
+@media (hover:hover) {
+    body:not(.gamepad):not(.gx-running)
+    #shell #tabs .tab.form-nav-item:not(.active):hover {
+        background: #ffffff0c;
+        color: var(--f-shell-ink);
+    }
+}
+
+/* ============================================================
+   SHOULDER KEYS
+   ============================================================ */
+
+body:not(.gx-running) #shell #tabs .shoulder.form-shoulder,
+#shell #pagination .shoulder.form-shoulder {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 2.45rem;
+    min-height: 1.55rem;
+
+    padding: .2rem .45rem;
+
+    background: transparent;
+    color: #bcbcc0;
+
+    border: 1px solid #ffffff38;
+    border-radius: .48rem;
+
+    font-family: var(--f-shell-mono);
+    font-size: .76rem;
+    font-weight: 550;
+    letter-spacing: .035em;
+
+    box-shadow: none;
+}
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+
+#shell #pagination[data-form-component="pagination"] {
+    align-items: center;
+    justify-content: center;
+    gap: .8rem;
+
+    font-variant-numeric: tabular-nums;
+
+    color: var(--f-shell-ink);
+}
+
+#shell #pagination .form-page-current,
+#shell #pagination .form-page-total {
+    font-family: var(--f-shell-mono);
+
+    font-size: .85rem;
+    font-weight: 550;
+
+    letter-spacing: -.035em;
+}
+
+#shell #pagination .form-page-total {
+    color: var(--f-shell-sub);
+}
+
+#shell #pagination .form-page-track {
+    display: inline-flex;
+    gap: .28rem;
+    align-items: center;
+
+    max-width: 17rem;
+}
+
+#shell #pagination .form-page-segment {
+    display: block;
+
+    width: 1.25rem;
+    height: .19rem;
+
+    border-radius: 999px;
+    background: #ffffff2a;
+
+    transition:
+        background-color 180ms var(--f-shell-ease);
+}
+
+#shell #pagination .form-page-segment.current {
+    background: var(--f-shell-ink);
+}
+
+#shell #pagination .form-page-track.continuous {
+    display: block;
+    overflow: hidden;
+
+    width: 9rem;
+    height: .2rem;
+
+    border-radius: 999px;
+    background: #ffffff22;
+}
+
+#shell #pagination .form-page-fill {
+    display: block;
+    height: 100%;
+
+    border-radius: inherit;
+    background: var(--f-shell-ink);
+}
+
+/* ============================================================
+   FOOTER HINTS
+   ============================================================ */
+
+body:not(.gx-running) #shell > footer #hints[data-form-component="hints"] {
+    display: flex;
+    align-items: center;
+    gap: clamp(.7rem, 1.5vw, 1.65rem);
+}
+
+body:not(.gx-running) #shell > footer .hint.form-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: .52rem;
+
+    color: #b9b9be;
+
+    font-weight: 500;
+    font-size: .91rem;
+    letter-spacing: -.01em;
+
+    white-space: nowrap;
+}
+
+body:not(.gx-running) #shell > footer .form-hint .key {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 1.58rem;
+    height: 1.58rem;
+    min-width: 1.58rem;
+    min-height: 1.58rem;
+
+    padding: 0;
+
+    border: 1px solid #ffffff4a;
+    border-radius: 50%;
+
+    background: #ffffff08;
+    color: var(--f-shell-ink);
+
+    font-family: var(--f-shell-mono);
+    font-weight: 650;
+    font-size: .81rem;
+    line-height: 1;
+
+    box-shadow: none;
+    text-shadow: none;
+}
+
+body:not(.gx-running) #shell > footer .form-hint .key.home {
+    border-radius: .48rem;
+    font-family: inherit;
+    font-size: .98rem;
+}
+
+/* ============================================================
+   COMPACT DISPLAYS
+   ============================================================ */
+
+@media (max-width: 1050px), (max-aspect-ratio: 4/3) {
+    body:not(.gx-running) #shell #tabs .tab.form-nav-item {
+        padding-inline: .65rem;
+        gap: .4rem;
+    }
+
+    body:not(.gx-running) #shell #tabs[data-form-component="navigation"] {
+        gap: .25rem;
+    }
+
+    body:not(.gx-running) #shell > footer #hints[data-form-component="hints"] {
+        gap: .75rem;
+    }
+}
+
+@media (max-width: 780px) {
+    body:not(.gx-running) #shell #tabs .tab.form-nav-item svg {
+        display: none;
+    }
+
+    body:not(.gx-running) #shell #tabs .tab.form-nav-item {
+        padding-inline: .45rem;
+        font-size: .91rem;
+    }
+
+    body:not(.gx-running) #shell > footer .hint.form-hint {
+        gap: .3rem;
+        font-size: .82rem;
+    }
+}
+
+@media (max-width: 580px) {
+    body:not(.gx-running) #shell #tabs .tab.form-nav-item svg {
+        display: block;
+    }
+
+    #shell #tabs .form-nav-item:not(.active) .form-nav-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #shell #tabs .form-nav-indicator {
+        transition: none;
+    }
+}
+/* PULSE-006: остров. Все значения берутся из токенов FORM, тема управляет материалом, шрифтом, радиусами и анимацией. */
+
+#island {
+    --pulse-surface: color-mix(in srgb, var(--form-panel, #17171a) 94%, transparent);
+    --pulse-card: var(--form-card, #202024);
+    --pulse-raised: var(--form-raised, #2a2a2f);
+    --pulse-ink: var(--form-ink, #f4f4f5);
+    --pulse-sub: var(--form-sub, #a1a1aa);
+    --pulse-dim: var(--form-dim, #71717a);
+    --pulse-line: var(--form-line, rgb(255 255 255 / 0.1));
+    --pulse-line-strong: var(--form-line-strong, rgb(255 255 255 / 0.2));
+    --pulse-accent: var(--form-red, #e5484d);
+    --pulse-accent-soft: var(--form-red-soft, rgb(229 72 77 / 0.18));
+    --pulse-positive: var(--form-positive, #46c37b);
+    --pulse-font: var(--form-font, system-ui, sans-serif);
+    --pulse-mono: var(--form-mono, ui-monospace, monospace);
+    --pulse-r-sm: var(--form-r-sm, 10px);
+    --pulse-r-md: var(--form-r-md, 14px);
+    --pulse-r-lg: var(--form-r-lg, 20px);
+    --pulse-r-xl: var(--form-r-xl, 30px);
+    --pulse-fast: var(--form-fast, 140ms);
+    --pulse-normal: var(--form-normal, 220ms);
+    --pulse-slow: var(--form-slow, 380ms);
+    --pulse-ease: var(--form-ease, cubic-bezier(0.2, 0.8, 0.2, 1));
+
+    position: fixed;
+    z-index: 80;
+    top: clamp(10px, 1.8vh, 22px);
+    left: 0;
+    right: 0;
+    width: clamp(340px, 36vw, 500px);
+    max-width: calc(100vw - 32px);
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid var(--pulse-line);
+    border-radius: var(--pulse-r-xl);
+    background: var(--pulse-surface);
+    color: var(--pulse-ink);
+    font-family: var(--pulse-font);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.04);
+    backdrop-filter: blur(18px) saturate(1.15);
+    transition:
+        width var(--pulse-slow) var(--pulse-ease),
+        border-color var(--pulse-normal) var(--pulse-ease),
+        box-shadow var(--pulse-normal) var(--pulse-ease);
+    animation: deckpulse-drop var(--pulse-slow) var(--pulse-ease) both;
+}
+
+#island.hidden,
+#islandShade.hidden {
+    display: none;
+}
+
+#island.open {
+    width: min(calc(100vw - 48px), 880px);
+    border-color: var(--pulse-line-strong);
+    box-shadow: 0 24px 70px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
+#island[data-pulse="download"],
+#island[data-pulse="update"] {
+    border-color: color-mix(in srgb, var(--pulse-accent) 45%, var(--pulse-line));
+}
+
+#island[data-pulse="notification"],
+#island[data-pulse="notice"] {
+    border-color: var(--pulse-line-strong);
+}
+
+#islandShade {
+    position: fixed;
+    inset: 0;
+    z-index: 79;
+    background: color-mix(in srgb, var(--form-bg, #000) 62%, transparent);
+    backdrop-filter: blur(6px);
+    animation: deckpulse-fade var(--form-normal, 220ms) var(--form-ease, ease) both;
+}
+
+#islandTrigger {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    width: 100%;
+    min-height: 60px;
+    margin: 0;
+    padding: 8px 20px 8px 12px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+#islandTrigger.focused,
+#islandTrigger:focus-visible {
+    background: var(--pulse-accent-soft);
+    outline: 2px solid var(--pulse-accent);
+    outline-offset: -4px;
+}
+
+#islandTrigger #mascot {
+    flex: none;
+    width: 44px;
+    height: 40px;
+}
+
+#islandLabel {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: clamp(18px, 1.6vw, 22px);
+    font-weight: 650;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+}
+
+#island[data-pulse="idle"] #islandLabel,
+#island[data-pulse="open"] #islandLabel {
+    font-family: var(--pulse-mono);
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+#islandExtra {
+    max-width: 15em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--pulse-sub);
+    font-size: clamp(15px, 1.25vw, 18px);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+#islandExtra:empty {
+    display: none;
+}
+
+#island.pulse-swap #islandLabel,
+#island.pulse-swap #islandExtra {
+    animation: deckpulse-swap var(--pulse-normal) var(--pulse-ease) both;
+}
+
+#islandProgress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 0;
+    height: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--pulse-accent);
+    pointer-events: none;
+    transition: width var(--pulse-slow) var(--pulse-ease), opacity var(--pulse-normal) var(--pulse-ease);
+}
+
+#island.open #islandProgress {
+    opacity: 0;
+}
+
+#islandContent {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+        grid-template-rows var(--pulse-slow) var(--pulse-ease),
+        opacity var(--pulse-fast) var(--pulse-ease),
+        visibility 0s linear var(--pulse-slow);
+}
+
+#island.open #islandContent {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+    transition:
+        grid-template-rows var(--pulse-slow) var(--pulse-ease),
+        opacity var(--pulse-normal) var(--pulse-ease) var(--pulse-fast),
+        visibility 0s;
+}
+
+#islandContent > * {
+    min-height: 0;
+    overflow: hidden;
+}
+
+@keyframes deckpulse-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes deckpulse-drop {
+    from { opacity: 0; transform: translateY(-12px) scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes deckpulse-swap {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 720px) {
+    #island.open {
+        width: calc(100vw - 24px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #island,
+    #island *,
+    #islandShade {
+        animation-duration: 1ms;
+        transition-duration: 1ms;
+        transition-delay: 0s;
+    }
+}
+
+/* PULSE-006: центр управления внутри острова. Разметку отдаёт deckCCMarkup(), стили написаны по списку классов. */
+
+#island .cc {
+    display: grid;
+    gap: 16px;
+    padding: 18px 20px 20px;
+    border-top: 1px solid var(--pulse-line);
+    font-size: clamp(15px, 1.25vw, 17px);
+    line-height: 1.35;
+    overscroll-behavior: contain;
+}
+
+#island.open #islandContent > .cc {
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--pulse-line-strong) transparent;
+}
+
+#island .cc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+#island .cc-clock {
+    font-family: var(--pulse-mono);
+    font-size: clamp(26px, 2.4vw, 34px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#island .cc-info,
+#island .cc-connection,
+#island .cc-slider-sub,
+#island .cc-empty {
+    color: var(--pulse-sub);
+    font-size: clamp(14px, 1.1vw, 16px);
+}
+
+#island .cc-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 14px;
+}
+
+#island .cc-col {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+}
+
+#island .cc-panel,
+#island .cc-slider,
+#island .cc-metric,
+#island .cc-dl {
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--pulse-line);
+    border-radius: var(--pulse-r-md);
+    background: var(--pulse-card);
+}
+
+#island .cc-panel {
+    display: grid;
+    gap: 10px;
+}
+
+#island .cc-slider {
+    display: grid;
+    gap: 8px;
+}
+
+#island .cc-slider-head,
+#island .cc-metric-head,
+#island .cc-dl-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+#island .cc-slider-value {
+    font-family: var(--pulse-mono);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+#island .cc-range {
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    accent-color: var(--pulse-accent);
+    cursor: pointer;
+}
+
+#island .cc-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+#island .cc-tile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 64px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--pulse-line);
+    border-radius: var(--pulse-r-md);
+    background: var(--pulse-card);
+    color: var(--pulse-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color var(--pulse-fast) var(--pulse-ease),
+        border-color var(--pulse-fast) var(--pulse-ease);
+}
+
+#island .cc-tile svg {
+    flex: none;
+    width: 22px;
+    height: 22px;
+}
+
+#island .cc-tile-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+#island .cc-tile-text > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 650;
+}
+
+#island .cc-tile-text > :last-child:not(:first-child) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--pulse-sub);
+    font-size: 0.86em;
+}
+
+#island .cc-tile.on,
+#island .cc-tile.active,
+#island .cc-tile.enabled,
+#island .cc-tile[aria-pressed="true"] {
+    border-color: color-mix(in srgb, var(--pulse-accent) 60%, transparent);
+    background: var(--pulse-accent-soft);
+}
+
+#island .cc-bar {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--pulse-line);
+}
+
+#island .cc-bar > * {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--pulse-accent);
+    transition: width var(--pulse-slow) var(--pulse-ease);
+}
+
+#island .cc-downloads {
+    display: grid;
+    gap: 10px;
+}
+
+#island .cc-dl {
+    display: grid;
+    gap: 8px;
+}
+
+#island .cc-dl-head > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 650;
+}
+
+#island .cc-dl-head > :last-child {
+    flex: none;
+    color: var(--pulse-sub);
+    font-variant-numeric: tabular-nums;
+}
+
+#island .cc-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: var(--pulse-dim);
+    font-size: 0.86em;
+}
+
+#island .cc .focused {
+    outline: 3px solid var(--pulse-accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 720px) {
+    #island .cc-body {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #island .cc-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
