@@ -118,7 +118,6 @@ html[data-m3] body.reduced #shell #tabs .tab.form-nav-item,
 html[data-m3] body.reduced #shell #tabs .tab.form-nav-item::before {
   transition: none;
 }
-\n
 /* M3-070 · остров: тональные поверхности вместо жёстко тёмной заливки.
    island-fix.css красит фон в rgb(20 20 22) с !important, а цвет текста берёт из
    --form-ink (в светлой теме тёмный): тёмное на тёмном. Перебиваем специфичностью. */
