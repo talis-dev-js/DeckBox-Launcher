@@ -1,0 +1,120 @@
+/* M3-067 · оболочка в стиле Material 3. Работает под html[data-m3], грузится последней.
+   Селекторы повторяют структуру старых (shell.css / oneui.css), выигрывают порядком. */
+
+/* ── вкладки ── */
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item {
+  position: relative;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  gap: .5rem;
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: transparent;
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  line-height: var(--md-sys-typescale-title-medium-line);
+  font-weight: var(--md-sys-typescale-title-medium-weight);
+  letter-spacing: var(--md-sys-typescale-title-medium-tracking);
+  transition:
+    background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard),
+    color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--md-sys-motion-duration-short3) var(--md-sys-motion-easing-standard);
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 600;
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.active svg {
+  color: var(--md-sys-color-on-secondary-container);
+}
+@media (hover: hover) {
+  html[data-m3] body:not(.gamepad):not(.gx-running) #shell #tabs .tab.form-nav-item:not(.active):hover {
+    background: transparent;
+    color: var(--md-sys-color-on-surface);
+  }
+  html[data-m3] body:not(.gamepad):not(.gx-running) #shell #tabs .tab.form-nav-item:hover::before {
+    opacity: var(--md-sys-state-hover-opacity);
+  }
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item:is(.focused, :focus-visible) {
+  outline: .1875rem solid var(--md-sys-color-primary);
+  outline-offset: .125rem;
+  color: var(--md-sys-color-on-surface);
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item:is(.focused, :focus-visible)::before {
+  opacity: var(--md-sys-state-focus-opacity);
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item:is(.pressed, :active)::before {
+  opacity: var(--md-sys-state-pressed-opacity);
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.active:is(.focused, :focus-visible) {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+@media (max-width: 1050px), (max-aspect-ratio: 4/3) {
+  html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item { padding: 0 .9rem; }
+}
+@media (max-width: 780px) {
+  html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item { padding: 0 .65rem; }
+}
+@media (max-width: 580px) {
+  html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item { padding: 0 .5rem; }
+}
+
+/* ── плечевые кнопки LB / RB ── */
+html[data-m3] body:not(.gx-running) #shell #tabs .shoulder.form-shoulder,
+html[data-m3] #shell #pagination .shoulder.form-shoulder {
+  border: 0;
+  border-radius: var(--md-sys-shape-corner-full);
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+  font-size: var(--md-sys-typescale-label-medium-size);
+  font-weight: 600;
+  letter-spacing: var(--md-sys-typescale-label-medium-tracking);
+}
+
+/* ── шапка: плашки статуса ── */
+html[data-m3] #shell .status > span:not(:empty) {
+  background: var(--md-sys-color-surface-container-high);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* ── подвал: подсказки ── */
+html[data-m3] body:not(.gx-running) #shell > footer .hint.form-hint {
+  color: var(--md-sys-color-on-surface-variant);
+  font-family: var(--md-ref-typeface-plain);
+}
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key {
+  border: 0;
+  background: var(--md-sys-color-surface-container-highest);
+  color: var(--md-sys-color-on-surface);
+  box-shadow: none;
+}
+
+/* ── пагинация ── */
+html[data-m3] #shell #pagination .form-page-segment,
+html[data-m3] #shell #pagination .form-page-track.continuous {
+  background: var(--md-sys-color-outline-variant);
+}
+html[data-m3] #shell #pagination .form-page-segment.current,
+html[data-m3] #shell #pagination .form-page-fill {
+  background: var(--md-sys-color-primary);
+}
+
+/* ── без анимаций ── */
+html[data-m3] body.reduced #shell #tabs .tab.form-nav-item,
+html[data-m3] body.reduced #shell #tabs .tab.form-nav-item::before {
+  transition: none;
+}
