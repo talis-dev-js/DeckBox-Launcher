@@ -267,3 +267,14 @@ body.reduced .wz-enter { animation: none; }
   html[data-ou] body #setup .wz-enter { animation: none; }
   html[data-ou] body #setup .wz-card, html[data-ou] body #setup .wz-row, html[data-ou] body #setup .wz-btn, html[data-ou] body #setup .wz-theme { transition: none; }
 }
+
+/* 061: rules from the former genesis.css */
+body.gx-running #shell,
+body.gx-running #lhWallpaper {
+    visibility: hidden !important;
+}
+
+body.gx-running {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
