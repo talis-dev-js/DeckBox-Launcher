@@ -1,8 +1,12 @@
 function save() {
-    localStorage.setItem(
-        storageKey,
-        JSON.stringify(config)
-    );
+    try {
+        localStorage.setItem(
+            storageKey,
+            JSON.stringify(config)
+        );
+    } catch (error) {
+        console.warn("DeckBox: не удалось сохранить настройки:", error);
+    }
 }
 
 function customTheme() {

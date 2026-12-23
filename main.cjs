@@ -159,6 +159,22 @@ function createWindow() {
     });
 }
 
+// Вызовы из интерфейса принимаем только от главного окна и его главного фрейма.
+function handleMain(channel, listener) {
+    ipcMain.handle(channel, (event, ...args) => {
+        if (
+            !mainWindow ||
+            mainWindow.isDestroyed() ||
+            event.sender !== mainWindow.webContents ||
+            event.senderFrame !== mainWindow.webContents.mainFrame
+        ) {
+            throw new Error("IPC: вызов не из главного окна");
+        }
+
+        return listener(event, ...args);
+    });
+}
+
 // Одна копия приложения: второй запуск только возвращает фокус первому.
 const gotInstanceLock = app.requestSingleInstanceLock();
 
@@ -195,7 +211,7 @@ app.on("window-all-closed", () => {
 
 // Информация о системе
 
-ipcMain.handle("system-info", async () => {
+handleMain("system-info", async () => {
     const disk = await fs.statfs(os.homedir());
 
     const total = Number(disk.blocks) * Number(disk.bsize);
@@ -244,7 +260,7 @@ const deckMedia = require("./app/native/media.cjs").register(
     () => mainWindow
 );
 
-ipcMain.handle("applications", async event => {
+handleMain("applications", async event => {
     if (
         !mainWindow ||
         mainWindow.isDestroyed() ||
@@ -257,7 +273,7 @@ ipcMain.handle("applications", async event => {
     return deckMedia.list();
 });
 
-ipcMain.handle("launch-application", async (event, id) => {
+handleMain("launch-application", async (event, id) => {
     if (
         !mainWindow ||
         mainWindow.isDestroyed() ||
@@ -272,7 +288,7 @@ ipcMain.handle("launch-application", async (event, id) => {
 
 // Управление питанием
 
-ipcMain.handle("power", async (_, action) => {
+handleMain("power", async (_, action) => {
     if (action === "exit") {
         allowedClose = true;
         app.quit();
@@ -296,7 +312,7 @@ ipcMain.handle("power", async (_, action) => {
 
 // Обновления Arch Linux
 
-ipcMain.handle("check-updates", async () => {
+handleMain("check-updates", async () => {
     try {
         const { stdout } = await run("checkupdates", [], {
             timeout: 180000,
@@ -318,7 +334,7 @@ ipcMain.handle("check-updates", async () => {
     }
 });
 
-ipcMain.handle("install-updates", async () => {
+handleMain("install-updates", async () => {
     return new Promise((resolve, reject) => {
         const terminal = spawn(
             "xterm",
@@ -395,7 +411,7 @@ async function transmission(method, args = {}) {
     throw new Error("Ошибка подключения к Transmission");
 }
 
-ipcMain.handle("downloads", async () => {
+handleMain("downloads", async () => {
     const data = await transmission("torrent-get", {
         fields: [
             "id",
@@ -411,7 +427,7 @@ ipcMain.handle("downloads", async () => {
     return data.torrents;
 });
 
-ipcMain.handle("magnet-clipboard", () => {
+handleMain("magnet-clipboard", () => {
     const value = clipboard.readText().trim();
 
     if (
@@ -424,7 +440,7 @@ ipcMain.handle("magnet-clipboard", () => {
     return "";
 });
 
-ipcMain.handle("add-magnet", async (_, link) => {
+handleMain("add-magnet", async (_, link) => {
     if (
         typeof link !== "string" ||
         link.length > 16384 ||
@@ -440,7 +456,7 @@ ipcMain.handle("add-magnet", async (_, link) => {
     return true;
 });
 
-ipcMain.handle("download-action", async (_, id, action) => {
+handleMain("download-action", async (_, id, action) => {
     if (!Number.isSafeInteger(id)) {
         throw new Error("Некорректная загрузка");
     }
@@ -467,7 +483,7 @@ ipcMain.handle("download-action", async (_, id, action) => {
 // TORRENT-018: .torrent-файлы и папка загрузок
 let torrentFileList = [];
 
-ipcMain.handle("torrent-files", async () => {
+handleMain("torrent-files", async () => {
     const nodeFs = require("node:fs");
     const nodePath = require("node:path");
     const electron = require("electron");
@@ -533,7 +549,7 @@ ipcMain.handle("torrent-files", async () => {
     }));
 });
 
-ipcMain.handle("add-torrent-file", async (_, index) => {
+handleMain("add-torrent-file", async (_, index) => {
     if (
         !Number.isSafeInteger(index) ||
         index < 0 ||
@@ -558,7 +574,7 @@ ipcMain.handle("add-torrent-file", async (_, index) => {
     return true;
 });
 
-ipcMain.handle("open-downloads-dir", async () => {
+handleMain("open-downloads-dir", async () => {
     const nodePath = require("node:path");
     const electron = require("electron");
 
@@ -586,7 +602,7 @@ ipcMain.handle("open-downloads-dir", async () => {
 
 // DECKUI_02_FULLSCREEN
 
-ipcMain.handle("deck-fullscreen", () => {
+handleMain("deck-fullscreen", () => {
     if (!mainWindow || mainWindow.isDestroyed()) {
         return false;
     }
@@ -602,7 +618,7 @@ ipcMain.handle("deck-fullscreen", () => {
 
 // DECKUI_03_SYSTEM
 
-ipcMain.handle("deck-runtime-info", () => ({
+handleMain("deck-runtime-info", () => ({
     electron: process.versions.electron,
     chromium: process.versions.chrome,
     node: process.versions.node,
@@ -612,7 +628,7 @@ ipcMain.handle("deck-runtime-info", () => ({
     memory: process.memoryUsage().rss
 }));
 
-ipcMain.handle("deck-volume", async (_, direction) => {
+handleMain("deck-volume", async (_, direction) => {
     const commands = {
         up: [
             "set-volume",
@@ -706,7 +722,7 @@ ipcMain.handle("deck-volume", async (_, direction) => {
         }
 
 
-ipcMain.handle("deck-cc-status", async () => {
+handleMain("deck-cc-status", async () => {
     const status = { wifi: null, bluetooth: null, brightness: null };
     try {
         const { stdout } = await run("nmcli", ["radio", "wifi"]);
@@ -728,7 +744,7 @@ ipcMain.handle("deck-cc-status", async () => {
     return status;
 });
 
-ipcMain.handle("deck-brightness", async (_, direction) => {
+handleMain("deck-brightness", async (_, direction) => {
     try {
         const { stdout } = await run("brightnessctl", ["get"]);
         const { stdout: max } = await run("brightnessctl", ["max"]);
@@ -747,7 +763,7 @@ ipcMain.handle("deck-brightness", async (_, direction) => {
     }
 });
 
-ipcMain.handle("deck-wifi-toggle", async () => {
+handleMain("deck-wifi-toggle", async () => {
     try {
         const { stdout } = await run("nmcli", ["radio", "wifi"]);
         const isOn = /enabled/i.test(stdout);
@@ -758,7 +774,7 @@ ipcMain.handle("deck-wifi-toggle", async () => {
     }
 });
 
-ipcMain.handle("deck-bluetooth-toggle", async () => {
+handleMain("deck-bluetooth-toggle", async () => {
     const before = await deckBluetoothState();
     if (!before.state) throw new Error(before.reason);
     const target = before.state === "on" ? "off" : "on";
@@ -778,7 +794,7 @@ ipcMain.handle("deck-bluetooth-toggle", async () => {
     return after;
 });
 
-        ipcMain.handle("check-app-update", async () => {
+        handleMain("check-app-update", async () => {
             const current = require("./package.json").version;
 
             try {
@@ -995,7 +1011,7 @@ async function deckCCMicState() {
     } catch { return null; }
 }
 
-ipcMain.handle("deck-cc-mic-toggle", async () => {
+handleMain("deck-cc-mic-toggle", async () => {
     const before = await deckCCMicState();
     if (!before) throw new Error("Нет доступного аудиовхода");
     await run("wpctl", ["set-mute", "@DEFAULT_AUDIO_SOURCE@", before.muted ? "0" : "1"], ccDeviceOptions);
@@ -1004,7 +1020,7 @@ ipcMain.handle("deck-cc-mic-toggle", async () => {
     return after;
 });
 
-ipcMain.handle("deck-cc-full-status", async (_, full) => {
+handleMain("deck-cc-full-status", async (_, full) => {
     let prev = deckCCState.cpu;
     let next = deckCpuSnapshot();
     if (!prev) {
@@ -1079,13 +1095,13 @@ ipcMain.handle("deck-cc-full-status", async (_, full) => {
     return status;
 });
 
-ipcMain.handle("deck-set-volume", async (_, value) => {
+handleMain("deck-set-volume", async (_, value) => {
     const v = Math.max(0, Math.min(100, Math.round(Number(value) || 0)));
     await run("wpctl", ["set-volume", "-l", "1.0", "@DEFAULT_AUDIO_SINK@", (v / 100).toFixed(2)]);
     return deckVolumeState();
 });
 
-ipcMain.handle("deck-set-brightness", async (_, value) => {
+handleMain("deck-set-brightness", async (_, value) => {
     const v = Math.max(5, Math.min(100, Math.round(Number(value) || 0)));
     const info = deckCCState.brightness || await deckScreenBrightness();
     if (!info) throw new Error("Управление яркостью недоступно");

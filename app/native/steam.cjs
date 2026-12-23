@@ -278,7 +278,7 @@ async function featured() {
     return cached("featured", TTL.featured, async () => {
         const data = await request(
             "/api/featuredcategories",
-            { l: "russian" }
+            { l: "russian", cc: STEAM_CC }
         );
 
         const result = {
@@ -548,7 +548,8 @@ async function browse(options) {
                 start: offset,
                 count: limit,
                 category1: 998,
-                l: "russian"
+                l: "russian",
+                cc: STEAM_CC
             },
             SORTS[sort]
         );
