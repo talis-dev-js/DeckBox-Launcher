@@ -499,11 +499,9 @@ function parseRows(html) {
             if (thumb) {
                 const dir = thumb.replace(/\/[^\/?]+(\?.*)?$/, "");
 
+                // 062: в хеш-папке миниатюры лежит только сама миниатюра,
+                // library_600x900.jpg и header.jpg там дают 404
                 if (dir.includes("/apps/" + game.id)) {
-                    game.altPortrait = game.portrait;
-                    game.altHeader = game.header;
-                    game.portrait = dir + "/library_600x900.jpg";
-                    game.header = dir + "/header.jpg";
                     game.capsule = thumb;
                 }
             }
