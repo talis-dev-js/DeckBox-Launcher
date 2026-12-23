@@ -243,3 +243,16 @@ html[data-m3] body.oh-home #ohRoot .oh-poster.focused .oh-cover {
   html[data-m3] #ohRoot .oh-copy { padding: 1.25rem; }
   html[data-m3] #ohRoot .m3-glance { padding-top: .5rem; }
 }
+
+/* M3-069 · затемнение под шапкой: вкладки и часы читаются над картинкой.
+   Повторяет два градиента из home.css и добавляет верхний. */
+html[data-m3] #ohWallpaper::after {
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--md-sys-color-background) 90%, transparent) 0%,
+      color-mix(in srgb, var(--md-sys-color-background) 68%, transparent) 9rem,
+      transparent 17rem),
+    linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 82%, transparent) 30%,
+      color-mix(in srgb, var(--bg) 25%, transparent) 62%, transparent 100%),
+    linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 26%, transparent 58%);
+}
