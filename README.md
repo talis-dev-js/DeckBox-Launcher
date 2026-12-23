@@ -1,20 +1,20 @@
 # DeckBox
 
-A console-style interface for Linux, controlled with a gamepad. A fullscreen shell for your living room: launch games and apps from the couch, no mouse needed.
+A console-style interface for Linux, controlled with a gamepad. A fullscreen shell for your living room: browse Steam, watch YouTube and Twitch and manage downloads from the couch, no mouse needed.
 
 > ⚠️ **Beta 0.0.1.** Everything works, but expect bugs, and the UI is still changing.
 
 ## Features
 - **Home**: time-of-day greeting and Steam recommendations
-- **Library** of apps and games
+- **Apps**: launchers for YouTube and Twitch
 - **Store**: Steam storefront
 - **YouTube** (TV interface) and **Twitch** (stick-driven cursor)
 - **Downloads**: torrent files and magnet links (Transmission)
 - **Favorites** and **search** with an on-screen keyboard
-- **Stats** and **achievements**
+- **Stats**
 - **Control Center** and **settings**: themes, accents, personalization
 - **Gamepad Lab**: a standalone page to test your controller (open `tools/gamepad-lab/gamepad-lab.html` in a browser)
-- **Mewo**: a pixel-art mascot in the "Island" that reacts to events (updates, downloads, music, errors)
+- **Mewo**: a pixel-art mascot in the "Island"
 
 ## Controls
 `A` confirm · `B` back · `X` extra action · `Select+Start` exit YouTube/Twitch
@@ -23,7 +23,8 @@ A console-style interface for Linux, controlled with a gamepad. A fullscreen she
 - Linux
 - Python 3
 - Node.js and npm
-- Transmission (only for torrent downloads)
+- Transmission (only for torrent downloads; on Arch: `sudo pacman -S transmission-cli`)
+- Optional, used by the Control Center: `nmcli` (Wi-Fi), `bluetoothctl` (Bluetooth) and a few other system tools
 
 ## Install and run
 ```bash
@@ -39,6 +40,12 @@ python3 launcher.py
 | `python3 launcher.py --dev` | developer mode |
 | `python3 launcher.py --browser` | run in a browser, no Electron |
 | `python3 launcher.py --electron` | run in an Electron window |
+
+## Known limitations
+- No automatic discovery of installed games and apps yet: the Apps screen has only YouTube and Twitch.
+- Achievements have no screen yet.
+- The local Transmission daemon listens on 127.0.0.1 only and has no password.
+- Steam store region comes from the system locale; set `DECKUI_STEAM_CC=us` to override.
 
 ## Status
 Version 0.0.1 (beta). Linux only for now. There are no prebuilt packages (AppImage, deb) yet, so install from source.

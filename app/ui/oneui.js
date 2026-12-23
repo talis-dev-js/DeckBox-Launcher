@@ -3,6 +3,16 @@
   "use strict";
   function rgb(v) {
     v = (v || "").trim();
+    var hs = v.match(/^hsla?\(\s*(-?[\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%/i);
+    if (hs) {
+      var H = ((+hs[1] % 360) + 360) % 360, S = +hs[2] / 100, L = +hs[3] / 100;
+      var f = function (n) {
+        var k = (n + H / 30) % 12;
+        var a = S * Math.min(L, 1 - L);
+        return Math.round(255 * (L - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+      };
+      return [f(0), f(8), f(4)];
+    }
     var m = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
     if (m) {
       var h = m[1];

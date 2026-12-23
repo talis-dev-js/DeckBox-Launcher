@@ -296,6 +296,20 @@ async function featured() {
     });
 }
 
+// Регион магазина: без cc Steam отдаёт пустой поиск.
+// DECKUI_STEAM_CC=ru переопределяет; иначе регион системной локали; иначе us.
+const STEAM_CC = (() => {
+    const own = String(process.env.DECKUI_STEAM_CC || "").toLowerCase();
+    if (/^[a-z]{2}$/.test(own)) return own;
+    try {
+        const region = new Intl.Locale(
+            Intl.DateTimeFormat().resolvedOptions().locale
+        ).region;
+        if (region && /^[A-Z]{2}$/.test(region)) return region.toLowerCase();
+    } catch {}
+    return "us";
+})();
+
 async function search(query) {
     if (typeof query !== "string") {
         throw new Error("Некорректный поисковый запрос");
@@ -309,13 +323,18 @@ async function search(query) {
         "search:" + query.toLowerCase(),
         TTL.search,
         async () => {
-            const data = await request(
+            const ask = cc => request(
                 "/api/storesearch/",
-                {
-                    term: query,
-                    l: "russian"
-                }
+                { term: query, l: "russian", cc }
             );
+            let data = await ask(STEAM_CC);
+
+            if (
+                !(data && data.items && data.items.length) &&
+                STEAM_CC !== "us"
+            ) {
+                data = await ask("us");
+            }
 
             return normalizeList(data.items);
         }
@@ -333,7 +352,8 @@ async function details(appId) {
                 "/api/appdetails",
                 {
                     appids: id,
-                    l: "russian"
+                    l: "russian",
+                    cc: STEAM_CC
                 }
             );
 
