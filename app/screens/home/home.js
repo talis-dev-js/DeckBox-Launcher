@@ -79,6 +79,13 @@ window.LivingHome = (() => {
 
         const recent = config.recent || [];
 
+        /* APPS-073 · удалённые из каталога приложения не показываем */
+        if (window.DeckApps) {
+            for (let i = media.length - 1; i >= 0; i--) {
+                if (!window.DeckApps.installed(media[i].id)) media.splice(i, 1);
+            }
+        }
+
         media.sort((a, b) => {
             const ai = recent.findIndex(x => x.name === a.name);
             const bi = recent.findIndex(x => x.name === b.name);

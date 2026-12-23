@@ -108,6 +108,8 @@ async function loadApps() {
     try {
         apps = await window.deck.applications();
 
+        if (window.DeckApps) apps = window.DeckApps.filter(apps);
+
         config.recent = (config.recent || []).filter(
             recent => apps.some(
                 item => item.name === recent.name
