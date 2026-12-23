@@ -418,6 +418,7 @@ window.DeckGenesis = (() => {
                 if (key !== "displayMode") return;
                 if (!devices.some(d => d[0] === id)) return;
                 config.displayMode = id;
+                config.scale = id === "tv" ? 110 : id === "portable" ? 95 : 100;
                 applyTheme();
                 break;
 
