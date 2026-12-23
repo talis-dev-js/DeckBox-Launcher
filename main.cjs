@@ -159,7 +159,23 @@ function createWindow() {
     });
 }
 
+// Одна копия приложения: второй запуск только возвращает фокус первому.
+const gotInstanceLock = app.requestSingleInstanceLock();
+
+if (!gotInstanceLock) {
+    app.quit();
+} else {
+    app.on("second-instance", () => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            if (mainWindow.isMinimized()) mainWindow.restore();
+            mainWindow.focus();
+        }
+    });
+}
+
 app.whenReady().then(() => {
+    if (!gotInstanceLock) return;
+
     session.defaultSession.setPermissionRequestHandler(
         (_webContents, _permission, callback) => {
             callback(false);

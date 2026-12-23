@@ -45,6 +45,7 @@ python3 launcher.py
 - No automatic discovery of installed games and apps yet: the Apps screen has only YouTube and Twitch.
 - Achievements have no screen yet.
 - The local Transmission daemon listens on 127.0.0.1 only and has no password.
+- The daemon is stopped when DeckBox exits (set `DECKUI_KEEP_TORRENTD=1` to keep it running).
 - Steam store region comes from the system locale; set `DECKUI_STEAM_CC=us` to override.
 
 ## Status

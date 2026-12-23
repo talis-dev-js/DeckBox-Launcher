@@ -61,10 +61,36 @@ if not args.browser:
         import sys as _sys
         _td = ROOT / "tools" / "torrentd.py"
         if _td.is_file():
+            import atexit as _atexit, socket as _socket
+
+            def _td_open():
+                try:
+                    with _socket.create_connection(("127.0.0.1", 9091), timeout=0.5):
+                        return True
+                except OSError:
+                    return False
+
+            def _td_stop():
+                try:
+                    subprocess.run(
+                        [_sys.executable, str(_td), "stop"],
+                        cwd=ROOT, timeout=10, check=False
+                    )
+                except Exception as _e:
+                    print("torrentd stop:", _e)
+
+            _td_was_open = _td_open()
             subprocess.run(
                 [_sys.executable, str(_td), "start"],
                 cwd=ROOT, timeout=20, check=False
             )
+            # гасим демон при выходе, только если запустили его мы
+            if (
+                not _td_was_open
+                and _td_open()
+                and os.environ.get("DECKUI_KEEP_TORRENTD") != "1"
+            ):
+                _atexit.register(_td_stop)
     except Exception as _error:
         print("torrentd:", _error)
 # TORRENTD-013 end
