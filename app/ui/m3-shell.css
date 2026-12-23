@@ -118,3 +118,35 @@ html[data-m3] body.reduced #shell #tabs .tab.form-nav-item,
 html[data-m3] body.reduced #shell #tabs .tab.form-nav-item::before {
   transition: none;
 }
+\n
+/* M3-070 · остров: тональные поверхности вместо жёстко тёмной заливки.
+   island-fix.css красит фон в rgb(20 20 22) с !important, а цвет текста берёт из
+   --form-ink (в светлой теме тёмный): тёмное на тёмном. Перебиваем специфичностью. */
+html[data-m3][data-ou] #island {
+  --pulse-card: var(--md-sys-color-surface-container-high);
+  --pulse-raised: var(--md-sys-color-surface-container-highest);
+  --pulse-ink: var(--md-sys-color-on-surface);
+  --pulse-sub: var(--md-sys-color-on-surface-variant);
+  --pulse-dim: var(--md-sys-color-outline);
+  --pulse-line: var(--md-sys-color-outline-variant);
+  --pulse-line-strong: var(--md-sys-color-outline);
+  --pulse-accent: var(--md-sys-color-primary);
+  --pulse-accent-soft: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  color: var(--md-sys-color-on-surface);
+  background: color-mix(in srgb, var(--md-sys-color-surface-container-high) 92%, transparent) !important;
+  box-shadow: var(--md-sys-elevation-level3),
+              inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline-variant) 60%, transparent);
+}
+html[data-m3][data-ou] #island.open {
+  background: color-mix(in srgb, var(--md-sys-color-surface-container) 97%, transparent) !important;
+  box-shadow: var(--md-sys-elevation-level4),
+              inset 0 0 0 1px color-mix(in srgb, var(--md-sys-color-outline-variant) 70%, transparent);
+}
+html[data-m3][data-ou] #island[data-pulse="download"]:not(.open),
+html[data-m3][data-ou] #island[data-pulse="update"]:not(.open) {
+  box-shadow: var(--md-sys-elevation-level3),
+              inset 0 0 0 1.5px color-mix(in srgb, var(--md-sys-color-primary) 70%, transparent);
+}
+html[data-m3][data-ou] #islandTrigger:is(.focused, :focus-visible) {
+  outline-color: var(--md-sys-color-primary);
+}

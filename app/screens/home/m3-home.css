@@ -256,3 +256,9 @@ html[data-m3] #ohWallpaper::after {
       color-mix(in srgb, var(--bg) 25%, transparent) 62%, transparent 100%),
     linear-gradient(0deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 72%, transparent) 26%, transparent 58%);
 }
+\n
+/* M3-070 · знаки YouTube и Twitch: цвет бренда в круглой маске */
+html[data-m3] #ohRoot .oh-card.oh-youtube .oh-sym svg,
+html[data-m3] #ohRoot .oh-card.oh-twitch .oh-sym svg {
+  color: color-mix(in srgb, var(--tint) 75%, var(--md-sys-color-on-surface));
+}

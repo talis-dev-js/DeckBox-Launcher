@@ -138,6 +138,21 @@ window.LivingHome = (() => {
 
     /* ── разметка ── */
 
+    /* M3-070 · знаки YouTube и Twitch (контурные, Lucide, ISC) вместо запасных play/radio */
+    const BRAND_SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+
+    const BRAND_SVG = {
+        youtube: BRAND_SVG_OPEN +
+            '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/>' +
+            '<path d="m10 15 5-3-5-3z"/></svg>',
+        twitch: BRAND_SVG_OPEN +
+            '<path d="M21 2H3v16h5v4l4-4h5l4-4V2zm-10 9V7m5 4V7"/></svg>'
+    };
+
+    function brandIcon(type) {
+        return BRAND_SVG[type] || "";
+    }
+
     function card(item, index) {
         const image = safeImage(item.header);
 
@@ -150,7 +165,7 @@ window.LivingHome = (() => {
             >
                 ${image
                     ? `<img class="oh-img" src="${esc(image)}" loading="lazy" draggable="false" alt="">`
-                    : `<div class="oh-sym">${icon(item.symbol)}</div>`
+                    : `<div class="oh-sym">${brandIcon(item.type) || icon(item.symbol)}</div>`
                 }
                 <div class="oh-shade"></div>
                 <strong>${esc(item.name)}</strong>
