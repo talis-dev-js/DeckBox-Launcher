@@ -1,0 +1,133 @@
+/* M3-065 · токены Material 3. Только переменные, правил для элементов здесь нет.
+   Цвет считается из 7 цветов темы (--bg --surface --surface2 --text --muted --accent --soft),
+   которые theme.js пишет на <html>. Размеры в rem: 1rem = 16dp.
+   Классы размера окна (media query не умеет читать переменные), в px окна:
+   compact < 600, medium 600-839, expanded 840-1199, large 1200-1599, extra-large >= 1600. */
+
+:root {
+  /* ── цвет: тёмная схема ── */
+  --md-sys-color-background: var(--bg);
+  --md-sys-color-on-background: var(--text);
+  --md-sys-color-surface: var(--bg);
+  --md-sys-color-surface-dim: var(--bg);
+  --md-sys-color-surface-bright: color-mix(in srgb, var(--text) 8%, var(--surface2));
+  --md-sys-color-surface-container-lowest: color-mix(in srgb, #000 30%, var(--bg));
+  --md-sys-color-surface-container-low: color-mix(in srgb, var(--surface) 50%, var(--bg));
+  --md-sys-color-surface-container: var(--surface);
+  --md-sys-color-surface-container-high: color-mix(in srgb, var(--surface2) 50%, var(--surface));
+  --md-sys-color-surface-container-highest: var(--surface2);
+  --md-sys-color-surface-variant: var(--surface2);
+  --md-sys-color-surface-tint: var(--accent);
+  --md-sys-color-on-surface: var(--text);
+  --md-sys-color-on-surface-variant: var(--muted);
+
+  --md-sys-color-outline: color-mix(in srgb, var(--muted) 65%, var(--bg));
+  --md-sys-color-outline-variant: color-mix(in srgb, var(--text) 16%, var(--bg));
+
+  --md-sys-color-primary: var(--accent);
+  --md-sys-color-on-primary: var(--color-on-accent, #101011);
+  --md-sys-color-primary-container: var(--soft);
+  --md-sys-color-on-primary-container: color-mix(in srgb, var(--accent) 78%, var(--text));
+
+  --md-sys-color-secondary: var(--muted);
+  --md-sys-color-on-secondary: var(--bg);
+  --md-sys-color-secondary-container: color-mix(in srgb, var(--accent) 16%, var(--md-sys-color-surface-container-highest));
+  --md-sys-color-on-secondary-container: var(--text);
+
+  --md-sys-color-error: var(--color-error, #FF747B);
+  --md-sys-color-on-error: var(--bg);
+  --md-sys-color-error-container: color-mix(in srgb, var(--md-sys-color-error) 20%, var(--surface));
+  --md-sys-color-on-error-container: color-mix(in srgb, var(--md-sys-color-error) 70%, var(--text));
+
+  --md-sys-color-inverse-surface: var(--text);
+  --md-sys-color-inverse-on-surface: var(--bg);
+  --md-sys-color-inverse-primary: color-mix(in srgb, var(--accent) 70%, var(--bg));
+  --md-sys-color-scrim: #000;
+  --md-sys-color-shadow: #000;
+}
+
+/* ── цвет: светлая схема (поверхности темнеют от surface к highest) ── */
+:root[data-form-scheme="light"] {
+  --md-sys-color-surface-dim: color-mix(in srgb, #000 6%, var(--bg));
+  --md-sys-color-surface-bright: var(--surface);
+  --md-sys-color-surface-container-lowest: var(--surface);
+  --md-sys-color-surface-container-low: color-mix(in srgb, var(--surface2) 33%, var(--bg));
+  --md-sys-color-surface-container: color-mix(in srgb, var(--surface2) 55%, var(--bg));
+  --md-sys-color-surface-container-high: color-mix(in srgb, var(--surface2) 78%, var(--bg));
+  --md-sys-color-surface-container-highest: var(--surface2);
+  --md-sys-color-outline: color-mix(in srgb, var(--muted) 75%, var(--bg));
+  --md-sys-color-on-error: #fff;
+  --md-sys-color-error-container: color-mix(in srgb, var(--md-sys-color-error) 16%, var(--surface));
+}
+
+:root {
+  /* ── фигуры ── */
+  --md-sys-shape-corner-none: 0;
+  --md-sys-shape-corner-extra-small: .25rem;
+  --md-sys-shape-corner-small: .5rem;
+  --md-sys-shape-corner-medium: .75rem;
+  --md-sys-shape-corner-large: 1rem;
+  --md-sys-shape-corner-large-increased: 1.25rem;
+  --md-sys-shape-corner-extra-large: 1.75rem;
+  --md-sys-shape-corner-extra-large-increased: 2rem;
+  --md-sys-shape-corner-extra-extra-large: 3rem;
+  --md-sys-shape-corner-full: 999rem;
+
+  /* ── шрифты ── */
+  --md-ref-typeface-brand: "Inter", system-ui, -apple-system, "Segoe UI", "Noto Sans", sans-serif;
+  --md-ref-typeface-plain: var(--md-ref-typeface-brand);
+  --md-ref-typeface-mono: "IBM Plex Mono", "DejaVu Sans Mono", monospace;
+
+  /* размер / межстрочный / жирность / трекинг */
+  --md-sys-typescale-display-large-size: 3.5625rem;   --md-sys-typescale-display-large-line: 4rem;     --md-sys-typescale-display-large-weight: 400;   --md-sys-typescale-display-large-tracking: -.015625rem;
+  --md-sys-typescale-display-medium-size: 2.8125rem;  --md-sys-typescale-display-medium-line: 3.25rem;  --md-sys-typescale-display-medium-weight: 400;  --md-sys-typescale-display-medium-tracking: 0;
+  --md-sys-typescale-display-small-size: 2.25rem;     --md-sys-typescale-display-small-line: 2.75rem;   --md-sys-typescale-display-small-weight: 400;   --md-sys-typescale-display-small-tracking: 0;
+  --md-sys-typescale-headline-large-size: 2rem;       --md-sys-typescale-headline-large-line: 2.5rem;   --md-sys-typescale-headline-large-weight: 400;  --md-sys-typescale-headline-large-tracking: 0;
+  --md-sys-typescale-headline-medium-size: 1.75rem;   --md-sys-typescale-headline-medium-line: 2.25rem; --md-sys-typescale-headline-medium-weight: 400; --md-sys-typescale-headline-medium-tracking: 0;
+  --md-sys-typescale-headline-small-size: 1.5rem;     --md-sys-typescale-headline-small-line: 2rem;     --md-sys-typescale-headline-small-weight: 400;  --md-sys-typescale-headline-small-tracking: 0;
+  --md-sys-typescale-title-large-size: 1.375rem;      --md-sys-typescale-title-large-line: 1.75rem;     --md-sys-typescale-title-large-weight: 400;     --md-sys-typescale-title-large-tracking: 0;
+  --md-sys-typescale-title-medium-size: 1rem;         --md-sys-typescale-title-medium-line: 1.5rem;     --md-sys-typescale-title-medium-weight: 500;    --md-sys-typescale-title-medium-tracking: .009375rem;
+  --md-sys-typescale-title-small-size: .875rem;       --md-sys-typescale-title-small-line: 1.25rem;     --md-sys-typescale-title-small-weight: 500;     --md-sys-typescale-title-small-tracking: .00625rem;
+  --md-sys-typescale-body-large-size: 1rem;           --md-sys-typescale-body-large-line: 1.5rem;       --md-sys-typescale-body-large-weight: 400;      --md-sys-typescale-body-large-tracking: .03125rem;
+  --md-sys-typescale-body-medium-size: .875rem;       --md-sys-typescale-body-medium-line: 1.25rem;     --md-sys-typescale-body-medium-weight: 400;     --md-sys-typescale-body-medium-tracking: .015625rem;
+  --md-sys-typescale-body-small-size: .75rem;         --md-sys-typescale-body-small-line: 1rem;         --md-sys-typescale-body-small-weight: 400;      --md-sys-typescale-body-small-tracking: .025rem;
+  --md-sys-typescale-label-large-size: .875rem;       --md-sys-typescale-label-large-line: 1.25rem;     --md-sys-typescale-label-large-weight: 500;     --md-sys-typescale-label-large-tracking: .00625rem;
+  --md-sys-typescale-label-medium-size: .75rem;       --md-sys-typescale-label-medium-line: 1rem;       --md-sys-typescale-label-medium-weight: 500;    --md-sys-typescale-label-medium-tracking: .03125rem;
+  --md-sys-typescale-label-small-size: .6875rem;      --md-sys-typescale-label-small-line: 1rem;        --md-sys-typescale-label-small-weight: 500;     --md-sys-typescale-label-small-tracking: .03125rem;
+
+  /* ── анимация ── */
+  --md-sys-motion-easing-standard: cubic-bezier(.2, 0, 0, 1);
+  --md-sys-motion-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+  --md-sys-motion-easing-standard-accelerate: cubic-bezier(.3, 0, 1, 1);
+  --md-sys-motion-easing-emphasized: cubic-bezier(.2, 0, 0, 1);
+  --md-sys-motion-easing-emphasized-decelerate: cubic-bezier(.05, .7, .1, 1);
+  --md-sys-motion-easing-emphasized-accelerate: cubic-bezier(.3, 0, .8, .15);
+  --md-sys-motion-duration-short1: calc(50ms * var(--motion, 1));
+  --md-sys-motion-duration-short2: calc(100ms * var(--motion, 1));
+  --md-sys-motion-duration-short3: calc(150ms * var(--motion, 1));
+  --md-sys-motion-duration-short4: calc(200ms * var(--motion, 1));
+  --md-sys-motion-duration-medium1: calc(250ms * var(--motion, 1));
+  --md-sys-motion-duration-medium2: calc(300ms * var(--motion, 1));
+  --md-sys-motion-duration-medium3: calc(350ms * var(--motion, 1));
+  --md-sys-motion-duration-medium4: calc(400ms * var(--motion, 1));
+  --md-sys-motion-duration-long1: calc(450ms * var(--motion, 1));
+  --md-sys-motion-duration-long2: calc(500ms * var(--motion, 1));
+  --md-sys-motion-duration-long3: calc(550ms * var(--motion, 1));
+  --md-sys-motion-duration-long4: calc(600ms * var(--motion, 1));
+
+  /* ── state layer ── */
+  --md-sys-state-hover-opacity: .08;
+  --md-sys-state-focus-opacity: .10;
+  --md-sys-state-pressed-opacity: .10;
+  --md-sys-state-dragged-opacity: .16;
+  --md-sys-state-disabled-content-opacity: .38;
+  --md-sys-state-disabled-container-opacity: .12;
+
+  /* ── тени (уровни возвышения) ── */
+  --md-sys-elevation-level0: none;
+  --md-sys-elevation-level1: 0 .0625rem .125rem rgb(0 0 0 / .30), 0 .0625rem .1875rem .0625rem rgb(0 0 0 / .15);
+  --md-sys-elevation-level2: 0 .0625rem .125rem rgb(0 0 0 / .30), 0 .125rem .375rem .125rem rgb(0 0 0 / .15);
+  --md-sys-elevation-level3: 0 .0625rem .1875rem rgb(0 0 0 / .30), 0 .25rem .5rem .1875rem rgb(0 0 0 / .15);
+  --md-sys-elevation-level4: 0 .125rem .1875rem rgb(0 0 0 / .30), 0 .375rem .625rem .25rem rgb(0 0 0 / .15);
+  --md-sys-elevation-level5: 0 .25rem .25rem rgb(0 0 0 / .30), 0 .5rem .75rem .375rem rgb(0 0 0 / .15);
+}
