@@ -2069,110 +2069,6 @@ body[data-wallpaper="dusk"]
     animation: fade .3s var(--ease);
 }
 
-.keyboard-window {
-    width: min(72rem,90vw);
-    padding: 2.1rem;
-
-    background: var(--surface);
-
-    border-radius: 2.3rem;
-
-    animation: keyboardOpen .5s var(--spring);
-}
-
-.keyboard-top {
-    display: flex;
-
-    align-items: center;
-    justify-content: space-between;
-
-    margin-bottom: 1.3rem;
-}
-
-.keyboard-top h2 {
-    font-size: 1.75rem;
-}
-
-.keyboard-top span {
-    color: var(--muted);
-}
-
-.keyboard-input {
-    display: flex;
-    align-items: center;
-    gap: .3rem;
-
-    padding: 1rem 1.25rem;
-
-    margin-bottom: 1.3rem;
-
-    min-height: 3.9rem;
-
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-
-    border-radius: 1.1rem;
-
-    background: var(--surface2);
-
-    font-size: 1.25rem;
-}
-
-.keyboard-input i {
-    display: inline-block;
-
-    width: .12rem;
-    height: 1.45rem;
-
-    background: var(--accent);
-
-    animation: caretBlink 1s steps(1) infinite;
-}
-
-.keyboard-grid {
-    display: grid;
-    grid-template-columns:
-        repeat(12,minmax(0,1fr));
-
-    gap: .54rem;
-}
-
-.keyboard-key {
-    display: grid;
-    place-items: center;
-
-    height: 3.6rem;
-
-    background: var(--surface2);
-    border-radius: .9rem;
-
-    font-size: 1.15rem;
-    font-weight: 550;
-}
-
-.keyboard-wide {
-    grid-column: span 2;
-    font-size: .95rem;
-}
-
-.keyboard-selected {
-    color: var(--bg);
-    background: var(--text);
-
-    transform: translateY(-.18rem) scale(1.045);
-
-    box-shadow: 0 .5rem 1rem #00000015;
-}
-
-.keyboard-hints {
-    margin-top: 1.4rem;
-
-    color: var(--muted);
-    font-size: .87rem;
-    text-align: center;
-}
-
 @keyframes keyboardOpen {
     from {
         opacity: 0;
@@ -2260,18 +2156,11 @@ body.development .brand::after {
             minmax(0,1fr);
     }
 
-    .keyboard-window {
-        width: 94vw;
-        padding: 1.5rem;
-    }
+    
 
-    .keyboard-grid {
-        gap: .4rem;
-    }
+    
 
-    .keyboard-key {
-        height: 3.5rem;
-    }
+    
 
     .option-list {
         gap: .55rem;

@@ -654,49 +654,6 @@ body:not(.gx-running) #keyboardOverlay {
     backdrop-filter: blur(5px);
 }
 
-#keyboardOverlay .keyboard-window {
-    background: #151517;
-    color: var(--form-ink);
-
-    border: 1px solid #ffffff18;
-    border-radius: var(--form-r-xl);
-    box-shadow: none;
-}
-
-#keyboardOverlay .keyboard-input {
-    background: #0d0d0f;
-    border: 1px solid var(--form-line-strong);
-    border-radius: var(--form-r-sm);
-
-    color: var(--form-ink);
-}
-
-#keyboardOverlay .keyboard-key {
-    background: #29292c;
-    color: var(--form-ink);
-
-    border-radius: var(--form-r-sm);
-    border: 1px solid #ffffff0d;
-
-    box-shadow: none;
-}
-
-#keyboardOverlay .keyboard-key.keyboard-selected {
-    background: var(--form-ink);
-    color: #101011;
-
-    border-color: transparent;
-    outline: .15rem solid #fff;
-    outline-offset: .13rem;
-
-    box-shadow: none;
-    transform: none;
-}
-
-#keyboardOverlay .keyboard-hints {
-    color: var(--form-sub);
-}
-
 /* ============================================================
    15. TOAST / NOTIFICATIONS
    ============================================================ */

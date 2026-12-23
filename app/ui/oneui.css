@@ -217,13 +217,6 @@ html[data-ou] #toast {
   color: var(--text);
 }
 html[data-ou] #keyboardOverlay { backdrop-filter: blur(24px) saturate(1.2); }
-html[data-ou] .keyboard-window {
-  border: 0 !important;
-  border-radius: var(--ou-r-xl) !important;
-  box-shadow: var(--ou-shadow-3) !important;
-}
-html[data-ou] .keyboard-input { border-radius: var(--ou-r-md) !important; }
-html[data-ou] .keyboard-grid .key { border-radius: var(--ou-r-sm) !important; }
 
 /* ── 8. фокус (геймпад и пульт) ── */
 html[data-ou] :is(.focused, :focus-visible):not(#island *) {
