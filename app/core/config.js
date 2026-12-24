@@ -85,9 +85,3 @@ if (!config.livingHomeMigrated) {
     config.homeStyle = "living";
     config.livingHomeMigrated = true;
 }
-
-/* APPS-073 · каталог: YouTube и Twitch предустановлены, но их можно удалить */
-if (!Array.isArray(config.installedApps)) {
-    config.installedApps = ["youtube", "twitch"];
-}
-

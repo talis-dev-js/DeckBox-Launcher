@@ -1,69 +1,28 @@
-/* APPS-073 · Каталог встроенных приложений.
-   YouTube и Twitch предустановлены, но их можно удалить и вернуть.
-   Свои приложения и игры в каталог не входят: они показываются всегда. */
+/* DECKAPP-072 · приложения .deckapp.
+   Что установлено, решает главный процесс (папка apps в данных пользователя,
+   каталог и установка — app/native/deckstore.cjs).
+   Здесь тонкая обёртка для остального интерфейса. */
 
 window.DeckApps = (() => {
     "use strict";
 
-    const CATALOG = [
-        {
-            id: "youtube",
-            name: "YouTube",
-            kind: "Видео",
-            category: "media",
-            brand: "#ff2d3d",
-            description: "Смотри любимые видео, музыкальные клипы и прямые трансляции."
-        },
-        {
-            id: "twitch",
-            name: "Twitch",
-            kind: "Трансляции",
-            category: "media",
-            brand: "#9146ff",
-            description: "Смотри прямые трансляции и открывай новые игровые сообщества."
-        }
-    ];
-
-    function has(id) {
-        return CATALOG.some(app => app.id === id);
+    function ids() {
+        return (typeof apps !== "undefined" && Array.isArray(apps) ? apps : [])
+            .map(app => app.id);
     }
 
-    function installedIds() {
-        return Array.isArray(config.installedApps)
-            ? config.installedApps
-            : CATALOG.map(app => app.id);
-    }
-
-    /* не из каталога = своё приложение, оно всегда «установлено» */
+    /* пока список не загружен, считаем установленным, чтобы главная не мигала */
     function installed(id) {
-        return !has(id) || installedIds().includes(id);
+        if (typeof appsLoaded === "undefined" || !appsLoaded) return true;
+
+        return ids().includes(id);
     }
 
     function filter(list) {
-        return Array.isArray(list)
-            ? list.filter(app => installed(app.id))
-            : [];
+        return Array.isArray(list) ? list : [];
     }
 
-    async function change(id, add) {
-        if (!has(id)) return false;
-
-        const now = installedIds();
-
-        if (now.includes(id) === add) return false;
-
-        config.installedApps = add
-            ? [...now, id]
-            : now.filter(item => item !== id);
-
-        save();
-
-        const app = CATALOG.find(item => item.id === id);
-
-        if (typeof notify === "function") {
-            notify((add ? "Установлено · " : "Удалено · ") + app.name);
-        }
-
+    async function refresh() {
         if (typeof loadApps === "function") {
             await loadApps();
         }
@@ -72,20 +31,35 @@ window.DeckApps = (() => {
             typeof view !== "undefined" &&
             view !== "games" &&
             view !== "apps" &&
+            view !== "store" &&
             typeof render === "function"
         ) {
             render(false);
         }
+    }
 
-        return true;
+    async function install(id) {
+        const result = await window.deck.deckappInstall(id);
+
+        await refresh();
+
+        return result;
+    }
+
+    async function uninstall(id) {
+        const result = await window.deck.deckappUninstall(id);
+
+        await refresh();
+
+        return result;
     }
 
     return {
-        catalog: () => CATALOG.map(app => ({ ...app })),
-        has,
         installed,
         filter,
-        install: id => change(id, true),
-        uninstall: id => change(id, false)
+        refresh,
+        install,
+        uninstall,
+        catalog: () => window.deck.deckappsCatalog()
     };
 })();

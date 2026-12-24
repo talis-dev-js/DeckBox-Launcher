@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "twitch",
+  "name": "Twitch",
+  "version": "1.0.0",
+  "description": "Watch live streams on Twitch.",
+  "category": "media",
+  "brand": "#9146ff",
+  "url": "https://www.twitch.tv/",
+  "hosts": [
+    "twitch.tv",
+    "www.twitch.tv",
+    "m.twitch.tv",
+    "passport.twitch.tv",
+    "id.twitch.tv"
+  ],
+  "tv": false,
+  "order": 20
+}

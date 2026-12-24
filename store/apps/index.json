@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "apps": [
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "version": "1.0.0",
+      "description": "Watch videos on YouTube in TV mode.",
+      "category": "media",
+      "brand": "#ff2d3d",
+      "file": "youtube.deckapp",
+      "sha256": "1cd0e6b44ff6f2e931e8dd0d84fdc5d47583134301639b32a566edfd839ecbe2",
+      "preinstall": true
+    },
+    {
+      "id": "twitch",
+      "name": "Twitch",
+      "version": "1.0.0",
+      "description": "Watch live streams on Twitch.",
+      "category": "media",
+      "brand": "#9146ff",
+      "file": "twitch.deckapp",
+      "sha256": "982781a0d51b78a810db0d0fd7ee99b22e13832a0a0495ee689c769654f1ee52",
+      "preinstall": true
+    }
+  ]
+}

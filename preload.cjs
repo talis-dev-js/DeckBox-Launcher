@@ -48,6 +48,15 @@ contextBridge.exposeInMainWorld("deck", {
     launch: id =>
         ipcRenderer.invoke("launch-application", id),
 
+    deckappsCatalog: () =>
+        ipcRenderer.invoke("deckapps-catalog"),
+
+    deckappInstall: id =>
+        ipcRenderer.invoke("deckapp-install", id),
+
+    deckappUninstall: id =>
+        ipcRenderer.invoke("deckapp-uninstall", id),
+
     power: action =>
         ipcRenderer.invoke("power", action),
 

@@ -286,6 +286,15 @@ handleMain("launch-application", async (event, id) => {
     return deckMedia.launch(id);
 });
 
+/* DECKAPP-072 · DeckStore: каталог и установка .deckapp */
+const deckStore = require("./app/native/deckstore.cjs");
+
+handleMain("deckapps-catalog", () => deckStore.catalog());
+
+handleMain("deckapp-install", (_event, id) => deckStore.install(id));
+
+handleMain("deckapp-uninstall", (_event, id) => deckStore.uninstall(id));
+
 // Управление питанием
 
 handleMain("power", async (_, action) => {

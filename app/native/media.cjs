@@ -9,46 +9,10 @@ const {
 
 const path = require("node:path");
 
-const APPS = {
-    youtube: {
-        name: "YouTube",
-        url: "https://www.youtube.com/",
-        hosts: [
-            "youtube.com",
-            "www.youtube.com",
-            "m.youtube.com",
-            "accounts.google.com",
-            "consent.youtube.com",
-            "consent.google.com"
-        ]
-    },
+/* DECKAPP-072 · приложения читаются из манифестов .deckapp */
+const deckapps = require("./deckapp.cjs");
 
-    twitch: {
-        name: "Twitch",
-        url: "https://www.twitch.tv/",
-        hosts: [
-            "twitch.tv",
-            "www.twitch.tv",
-            "m.twitch.tv",
-            "passport.twitch.tv",
-            "id.twitch.tv"
-        ]
-    }
-};
-
-/* MEDIA-051 · YouTube в ТВ-режиме */
-const YT_TV = true; // false = обычный youtube.com
-const YT_TV_URL = "https://www.youtube.com/tv";
-const YT_TV_UA = "Mozilla/5.0 (PlayStation; PlayStation 5/2.26) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15";
 let tvMode = false;
-
-function prepareMedia(wc, id) {
-    if (id === "youtube" && YT_TV) {
-        wc.setUserAgent(YT_TV_UA);
-        return true;
-    }
-    return false;
-}
 
 let lastCursor = { x: 200, y: 200 };
 
@@ -96,10 +60,9 @@ function register(getWindow) {
     }
 
     async function launch(id) {
-        if (
-            typeof id !== "string" ||
-            !Object.hasOwn(APPS, id)
-        ) {
+        const item = deckapps.get(id);
+
+        if (!item) {
             throw new Error("Неизвестное приложение");
         }
 
@@ -111,7 +74,6 @@ function register(getWindow) {
 
         closeMedia();
 
-        const item = APPS[id];
 
         const partition = "persist:deckbox-media-" + id;
         const mediaSession = session.fromPartition(partition);
@@ -221,7 +183,13 @@ function register(getWindow) {
         wc.focus();
 
         try {
-            await wc.loadURL((tvMode = prepareMedia(wc, id)) ? YT_TV_URL : item.url);
+            tvMode = item.tv === true;
+
+            if (item.userAgent) {
+                wc.setUserAgent(item.userAgent);
+            }
+
+            await wc.loadURL(item.url);
 
             if (current === view && !wc.isDestroyed()) {
                 wc.focus();
@@ -381,18 +349,16 @@ function register(getWindow) {
         close: closeMedia,
 
         list() {
-            return [
-                {
-                    id: "youtube",
-                    name: "YouTube",
-                    game: false
-                },
-                {
-                    id: "twitch",
-                    name: "Twitch",
-                    game: false
-                }
-            ];
+            return deckapps.list().map(item => ({
+                id: item.id,
+                name: item.name,
+                game: false,
+                deckapp: true,
+                version: item.version,
+                description: item.description,
+                category: item.category,
+                brand: item.brand
+            }));
         }
     };
 }

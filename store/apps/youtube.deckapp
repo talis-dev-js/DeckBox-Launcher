@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "id": "youtube",
+  "name": "YouTube",
+  "version": "1.0.0",
+  "description": "Watch videos on YouTube in TV mode.",
+  "category": "media",
+  "brand": "#ff2d3d",
+  "url": "https://www.youtube.com/tv",
+  "hosts": [
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "accounts.google.com",
+    "consent.youtube.com",
+    "consent.google.com"
+  ],
+  "userAgent": "Mozilla/5.0 (PlayStation; PlayStation 5/2.26) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/13.0 Safari/605.1.15",
+  "tv": true,
+  "order": 10
+}
