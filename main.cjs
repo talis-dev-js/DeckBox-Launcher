@@ -337,8 +337,20 @@ handleMain("check-updates", async () => {
         // checkupdates возвращает 2, когда обновлений нет.
         if (error.code === 2) return [];
 
+        if (error.code === "ENOENT") {
+            throw new Error(
+                "checkupdates не найден. Установите пакет pacman-contrib."
+            );
+        }
+
+        const detail = String(error.stderr || error.message || "")
+            .trim()
+            .slice(0, 300);
+
         throw new Error(
-            "Не удалось проверить обновления. Установите pacman-contrib."
+            detail
+                ? "Не удалось проверить обновления: " + detail
+                : "Не удалось проверить обновления."
         );
     }
 });
@@ -699,8 +711,14 @@ handleMain("deck-volume", async (_, direction) => {
 
                         let body = "";
                         response.setEncoding("utf8");
+                        response.on("error", reject);
                         response.on("data", chunk => {
                             body += chunk;
+
+                            if (body.length > 65536) {
+                                response.destroy();
+                                reject(new Error("manifest.json слишком большой"));
+                            }
                         });
                         response.on("end", () => {
                             try {

@@ -480,20 +480,6 @@ async function action(value) {
             break;
         }
 
-            notify("Проверка обновлений…");
-
-            updatePackages =
-                await window.deck.checkUpdates();
-
-            if (view === "updates") render();
-
-            notify(
-                updatePackages.length
-                    ? `Обновлений: ${updatePackages.length}`
-                    : "Система актуальна"
-            );
-            break;
-
         case "check-app-update": {
             if (!window.deck?.checkAppUpdate) {
                 toast("Для проверки нужен Electron");
