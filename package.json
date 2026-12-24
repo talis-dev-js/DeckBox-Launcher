@@ -14,9 +14,6 @@
   "devDependencies": {
     "electron": "^45.8.2"
   },
-  "dependencies": {
-    "lucide": "1.94.0"
-  },
   "license": "MIT",
   "repository": {
     "type": "git",

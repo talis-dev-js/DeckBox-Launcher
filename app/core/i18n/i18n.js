@@ -61,7 +61,7 @@
     const key = norm(value);
     const hit = lookup(key);
     if (hit === undefined) {
-      missing.add(key);
+      if (missing.size < 500) missing.add(key);
       return value;
     }
     return value.replace(/\S[\s\S]*\S|\S/, () => hit);

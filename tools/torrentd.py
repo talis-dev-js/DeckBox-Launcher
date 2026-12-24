@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BASE = ROOT / "torrent"
 CONF, DL, INC = BASE / "config", BASE / "downloads", BASE / "incomplete"
+WATCH = BASE / "watch"
 PID = BASE / "daemon.pid"
 PORT = 9091
 
@@ -54,7 +55,7 @@ def start():
         sys.exit("transmission-daemon не найден.\n"
                  "Установи: sudo pacman -S transmission-cli\n"
                  "или положи бинарник в torrent/bin/transmission-daemon")
-    for d in (CONF, DL, INC):
+    for d in (CONF, DL, INC, WATCH):
         d.mkdir(parents=True, exist_ok=True)
     cfg = CONF / "settings.json"
     if not cfg.is_file():  # демон перезаписывает файл при выходе, поэтому создаём только если нет
@@ -77,12 +78,28 @@ def start():
     sys.exit("Демон не поднялся. Смотри: journalctl --since '2 min ago' | grep -i transmission")
 
 
+def _is_transmission(pid):
+    try:
+        cmdline = Path("/proc/%d/cmdline" % pid).read_bytes()
+    except OSError:
+        return False
+    return b"transmission-daemon" in cmdline
+
+
 def stop():
     try:
-        os.kill(int(PID.read_text().strip()), signal.SIGTERM)
-        print("Остановлен.")
-    except (FileNotFoundError, ValueError, ProcessLookupError):
+        pid = int(PID.read_text().strip())
+    except (FileNotFoundError, ValueError):
         print("Не запущен (или нет PID-файла).")
+        return
+    if not _is_transmission(pid):
+        print("PID %d не принадлежит transmission-daemon — не останавливаю." % pid)
+        return
+    try:
+        os.kill(pid, signal.SIGTERM)
+        print("Остановлен.")
+    except ProcessLookupError:
+        print("Не запущен (процесс уже завершён).")
 
 
 def status():
