@@ -149,3 +149,21 @@ html[data-m3][data-ou] #island[data-pulse="update"]:not(.open) {
 html[data-m3][data-ou] #islandTrigger:is(.focused, :focus-visible) {
   outline-color: var(--md-sys-color-primary);
 }
+
+/* UI-076: настройки - компактная шестерёнка в ряду вкладок */
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.nav-gear {
+  flex: 0 0 auto;
+  justify-self: center;
+  justify-content: center;
+  align-items: center;
+  width: 2.75rem !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  gap: 0;
+  margin-left: .75rem;
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.nav-gear svg {
+  width: 1.3rem;
+  height: 1.3rem;
+  margin: 0;
+}

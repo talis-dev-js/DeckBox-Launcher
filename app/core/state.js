@@ -1,10 +1,10 @@
-const sections = [
+const sections = [ // UI-076
     ["home","Главная","house"],
-    ["games","Игры","gamepad-2"],
-    ["store","Магазин","store"],
+    ["store","DeckStore","store"],
+    ["games","Библиотека","gamepad-2"],
     ["apps","Приложения","layout-grid"],
     ["downloads","Загрузки","download"],
-    ["settings","Настройки","settings-2"]
+    ["settings","Настройки","settings"]
 ];
 
 const categories = [

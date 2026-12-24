@@ -335,7 +335,7 @@ window.DeckStore = (() => {
             <div class="st-topbar">
                 <div class="st-title">
                     ${icon("store")}
-                    <h1>Магазин</h1>
+                    <h1>DeckStore</h1>
                 </div>
 
                 <div class="st-tools">

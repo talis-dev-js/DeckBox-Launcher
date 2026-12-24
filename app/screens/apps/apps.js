@@ -45,7 +45,7 @@ function library() {
     const cols = appsCalcColumns();
     const size = appsPageSize();
 
-    const title = games ? "Игры" : "Приложения";
+    const title = games ? "Библиотека" : "Приложения";
 
     const head = `
         <div class="ap-head">

@@ -125,7 +125,7 @@ window.DeckHome = (() => {
         key: "store",
         kind: "store",
         id: "store",
-        name: "Магазин",
+        name: "DeckStore",
         sub: "Игры и приложения DeckBox"
     };
 
@@ -141,7 +141,7 @@ window.DeckHome = (() => {
         const appRow = tools.map(appEntry);
 
         return {
-            gamesTitle: games.length ? "Игры" : "В магазине",
+            gamesTitle: games.length ? "Игры" : "В DeckStore",
             gameRow,
             appRow,
             all: gameRow.concat(appRow)
@@ -168,7 +168,7 @@ window.DeckHome = (() => {
 
     function primaryOf(entry) {
         if (entry.kind === "steam") return ["info", "Подробнее"];
-        if (entry.kind === "store") return ["store", "Открыть магазин"];
+        if (entry.kind === "store") return ["store", "Открыть DeckStore"];
 
         return ["play", entry.app && entry.app.game ? "Играть" : "Открыть"];
     }

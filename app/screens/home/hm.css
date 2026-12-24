@@ -147,3 +147,14 @@ body.reduced #hmRoot * { transition: none !important; }
 @media (max-width: 900px) {
   .hm-copy { max-width: 90vw; }
 }
+
+/* UI-076: общий стиль фокуса рисовал квадрат вокруг всей кнопки плитки */
+html body.hm-home #shell #content #hmRoot .hm-tile,
+html body.hm-home #shell #content #hmRoot .hm-tile:is(.focused, :focus, :focus-visible, .pressed, :active) {
+  outline: none !important;
+  box-shadow: none !important;
+}
+html body.hm-home #shell #content #hmRoot .hm-primary:is(.focused, :focus-visible) {
+  outline: .2rem solid var(--text) !important;
+  outline-offset: .24rem !important;
+}

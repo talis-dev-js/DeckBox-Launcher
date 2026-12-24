@@ -53,6 +53,8 @@
     "Игры, добавленные через магазин DeckBox, появятся здесь.": "Games added through the DeckBox store will appear here.",
     "Личные файлы и игры не удаляются": "Personal files and games are not deleted",
     "Магазин": "Store",
+    "Открыть DeckStore": "Open DeckStore",
+    "В DeckStore": "In DeckStore",
     "Микрофон": "Microphone",
     "Мяво": "Mewo",
     "Моя активность": "My activity",

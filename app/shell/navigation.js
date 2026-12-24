@@ -35,6 +35,14 @@
                     button.className = "tab form-nav-item";
                     button.dataset.action = id;
 
+                    const gear = id === "settings";
+
+                    if (gear) {
+                        button.classList.add("nav-gear");
+                        button.title = title;
+                        button.setAttribute("aria-label", title);
+                    }
+
                     const icon = document.createElement("i");
 
                     icon.dataset.lucide = iconName;
@@ -50,7 +58,7 @@
                     indicator.className = "form-nav-indicator";
                     indicator.setAttribute("aria-hidden", "true");
 
-                    button.append(icon, label, indicator);
+                    button.append(...(gear ? [icon, indicator] : [icon, label, indicator]));
 
                     fragment.append(button);
                 }
