@@ -556,6 +556,14 @@ async function action(value) {
             applicationMenu(arg);
             break;
 
+        case "app-remove":
+            appRemoveDialog(arg);
+            break;
+
+        case "app-remove-yes":
+            await appRemove(arg);
+            break;
+
         case "home-style":
             cycleHomeStyle();
             break;

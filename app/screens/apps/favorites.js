@@ -66,40 +66,86 @@ function applicationMenu(id) {
     const favorite =
         (config.favoriteApps || []).includes(app.name);
 
-    modal(`
-        <h2>${esc(app.name)}</h2>
+    const kind = app.deckapp
+        ? "Приложение DeckBox" + (app.version ? " · " + app.version : "")
+        : app.game
+            ? "Игровое приложение"
+            : "Linux-приложение";
 
-        <p>
-            ${app.game
-                ? "Игровое приложение"
-                : "Linux-приложение"}
-        </p>
+    modal(`
+        <div class="ap-menu-head">
+            ${appIcon(app)}
+            <div>
+                <h2>${esc(app.name)}</h2>
+                <p>${esc(kind)}</p>
+            </div>
+        </div>
 
         <div class="modal-options">
-            ${option(
-                `launch:${id}`,
-                "Запустить",
-                "",
-                "play"
-            )}
+            ${option(`launch:${id}`, "Запустить", "", "play")}
 
             ${option(
                 `favorite:${id}`,
-                favorite
-                    ? "Убрать из избранного"
-                    : "Добавить в избранное",
+                favorite ? "Убрать из избранного" : "В избранное",
                 "",
                 "heart"
             )}
 
-            ${option(
-                "close",
-                "Назад",
-                "",
-                "arrow-left"
-            )}
+            ${app.deckapp
+                ? option(
+                    `app-remove:${id}`,
+                    "Удалить",
+                    "Вернуть можно из магазина",
+                    "trash-2"
+                )
+                : ""}
+
+            ${option("close", "Назад", "", "arrow-left")}
         </div>
     `);
+}
+
+function appRemoveDialog(id) {
+    const app = apps.find(item => item.id === id);
+
+    if (!app) return;
+
+    modal(`
+        <h2>Удалить «${esc(app.name)}»?</h2>
+
+        <p>
+            Приложение и его данные на этом устройстве (вход в аккаунт)
+            будут удалены. Вернуть можно из магазина.
+        </p>
+
+        <div class="actions">
+            ${button("close", "Отмена")}
+            ${button(`app-remove-yes:${id}`, "Удалить", "primary")}
+        </div>
+    `);
+}
+
+async function appRemove(id) {
+    const app = apps.find(item => item.id === id);
+
+    closeModal();
+
+    if (!app || !window.deck || !window.DeckApps) return;
+
+    try {
+        await window.DeckApps.uninstall(id);
+
+        config.favoriteApps = (config.favoriteApps || []).filter(
+            name => name !== app.name
+        );
+
+        save();
+
+        notify(`Удалено · ${app.name}`);
+    } catch (error) {
+        console.error("[DeckBox deckapp]", error);
+        notify("Не удалось удалить приложение");
+    }
 }
 
 // Статистика

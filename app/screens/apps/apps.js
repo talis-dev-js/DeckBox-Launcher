@@ -16,44 +16,23 @@ function paginate(items,size) {
 }
 
 
-function deckMediaCard(item) {
-    const youtube = item.id === "youtube";
+function appsCountText(n, games) {
+    if (!n) return games ? "Пока нет игр" : "Пока нет приложений";
 
-    const symbol = youtube
-        ? `<svg viewBox="0 0 100 70" aria-hidden="true">
-            <rect x="2" y="3" width="96" height="64"
-                rx="18" fill="#ffffff"/>
-            <path d="M42 19 L70 35 L42 51 Z" fill="#ef2828"/>
-        </svg>`
-        : `<svg viewBox="0 0 100 100" aria-hidden="true">
-            <path
-                d="M12 7 H91 V65 L69 86 H49 L36 98 V86 H12 Z"
-                fill="#ffffff"
-            />
-            <path
-                d="M24 18 H80 V59 L65 74 H45 L34 83 V74 H24 Z"
-                fill="#8042e8"
-            />
-            <path
-                d="M44 30 V53 M62 30 V53"
-                stroke="#ffffff"
-                stroke-width="7"
-            />
-        </svg>`;
+    const m10 = n % 10;
+    const m100 = n % 100;
 
-    return `
-        <button
-            class="dm-card ${youtube ? "dm-youtube" : "dm-twitch"}"
-            data-action="launch:${item.id}"
-        >
-            <div class="dm-card-logo">${symbol}</div>
+    const forms = games
+        ? ["игра", "игры", "игр"]
+        : ["приложение", "приложения", "приложений"];
 
-            <div class="dm-card-info">
-                <strong>${esc(item.name)}</strong>
-                <span>${youtube ? "Видео" : "Трансляции"}</span>
-            </div>
-        </button>
-    `;
+    const form = m10 === 1 && m100 !== 11
+        ? forms[0]
+        : m10 >= 2 && m10 <= 4 && (m100 < 10 || m100 >= 20)
+            ? forms[1]
+            : forms[2];
+
+    return n + " " + form;
 }
 
 function library() {
@@ -66,36 +45,55 @@ function library() {
     const cols = appsCalcColumns();
     const size = appsPageSize();
 
-    const visible = paginate(filtered,size);
-
     const title = games ? "Игры" : "Приложения";
 
-    let body = "";
+    const head = `
+        <div class="ap-head">
+            <h2>${esc(title)}</h2>
+            <p>${esc(appsCountText(filtered.length, games))}</p>
+        </div>
+    `;
 
     if (!appsLoaded) {
-        body = appTilesSkeleton(size);
-
-    } else if (!visible.length) {
-        body = empty(
-            games ? "gamepad-2" : "layout-grid",
-            "Здесь пока пусто",
-            window.deck
-                ? "Игры, добавленные через магазин DeckBox, появятся здесь."
-                : "Для запуска Linux-приложений необходим Electron.",
-            button("reload-apps","Обновить библиотеку","primary")
-        );
-
-    } else {
-        body = appTilesGrid(appTiles(visible), cols);
+        return `
+            <div class="ap-page">
+                ${head}
+                <div class="ap-shelf">${appTilesSkeleton(size)}</div>
+            </div>
+        `;
     }
 
-    const subtitle = filtered.length
-        ? `${filtered.length} установлено · X — меню`
-        : "0 установлено";
+    if (!filtered.length) {
+        return `
+            <div class="ap-page">
+                ${head}
+                ${empty(
+                    games ? "gamepad-2" : "layout-grid",
+                    games ? "Игр пока нет" : "Приложений пока нет",
+                    window.deck
+                        ? "Найди их в магазине DeckBox: там игры и приложения."
+                        : "Для запуска Linux-приложений необходим Electron.",
+                    button("store", "Открыть магазин", "primary")
+                )}
+            </div>
+        `;
+    }
+
+    const list = filtered.concat([{
+        more: true,
+        id: "store",
+        name: games ? "Найти игры" : "Найти ещё"
+    }]);
+
+    const visible = paginate(list, size);
 
     return `
-        ${heading(title,subtitle)}
-        ${body}
+        <div class="ap-page">
+            ${head}
+            <div class="ap-shelf">
+                ${appTilesGrid(appTiles(visible), cols)}
+            </div>
+        </div>
     `;
 }
 
@@ -108,7 +106,6 @@ async function loadApps() {
     try {
         apps = await window.deck.applications();
 
-        if (window.DeckApps) apps = window.DeckApps.filter(apps);
 
         config.recent = (config.recent || []).filter(
             recent => apps.some(

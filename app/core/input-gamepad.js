@@ -209,26 +209,7 @@ function pollGamepad() {
                             item => item.id === id
                         );
 
-                        if (app) {
-                            modal(`
-                                <h2>${esc(app.name)}</h2>
-
-                                <div class="actions">
-                                    ${button(
-                                        `favorite:${id}`,
-                                        "Избранное"
-                                    )}
-
-                                    ${button(
-                                        `launch:${id}`,
-                                        "Запустить",
-                                        "primary"
-                                    )}
-
-                                    ${button("close","Назад")}
-                                </div>
-                            `);
-                        }
+                        if (app) applicationMenu(id);
                     } else {
                         island();
                     }

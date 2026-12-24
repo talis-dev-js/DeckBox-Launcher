@@ -1,7 +1,128 @@
-/* Приложения · сетка сквиркл-иконок (патч 033) */
+/* M3-074 · Приложения. Язык настроек: заголовок слева, одна тональная поверхность, иконки-скуирклы. */
 
+/* ── общая иконка (плитки и меню) ── */
+.ap-ico {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--face, 3.6rem);
+    height: var(--face, 3.6rem);
+    border-radius: 30%;
+    overflow: hidden;
+    color: var(--md-sys-color-on-surface, #fff);
+    background: color-mix(in srgb,
+        hsl(var(--th, 210) 62% 56%) 34%,
+        var(--md-sys-color-surface-container-highest, #333));
+    transition:
+        transform .28s var(--spring, cubic-bezier(.2, .9, .3, 1.2)),
+        box-shadow .25s ease;
+}
+
+@supports (corner-shape: squircle) {
+    .ap-ico {
+        corner-shape: squircle;
+        border-radius: 38%;
+    }
+}
+
+.ap-ico.has-brand {
+    background: var(--b);
+    color: #fff;
+}
+
+.ap-ico::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s linear;
+}
+
+.ap-ico b {
+    font-size: calc(var(--face, 3.6rem) * .46);
+    font-weight: 700;
+    line-height: 1;
+}
+
+.ap-ico img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ap-ico > svg:not(.lucide) {
+    width: 62%;
+    height: 62%;
+}
+
+.ap-ico-more {
+    background: var(--md-sys-color-secondary-container, #333);
+    color: var(--md-sys-color-on-secondary-container, #fff);
+}
+
+.ap-ico-more svg {
+    width: 42%;
+    height: 42%;
+}
+
+.ap-ico .badge {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 1.45rem;
+    height: 1.45rem;
+    border-radius: 50%;
+    background: rgb(0 0 0 / .42);
+    color: #fff;
+}
+
+.ap-ico .badge.fav { top: .4rem; right: .4rem; }
+.ap-ico .badge.kind { bottom: .4rem; left: .4rem; }
+
+.ap-ico .badge svg {
+    width: .82rem;
+    height: .82rem;
+}
+
+/* ── страница ── */
+#shell #content .ap-page {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+#shell #content .ap-head h2 {
+    margin: 0;
+    font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+#shell #content .ap-head p {
+    margin: .3rem 0 0;
+    color: color-mix(in srgb, var(--text) 58%, transparent);
+    font-size: 1rem;
+}
+
+#shell #content .ap-shelf {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(.8rem, 2vh, 1.6rem) clamp(.6rem, 1.5vw, 1.4rem);
+    border-radius: var(--md-sys-shape-corner-extra-large, 1.75rem);
+    background: var(--md-sys-color-surface-container, var(--surface));
+}
+
+/* ── сетка ── */
 #shell #content .app-tiles {
-    --face: clamp(4.4rem, min(8.6vw, 16vh), 7.4rem);
+    --face: clamp(4.4rem, min(8.2vw, 15vh), 7rem);
     flex: 1;
     min-height: 0;
     display: grid;
@@ -10,12 +131,12 @@
     align-content: center;
     justify-items: center;
     gap: clamp(.9rem, 2.4vh, 1.8rem) 1rem;
-    padding: .9rem .5rem 1.2rem;
+    padding: .6rem .3rem;
     overflow: visible;
 }
 
 #shell #content .app-tiles[data-cols="4"] {
-    --face: clamp(4.6rem, min(11vw, 17vh), 7.6rem);
+    --face: clamp(4.6rem, min(11vw, 16vh), 7.2rem);
 }
 
 #shell #content .app-tiles .app-tile {
@@ -39,82 +160,6 @@
     cursor: pointer;
 }
 
-#shell #content .app-tiles .app-tile .face {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: var(--face);
-    height: var(--face);
-    border-radius: 30%;
-    overflow: hidden;
-    color: #fff;
-    background:
-        linear-gradient(160deg, rgb(255 255 255 / .22), transparent 55%),
-        linear-gradient(145deg,
-            color-mix(in srgb, var(--accent) 28%, hsl(var(--th) 62% 56%)),
-            color-mix(in srgb, var(--accent) 22%, hsl(calc(var(--th) + 36) 58% 34%)));
-    box-shadow:
-        0 .5rem 1.2rem rgb(0 0 0 / .28),
-        inset 0 1px 0 rgb(255 255 255 / .28);
-    transition:
-        transform .28s var(--spring, cubic-bezier(.2, .9, .3, 1.2)),
-        box-shadow .25s ease;
-}
-
-@supports (corner-shape: squircle) {
-    #shell #content .app-tiles .app-tile .face {
-        corner-shape: squircle;
-        border-radius: 38%;
-    }
-}
-
-#shell #content .app-tiles .face b {
-    font-size: calc(var(--face) * .46);
-    font-weight: 700;
-    line-height: 1;
-    text-shadow: 0 .08em .3em rgb(0 0 0 / .35);
-}
-
-#shell #content .app-tiles .face img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-#shell #content .app-tiles .face svg:not(.lucide) {
-    width: 62%;
-    height: 62%;
-}
-
-#shell #content .app-tiles .face.brand-youtube {
-    background: linear-gradient(145deg, #ff4b4b, #c4161c);
-}
-
-#shell #content .app-tiles .face.brand-twitch {
-    background: linear-gradient(145deg, #9b5cff, #5a2bc2);
-}
-
-#shell #content .app-tiles .badge {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    width: 1.45rem;
-    height: 1.45rem;
-    border-radius: 50%;
-    background: rgb(0 0 0 / .42);
-    color: #fff;
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
-}
-
-#shell #content .app-tiles .badge.fav { top: .4rem; right: .4rem; }
-#shell #content .app-tiles .badge.kind { bottom: .4rem; left: .4rem; }
-
-#shell #content .app-tiles .badge svg {
-    width: .82rem;
-    height: .82rem;
-}
-
 #shell #content .app-tiles .name {
     max-width: 100%;
     font-size: .92rem;
@@ -123,23 +168,26 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    color: color-mix(in srgb, var(--text) 74%, transparent);
+    color: color-mix(in srgb, var(--text) 70%, transparent);
     transition: color .2s ease;
 }
 
-/* Фокус */
-#shell #content .app-tiles .app-tile.focused .face {
+/* состояния */
+#shell #content .app-tiles .app-tile:hover .ap-ico::after { opacity: .08; }
+#shell #content .app-tiles .app-tile.focused .ap-ico::after { opacity: .14; }
+#shell #content .app-tiles .app-tile:active .ap-ico::after { opacity: .2; }
+
+#shell #content .app-tiles .app-tile.focused .ap-ico {
     box-shadow:
-        0 0 0 .2rem var(--text),
-        0 0 0 .42rem color-mix(in srgb, var(--accent) 55%, transparent),
-        0 1.2rem 2.2rem rgb(0 0 0 / .45);
+        0 0 0 .22rem var(--md-sys-color-surface-container, var(--surface)),
+        0 0 0 .44rem var(--md-sys-color-primary, var(--accent));
 }
 
-body:not(.reduced) #shell #content .app-tiles .app-tile.focused .face {
-    transform: translateY(-.25rem) scale(1.1);
+body:not(.reduced) #shell #content .app-tiles .app-tile.focused .ap-ico {
+    transform: translateY(-.2rem) scale(1.08);
 }
 
-body:not(.reduced) #shell #content .app-tiles .app-tile.pressed .face {
+body:not(.reduced) #shell #content .app-tiles .app-tile.pressed .ap-ico {
     transform: scale(.94);
 }
 
@@ -147,7 +195,7 @@ body:not(.reduced) #shell #content .app-tiles .app-tile.pressed .face {
     color: var(--text);
 }
 
-/* Загрузка */
+/* загрузка */
 #shell #content .app-tiles .tile-skel {
     display: flex;
     flex-direction: column;
@@ -166,3 +214,15 @@ body:not(.reduced) #shell #content .app-tiles .app-tile.pressed .face {
     height: .8rem;
     border-radius: .4rem;
 }
+
+/* ── меню приложения ── */
+#modalBody .ap-menu-head {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+#modalBody .ap-menu-head .ap-ico { --face: 3.6rem; }
+#modalBody .ap-menu-head h2 { margin: 0; }
+#modalBody .ap-menu-head p { margin: .15rem 0 0; opacity: .7; }

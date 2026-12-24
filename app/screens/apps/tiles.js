@@ -1,4 +1,4 @@
-/* Приложения · сетка сквиркл-иконок (патч 033) */
+/* Приложения · сетка иконок (патч 033, M3-074) */
 
 function appsCalcColumns() {
     return narrow() ? 4 : 6;
@@ -30,46 +30,82 @@ function appTileLetter(name) {
 }
 
 const APP_TILE_IMG = /^(data:image\/|https:\/\/[^/]*\.(steamstatic|steamusercontent|steamcontent)\.com\/)/;
+const APP_COLOR = /^#[0-9a-fA-F]{6}$/;
 
-function appTileFace(item) {
-    if (item.id === "youtube") {
-        return `<svg viewBox="0 0 100 70" aria-hidden="true">
+/* Единственное место со знаками YouTube и Twitch.
+   Нужны, пока в манифесте нет своего поля icon. */
+const APP_BRANDS = {
+    youtube: {
+        color: "#ff2d3d",
+        glyph: `<svg viewBox="0 0 100 70" aria-hidden="true">
             <rect x="2" y="3" width="96" height="64" rx="18" fill="#fff"/>
-            <path d="M42 19 L70 35 L42 51 Z" fill="#ef2828"/>
-        </svg>`;
-    }
-
-    if (item.id === "twitch") {
-        return `<svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M42 19 L70 35 L42 51 Z" style="fill:var(--b,#ef2828)"/>
+        </svg>`
+    },
+    twitch: {
+        color: "#9146ff",
+        glyph: `<svg viewBox="0 0 100 100" aria-hidden="true">
             <path d="M12 7 H91 V65 L69 86 H49 L36 98 V86 H12 Z" fill="#fff"/>
-            <path d="M24 18 H80 V59 L65 74 H45 L34 83 V74 H24 Z" fill="#8042e8"/>
+            <path d="M24 18 H80 V59 L65 74 H45 L34 83 V74 H24 Z" style="fill:var(--b,#8042e8)"/>
             <path d="M44 30 V53 M62 30 V53" stroke="#fff" stroke-width="7"/>
-        </svg>`;
+        </svg>`
     }
+};
 
+function appIconInner(item) {
     if (typeof item.icon === "string" && APP_TILE_IMG.test(item.icon)) {
         return `<img src="${esc(item.icon)}" alt="" draggable="false">`;
     }
 
+    const brand = APP_BRANDS[item.id];
+
+    if (brand) return brand.glyph;
+
     return `<b>${esc(appTileLetter(item.name))}</b>`;
 }
 
+/* Общая иконка приложения: плитки, меню, позже главная */
+function appIcon(item, extra = "") {
+    const brand = APP_BRANDS[item.id];
+
+    const color = APP_COLOR.test(String(item.brand || ""))
+        ? item.brand
+        : brand ? brand.color : "";
+
+    const style = color
+        ? `--b:${color}`
+        : `--th:${appTileHue(item.name)}`;
+
+    return `<span class="ap-ico${color ? " has-brand" : ""}" style="${style}">${appIconInner(item)}${extra}</span>`;
+}
+
+function appTileFace(item) {
+    return appIconInner(item);
+}
+
 function appTile(item) {
+    if (item.more) {
+        return `
+            <button class="app-tile app-more" data-action="store"
+                aria-label="${esc(item.name)}">
+                <span class="ap-ico ap-ico-more">${icon("plus")}</span>
+                <span class="name">${esc(item.name)}</span>
+            </button>
+        `;
+    }
+
     const id = esc(item.id);
     const name = esc(item.name);
-    const brand = item.id === "youtube" || item.id === "twitch"
-        ? ` brand-${item.id}`
-        : "";
     const fav = (config.favoriteApps || []).includes(item.name);
+
+    const badges =
+        (fav ? `<i class="badge fav">${icon("heart")}</i>` : "") +
+        (item.game ? `<i class="badge kind">${icon("gamepad-2")}</i>` : "");
 
     return `
         <button class="app-tile" data-action="launch:${id}"
-            style="--th:${appTileHue(item.name)}" aria-label="${name}">
-            <span class="face${brand}">
-                ${appTileFace(item)}
-                ${fav ? `<i class="badge fav">${icon("heart")}</i>` : ""}
-                ${item.game ? `<i class="badge kind">${icon("gamepad-2")}</i>` : ""}
-            </span>
+            aria-label="${name}">
+            ${appIcon(item, badges)}
             <span class="name">${name}</span>
         </button>
     `;
@@ -102,7 +138,7 @@ function appTilesSkeleton(count) {
 
     const tileOf = event =>
         event.target && event.target.closest
-            ? event.target.closest(".app-tile")
+            ? event.target.closest('.app-tile[data-action^="launch:"]')
             : null;
 
     const idOf = tile =>

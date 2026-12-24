@@ -357,7 +357,8 @@ function register(getWindow) {
                 version: item.version,
                 description: item.description,
                 category: item.category,
-                brand: item.brand
+                brand: item.brand,
+                icon: item.icon || ""
             }));
         }
     };
