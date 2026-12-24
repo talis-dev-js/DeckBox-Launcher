@@ -693,6 +693,22 @@ async function action(value) {
             break;
         }
 
+        case "cc-unavailable":
+            deckCCExplain();
+            break;
+
+        case "cc-media-prev":
+            deckPlayerCommand("previous");
+            break;
+
+        case "cc-media-toggle":
+            deckPlayerCommand("toggle");
+            break;
+
+        case "cc-media-next":
+            deckPlayerCommand("next");
+            break;
+
         case "cc-check-updates": {
             if (!window.deck?.checkUpdates) {
                 toast("Для проверки нужен Electron");

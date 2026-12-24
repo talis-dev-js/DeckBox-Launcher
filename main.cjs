@@ -1147,6 +1147,13 @@ handleMain("deck-set-brightness", async (_, value) => {
 
 
 // DECKBOX_STEAM_ENGINE_V1
+const deckMprisPlayer = require("./app/native/mpris.cjs");
+handleMain("deck-player-state", (event, known) =>
+    deckMprisPlayer.state(typeof known === "string" ? known.slice(0, 400) : "")
+);
+handleMain("deck-player-command", (event, command) =>
+    deckMprisPlayer.command(command)
+);
 require("./app/native/steam.cjs").register(
     ipcMain,
     () => mainWindow

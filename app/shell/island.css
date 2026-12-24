@@ -1,195 +1,479 @@
-/* ONEUI-026 · остров. Первая часть переписана из nothing/island-tv.css
-   (html[data-nd] -> html[data-ou]), вторая часть: One UI-правки. */
+/* ISLAND-077 · остров в стиле Pixel (Material 3). Единственный файл стилей острова.
+   #island#island = #island#island: двойной id перекрывает остатки старых правил в style.css и oneui.css,
+   пока их не вычистят (этап «удалить старые слои»). Размеры в rem: масштаб интерфейса задаёт корневой шрифт. */
 
-/* ISLAND-010 · DeckBox: остров для дивана и большого экрана
-   Всё в em. Масштаб панели: меняй font-size в первом правиле.
-   Скругление: --ic-r. */
+#island#island {
+    all: unset;
+    --pi-panel: var(--md-sys-color-surface-container, #211f26);
+    --pi-pill: var(--md-sys-color-surface-container-high, #2b2930);
+    --pi-tile: var(--md-sys-color-surface-container-highest, #36343b);
+    --pi-on: var(--md-sys-color-on-surface, #e6e0e9);
+    --pi-muted: var(--md-sys-color-on-surface-variant, #cac4d0);
+    --pi-accent: var(--md-sys-color-primary, #d0bcff);
+    --pi-on-accent: var(--md-sys-color-on-primary, #381e72);
+    --pi-cont: var(--md-sys-color-primary-container, #4f378b);
+    --pi-on-cont: var(--md-sys-color-on-primary-container, #eaddff);
+    --pi-line: var(--md-sys-color-outline-variant, #49454f);
+    --pi-error: var(--md-sys-color-error, #f2b8b5);
 
-html[data-ou] #island {
-  font-size: clamp(16px, 1.25vw, 32px);
-  --ic-bg: #0d0d0e;
-  --ic-card: #1a1a1c;
-  --ic-card-hi: #26262a;
-  --ic-line: rgb(255 255 255 / .09);
-  --ic-dim: #9a9a9f;
-  --ic-r: 1.1em;
-  --nd-island-h: 2.7em;
-  --nd-mascot-w: 2.2em;
-  --nd-mascot-h: 1.9em;
-  width: clamp(17em, 26vw, 24em);
-}
-html[data-ou] #island #islandLabel { font-size: 1.05em; }
-html[data-ou] #island #islandExtra { font-size: .85em; }
-
-/* ── открытая панель ───────────────────────────────── */
-html[data-ou] #island.open {
-  width: min(94vw, 31em);
-  background: var(--ic-bg) !important;
-  border: 1px solid var(--ic-line) !important;
-  border-radius: 1.5em !important;
-}
-html[data-ou] #island.open #islandContent {
-  max-height: calc(100vh - 6em);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-html[data-ou] #island .cc.cc-tv {
-  display: grid;
-  gap: 1.1em;
-  padding: 1.1em 1.3em 1.2em;
-  font-size: 1em;
-  border-top: 1px solid var(--ic-line);
+    position: fixed;
+    top: clamp(10px, 1.8vh, 22px);
+    left: 0;
+    right: 0;
+    margin: 0 auto;
+    z-index: 80;
+    display: block;
+    box-sizing: border-box;
+    width: max-content;
+    min-width: 9rem;
+    max-width: min(28rem, calc(100vw - 2rem));
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--pi-pill);
+    color: var(--pi-on);
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--pi-line) 55%, transparent),
+        0 .25rem .9rem rgb(0 0 0 / .28);
+    transition: background-color .25s, color .25s;
 }
 
-/* шапка */
-html[data-ou] #island .cc-tv .cc-head {
-  display: flex; align-items: center; justify-content: space-between; gap: 1em;
-}
-html[data-ou] #island .cc-tv .cc-head-text { display: grid; gap: .25em; }
-html[data-ou] #island .cc-tv .cc-clock {
-  font-family: "Inter", system-ui, sans-serif !important;
-  font-size: 2.6em; font-weight: 700; line-height: 1;
-  letter-spacing: -.02em !important;
-  font-variant-numeric: tabular-nums;
-}
-html[data-ou] #island .cc-tv .cc-date { color: var(--ic-dim); font-size: .9em; }
+#island#island.hidden { display: none; }
+#island#island[hidden], #island#island [hidden] { display: none !important; }
+#island#island *, #island#island *::before, #island#island *::after { box-sizing: border-box; }
 
-html[data-ou] #island .cc-tv .cc-head .cc-tile {
-  flex: none; width: 3.4em; height: 3.4em; min-height: 0;
-  padding: 0 !important;
-  background: var(--ic-card) !important;
-  border: 0 !important;
-  border-radius: var(--ic-r) !important;
-  color: #fff;
-}
-html[data-ou] #island .cc-tv .cc-head .cc-tile svg { width: 1.5em; height: 1.5em; }
-html[data-ou] #island .cc-tv .cc-head .cc-tile .cc-tile-text {
-  position: absolute; width: 1px; height: 1px; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap;
-}
-html[data-ou] #island .cc-tv .cc-head .cc-tile { position: relative; }
-html[data-ou] #island .cc-tv .cc-head .cc-tile:is(.focused, :focus-visible) {
-  outline: 3px solid #fff !important; outline-offset: 3px !important;
-  background: var(--ic-card-hi) !important;
+#island#island.open {
+    width: min(34rem, calc(100vw - 2rem));
+    max-width: none;
+    border-radius: 1.75rem;
+    background: var(--pi-panel);
+    animation: pi-open .28s cubic-bezier(.05, .7, .1, 1) both;
 }
 
-/* слайдеры */
-html[data-ou] #island .cc-tv .cc-sliders { display: grid; gap: .7em; }
-html[data-ou] #island .cc-tv .cc-slider {
-  display: grid !important; gap: .8em;
-  padding: .9em 1.1em !important;
-  background: var(--ic-card) !important;
-  border: 0 !important;
-  border-radius: var(--ic-r) !important;
-}
-html[data-ou] #island .cc-tv .cc-slider-head {
-  display: flex; align-items: center; gap: .7em;
-  margin: 0; font-size: 1em; color: #fff;
-}
-html[data-ou] #island .cc-tv .cc-slider-head svg { width: 1.4em; height: 1.4em; }
-html[data-ou] #island .cc-tv .cc-slider-value {
-  margin-left: auto; font-size: 1.1em; font-weight: 700; color: #fff;
-}
-html[data-ou] #island .cc-tv .cc-slider-sub { display: none !important; }
+#island#island.pulse-swap:not(.open) { animation: pi-swap .3s cubic-bezier(.2, 0, 0, 1); }
 
-html[data-ou] #island .cc-tv .cc-range {
-  -webkit-appearance: none; appearance: none;
-  width: 100%; height: .75em; margin: .2em 0;
-  border-radius: 99px;
-  background: linear-gradient(to right,
-    #fff 0, #fff var(--v, 0%),
-    rgb(255 255 255 / .16) var(--v, 0%), rgb(255 255 255 / .16) 100%);
+#island#island[data-pulse="update"]:not(.open) {
+    background: var(--pi-cont);
+    color: var(--pi-on-cont);
 }
-html[data-ou] #island .cc-tv .cc-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 1.6em; height: 1.6em; border-radius: 50%;
-  background: #fff; border: .25em solid var(--ic-card);
-  transition: transform .12s;
-}
-html[data-ou] #island .cc-tv .cc-range:disabled { opacity: .4; }
-html[data-ou] #island .cc-tv .cc-range:is(.focused, :focus-visible) { outline: none !important; }
 
-html[data-ou] #island .cc-tv .cc-slider:is(.focused, :has(.cc-range:is(.focused, :focus-visible))) {
-  outline: 3px solid #fff !important; outline-offset: 3px !important;
-  background: var(--ic-card-hi) !important;
+#islandShade#islandShade {
+    all: unset;
+    position: fixed;
+    inset: 0;
+    z-index: calc(80 - 1);
+    background: rgb(0 0 0 / .38);
+    animation: pi-fade .2s ease both;
 }
-html[data-ou] #island .cc-tv .cc-slider:has(.cc-range:is(.focused, :focus-visible)) .cc-range::-webkit-slider-thumb {
-  transform: scale(1.2);
+#islandShade#islandShade.hidden { display: none; }
+
+/* ── таблетка ── */
+#island#island #islandTrigger {
+    all: unset;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    height: 2.9rem;
+    padding: 0 1.1rem 0 .5rem;
+    border-radius: inherit;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+#island#island #islandTrigger::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s;
+}
+#island#island #islandTrigger:hover::after { opacity: .08; }
+#island#island #islandTrigger.focused::after,
+#island#island #islandTrigger:focus-visible::after { opacity: .12; }
+#island#island.open #islandTrigger { display: none; }
+
+#island#island #mascot {
+    all: unset;
+    display: block;
+    flex: none;
+    width: 2.1rem;
+    height: 2.1rem;
+    color: var(--pi-on);
+}
+#island#island #mascot:empty { display: none; }
+#island#island #mascot > * { display: block; width: 100%; height: 100%; }
+#island#island[data-art="1"] #mascot { display: none; }
+
+#island#island #islandArt {
+    flex: none;
+    display: block;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: .55rem;
+    object-fit: cover;
+    background: var(--pi-tile);
+}
+
+#island#island .pi-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+}
+#island#island[data-pulse="idle"] .pi-text {
+    flex-direction: row;
+    align-items: baseline;
+    gap: .6rem;
+}
+#island#island #islandLabel {
+    all: unset;
+    display: block;
+    max-width: 19rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: .86rem;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+#island#island[data-pulse="idle"] #islandLabel { font-size: .98rem; }
+#island#island #islandExtra {
+    all: unset;
+    display: block;
+    max-width: 19rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: .72rem;
+    color: var(--pi-muted);
+}
+#island#island #islandExtra:empty { display: none; }
+#island#island[data-pulse="update"] #islandExtra { color: inherit; opacity: .8; }
+
+#island#island #islandBars {
+    display: none;
+    flex: none;
+    align-items: flex-end;
+    gap: .16rem;
+    height: 1rem;
+}
+#island#island[data-pulse="music"] #islandBars { display: flex; }
+#island#island #islandBars i {
+    display: block;
+    width: .17rem;
+    height: 100%;
+    border-radius: 99px;
+    background: var(--pi-accent);
+    transform-origin: bottom;
+    animation: pi-bar 1s ease-in-out infinite;
+}
+#island#island #islandBars i:nth-child(2) { animation-delay: -.25s; }
+#island#island #islandBars i:nth-child(3) { animation-delay: -.5s; }
+#island#island #islandBars i:nth-child(4) { animation-delay: -.75s; }
+
+#island#island #islandProgress {
+    all: unset;
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: .18rem;
+    border-radius: 0 99px 99px 0;
+    background: var(--pi-accent);
+    transition: width .4s;
+}
+#island#island[data-progress="1"]:not(.open) #islandProgress { display: block; }
+
+/* ── панель ── */
+#island#island #islandContent { all: unset; display: none; }
+#island#island.open #islandContent {
+    display: block;
+    box-sizing: border-box;
+    max-height: calc(100vh - 6.5rem);
+    padding: 1.1rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+}
+
+#island#island .pi { display: grid; gap: .9rem; font-size: .9rem; color: var(--pi-on); }
+
+#island#island .pi-head { display: flex; align-items: center; gap: .8rem; padding: .1rem .2rem; }
+#island#island .pi-when { flex: 1; min-width: 0; }
+#island#island .pi-clock { font-size: 2.1rem; font-weight: 500; line-height: 1; letter-spacing: -.01em; }
+#island#island .pi-date { margin-top: .35rem; font-size: .82rem; color: var(--pi-muted); }
+#island#island .pi-date::first-letter { text-transform: uppercase; }
+
+#island#island .pi-batt { display: flex; align-items: center; gap: .4rem; font-size: .82rem; font-weight: 600; color: var(--pi-muted); }
+#island#island .pi-batt i {
+    position: relative;
+    display: block;
+    width: 1.35rem;
+    height: .7rem;
+    border: .12rem solid currentColor;
+    border-radius: .22rem;
+}
+#island#island .pi-batt i::before {
+    content: "";
+    position: absolute;
+    left: .08rem;
+    top: .08rem;
+    bottom: .08rem;
+    width: calc((100% - .16rem) * var(--bn, 1));
+    border-radius: .08rem;
+    background: currentColor;
+}
+#island#island .pi-batt i::after {
+    content: "";
+    position: absolute;
+    right: -.28rem;
+    top: 50%;
+    width: .13rem;
+    height: .3rem;
+    transform: translateY(-50%);
+    border-radius: 0 .1rem .1rem 0;
+    background: currentColor;
+}
+#island#island .pi-batt.low { color: var(--pi-error); }
+
+#island#island .pi-power {
+    all: unset;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    background: var(--pi-tile);
+    color: var(--pi-on);
+    cursor: pointer;
+    overflow: hidden;
+}
+#island#island .pi-power svg { width: 1.3rem; height: 1.3rem; }
+
+/* state layer */
+#island#island .pi-power::after,
+#island#island .pi-tile::after,
+#island#island .pi-mb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .15s;
+}
+#island#island .pi-power:hover::after, #island#island .pi-tile:hover::after, #island#island .pi-mb:hover::after { opacity: .08; }
+#island#island .pi-power.focused::after, #island#island .pi-tile.focused::after, #island#island .pi-mb.focused::after { opacity: .12; }
+
+/* кольцо фокуса */
+#island#island .pi-power.focused, #island#island .pi-tile.focused, #island#island .pi-mb.focused,
+#island#island .pi-power:focus-visible, #island#island .pi-tile:focus-visible, #island#island .pi-mb:focus-visible,
+#island#island .pi-slider:has(.focused), #island#island .pi-slider:has(:focus-visible) {
+    outline: .18rem solid var(--pi-on);
+    outline-offset: .18rem;
 }
 
 /* плитки */
-html[data-ou] #island .cc-tv .cc-tiles {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: .7em !important;
-  background: none !important; border: 0 !important; padding: 0 !important;
+#island#island .pi-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+
+#island#island .pi-tile {
+    all: unset;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 4rem;
+    padding: .55rem 1rem .55rem .55rem;
+    border-radius: 999px;
+    background: var(--pi-tile);
+    color: var(--pi-on);
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color .2s, color .2s;
 }
-html[data-ou] #island .cc-tv .cc-tiles .cc-tile {
-  min-height: 6.2em;
-  gap: .45em;
-  padding: .8em .5em !important;
-  background: var(--ic-card) !important;
-  border: 0 !important;
-  border-radius: var(--ic-r) !important;
-  color: #fff;
-  transition: transform .12s, background .12s;
+#island#island .pi-ico {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.7rem;
+    height: 2.7rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--pi-on) 10%, transparent);
+    transition: background-color .2s;
 }
-html[data-ou] #island .cc-tv .cc-tiles .cc-tile svg { width: 1.9em; height: 1.9em; }
-html[data-ou] #island .cc-tv .cc-tile-text {
-  display: grid; gap: .15em; justify-items: center;
-  max-width: 100%; font-size: 1em; line-height: 1.2;
+#island#island .pi-ico svg { width: 1.3rem; height: 1.3rem; }
+#island#island .pi-tx { display: grid; min-width: 0; gap: .1rem; }
+#island#island .pi-name, #island#island .pi-sub {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
-html[data-ou] #island .cc-tv .cc-tile-text strong { font-size: .95em; font-weight: 600; }
-html[data-ou] #island .cc-tv .cc-tiles .cc-tile-text small {
-  display: block !important;
-  max-width: 100%; font-size: .78em; color: var(--ic-dim);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+#island#island .pi-name { font-size: .88rem; font-weight: 600; }
+#island#island .pi-sub { font-size: .72rem; opacity: .78; }
+
+#island#island .pi-tile[aria-pressed="true"] { background: var(--pi-accent); color: var(--pi-on-accent); }
+#island#island .pi-tile[aria-pressed="true"] .pi-ico { background: color-mix(in srgb, var(--pi-on-accent) 14%, transparent); }
+#island#island .pi-tile.unavailable { opacity: .5; }
+#island#island .pi-tile.busy .pi-ico svg { animation: pi-spin 1s linear infinite; }
+
+/* ползунки */
+#island#island .pi-sliders { display: grid; gap: .6rem; }
+#island#island .pi-slider {
+    --vn: 0;
+    position: relative;
+    display: block;
+    height: 3.6rem;
+    border-radius: 999px;
+    background: var(--pi-tile);
+    overflow: hidden;
+    cursor: pointer;
 }
-html[data-ou] #island .cc-tv .cc-tiles .cc-tile:is(.focused, :focus-visible) {
-  outline: 3px solid #fff !important; outline-offset: 3px !important;
-  background: var(--ic-card-hi) !important;
-  transform: scale(1.04);
+#island#island .pi-slider::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(3.6rem + (100% - 3.6rem) * var(--vn));
+    border-radius: 999px;
+    background: var(--pi-accent);
+    transition: width .12s linear;
 }
-html[data-ou] #island .cc-tv .cc-tiles .cc-tile:is(.on, .active, .enabled, [aria-pressed="true"]) {
-  background: #fff !important; color: #000 !important;
+#island#island .pi-slider.muted::before { background: var(--pi-muted); }
+#island#island .pi-sico {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    place-items: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    color: var(--pi-on-accent);
+    pointer-events: none;
 }
-html[data-ou] #island .cc-tv .cc-tiles .cc-tile:is(.on, .active, .enabled, [aria-pressed="true"]) small {
-  color: rgb(0 0 0 / .6);
+#island#island .pi-sico svg { width: 1.5rem; height: 1.5rem; }
+#island#island .pi-off { display: none; }
+#island#island .pi-slider.muted .pi-on { display: none; }
+#island#island .pi-slider.muted .pi-off { display: block; }
+#island#island .pi-sval {
+    position: absolute;
+    right: 1.3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--pi-muted);
+    pointer-events: none;
+    transition: color .15s;
+}
+#island#island .pi-slider.deep .pi-sval { color: var(--pi-on-accent); }
+#island#island .pi-range {
+    position: absolute;
+    left: 1.8rem;
+    top: 0;
+    width: calc(100% - 3.6rem);
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+#island#island .pi-range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+#island#island .pi-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 0; height: 3.6rem; }
+
+/* плеер */
+#island#island .pi-player {
+    display: grid;
+    grid-template-columns: 4.2rem minmax(0, 1fr);
+    gap: .8rem .9rem;
+    align-items: center;
+    padding: .9rem;
+    border-radius: 1.5rem;
+    background: var(--pi-cont);
+    color: var(--pi-on-cont);
+}
+#island#island .pi-art {
+    display: block;
+    width: 4.2rem;
+    height: 4.2rem;
+    border-radius: 1rem;
+    object-fit: cover;
+    background: color-mix(in srgb, var(--pi-on-cont) 14%, transparent);
+}
+#island#island .pi-art-ph { display: grid; place-items: center; }
+#island#island .pi-art-ph svg { width: 1.8rem; height: 1.8rem; fill: currentColor; }
+#island#island .pi-meta { display: grid; min-width: 0; gap: .15rem; }
+#island#island .pi-from { font-size: .68rem; letter-spacing: .04em; opacity: .7; }
+#island#island .pi-track, #island#island .pi-artist {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+#island#island .pi-track { font-size: .98rem; font-weight: 600; }
+#island#island .pi-artist { font-size: .8rem; opacity: .8; }
+#island#island .pi-seek {
+    grid-column: 1 / -1;
+    height: .4rem;
+    border-radius: 99px;
+    background: color-mix(in srgb, currentColor 22%, transparent);
+    overflow: hidden;
+}
+#island#island .pi-seek span { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--pi-accent); transition: width 1s linear; }
+#island#island .pi-ctl { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: .7rem; }
+#island#island .pi-mb {
+    all: unset;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--pi-on-cont) 12%, transparent);
+    color: inherit;
+    cursor: pointer;
+    overflow: hidden;
+}
+#island#island .pi-mb svg { display: block; width: 1.5rem; height: 1.5rem; fill: currentColor; }
+#island#island .pi-mb.unavailable { opacity: .4; }
+#island#island .pi-main {
+    width: 4.4rem;
+    height: 3.4rem;
+    border-radius: 1.1rem;
+    background: var(--pi-accent);
+    color: var(--pi-on-accent);
+    transition: border-radius .25s cubic-bezier(.2, 0, 0, 1);
+}
+#island#island .pi-ctl[data-playing="1"] .pi-main { border-radius: 1.7rem; }
+#island#island .pi-main .i-pause { display: none; }
+#island#island .pi-ctl[data-playing="1"] .pi-main .i-play { display: none; }
+#island#island .pi-ctl[data-playing="1"] .pi-main .i-pause { display: block; }
+
+@media (max-width: 480px) {
+    #island#island .pi-tiles { grid-template-columns: 1fr; }
 }
 
-/* скрытые метрики */
-html[data-ou] #island .cc-tv .cc-stash { display: none !important; }
+@keyframes pi-open {
+    from { opacity: 0; transform: translateY(-.6rem) scale(.96); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes pi-swap {
+    from { opacity: .4; transform: scale(.94); }
+    to { opacity: 1; transform: none; }
+}
+@keyframes pi-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pi-bar { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+@keyframes pi-spin { to { transform: rotate(360deg); } }
 
-/* подсказки геймпада */
-html[data-ou] #island .cc-tv .cc-foot {
-  display: flex; justify-content: center; gap: 1.4em;
-  padding-top: .2em; font-size: .85em; color: var(--ic-dim);
-}
-html[data-ou] #island .cc-tv .cc-foot span { display: inline-flex; align-items: center; gap: .4em; }
-html[data-ou] #island .cc-tv .cc-foot b {
-  display: inline-grid; place-items: center;
-  min-width: 1.8em; height: 1.8em; padding: 0 .35em;
-  background: var(--ic-card-hi) !important;
-  border: 0 !important; border-radius: 99px !important;
-  color: #fff; font-weight: 600;
-}
-
-
-/* ── ONEUI-026 · One UI поверх ── */
-html[data-ou] #island {
-  --ic-bg: #0b0b0c;
-  --ic-card: #1c1c1e;
-  --ic-card-hi: #2c2c2e;
-  --ic-line: rgb(255 255 255 / .06);
-  --ic-dim: #9b9ba1;
-  --ic-r: 1.35em;
-  box-shadow: 0 .35em 1.4em rgb(0 0 0 / .35);
-}
-html[data-ou] #island.open {
-  border-radius: 2em !important;
-  box-shadow: 0 1em 4em rgb(0 0 0 / .5);
-}
-html[data-ou] #islandShade:not(.hidden) {
-  background: rgb(0 0 0 / .4);
-  backdrop-filter: blur(18px) saturate(1.2);
+@media (prefers-reduced-motion: reduce) {
+    #island#island, #island#island.open, #island#island.pulse-swap:not(.open), #islandShade#islandShade { animation: none; }
+    #island#island #islandBars i, #island#island .pi-tile.busy .pi-ico svg { animation: none; }
+    #island#island .pi-main, #island#island .pi-slider::before, #island#island .pi-seek span { transition: none; }
 }

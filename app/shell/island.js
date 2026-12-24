@@ -1,3 +1,4 @@
+/* ISLAND-077: таблетка острова. Открытую панель рисует control-center.js. */
 function updateIsland() {
     const island = $("island");
     const trigger = $("islandTrigger");
@@ -30,8 +31,8 @@ function updateIsland() {
 
     if (islandOpen) {
         label = deckPulseTime();
-        extra = "Центр управления";
-        hint = "Свернуть остров";
+        extra = "";
+        hint = "Свернуть";
     } else if (pulse) {
         label = pulse.title;
         extra = pulse.detail;
@@ -48,10 +49,29 @@ function updateIsland() {
 
     if (trigger.title !== hint) trigger.title = hint;
 
+    /* обложка трека вместо маскота */
+    const art = $("islandArt");
+    const cover = !islandOpen && pulse && pulse.type === "music" && pulse.art ? pulse.art : "";
+
+    if (art) {
+        const coverKey = cover ? deckPlayer.artKey : "";
+
+        if (art.dataset.k !== coverKey) {
+            art.dataset.k = coverKey;
+            if (cover) art.src = cover;
+            else art.removeAttribute("src");
+        }
+
+        art.hidden = !cover;
+    }
+
+    island.dataset.art = cover ? "1" : "0";
+    island.dataset.progress = percent > 0 ? "1" : "0";
+
     const bar = $("islandProgress");
     const width = percent + "%";
 
-    if (bar.style.width !== width) bar.style.width = width;
+    if (bar && bar.style.width !== width) bar.style.width = width;
 
     if (deckPulse.key !== key) {
         deckPulse.key = key;
@@ -68,6 +88,3 @@ setInterval(() => {
         /* остров ещё не инициализирован */
     }
 }, 2000);
-
-
-

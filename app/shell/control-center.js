@@ -1,4 +1,5 @@
-/* DECK_CC_V2 */
+/* DECK_CC_V3 · ISLAND-077: центр управления в острове (стиль Pixel).
+   Имена функций сохранены: их вызывают actions.js, pulse.js, focus-nav.js, input-*.js. */
 const deckCC = {
     status: null,
     volume: null,
@@ -7,7 +8,16 @@ const deckCC = {
     pending: {},
     timers: {},
     busy: false,
-    lastLight: 0
+    lastLight: 0,
+    tick: 0
+};
+
+const DECK_PI_SVG = {
+    prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>',
+    next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 18 8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>',
+    play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>',
+    note: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>'
 };
 
 function deckFormatSysStatus(info) {
@@ -48,45 +58,6 @@ function deckCCNetText(net) {
     return text;
 }
 
-function deckCCSlider(key, iconName, title) {
-    return `
-        <label class="cc-slider" data-cc-block="${key}">
-            <span class="cc-slider-head">
-                ${icon(iconName)} <span>${title}</span>
-                <span class="cc-slider-value" data-cc="${key}-value">—</span>
-            </span>
-            <input class="cc-range" type="range" min="${key === "brightness" ? 5 : 0}"
-                   max="100" step="1" aria-label="${title}" disabled
-                   data-action="cc-slider:${key}" data-cc-slider="${key}">
-            <span class="cc-slider-sub" data-cc="${key}-sub"></span>
-        </label>`;
-}
-
-function deckCCTile(action, iconName, key, title, hidden = false) {
-    return `
-        <button class="cc-tile" data-action="${action}" data-cc-block="${key}" ${hidden ? "hidden" : ""}>
-            ${icon(iconName)}
-            <span class="cc-tile-text">
-                <strong>${title}</strong>
-                <small data-cc="${key}">—</small>
-            </span>
-        </button>`;
-}
-
-function deckCCMetric(key, iconName, title, hidden = false) {
-    return `
-        <div class="cc-metric" data-cc-block="${key}" ${hidden ? "hidden" : ""}>
-            <div class="cc-metric-head">
-                ${icon(iconName)}
-                <span>${title}</span>
-                <b data-cc="${key}-value">—</b>
-            </div>
-            <div class="cc-bar"><span data-cc="${key}-bar"></span></div>
-            <small data-cc="${key}-sub"></small>
-        </div>`;
-}
-
-/* DECK_CC_ISLAND_V3 */
 function deckCCQuiet(value) {
     const key = "deckui.cc.quiet.v1";
     try {
@@ -95,7 +66,33 @@ function deckCCQuiet(value) {
     } catch { return false; }
 }
 
-/* DECKBOX_ISLAND_PANEL_010 */
+/* ── разметка ── */
+function deckCCSlider(key, iconOn, iconOff, title) {
+    const min = key === "brightness" ? 5 : 0;
+    return `
+        <label class="pi-slider" data-cc-block="${key}">
+            <span class="pi-sico">
+                <span class="pi-on">${icon(iconOn)}</span>
+                ${iconOff ? `<span class="pi-off">${icon(iconOff)}</span>` : ""}
+            </span>
+            <span class="pi-sval" data-cc="${key}-value">—</span>
+            <input class="pi-range" type="range" min="${min}" max="100" step="1"
+                   aria-label="${title}" disabled
+                   data-action="cc-slider:${key}" data-cc-slider="${key}">
+        </label>`;
+}
+
+function deckCCTile(action, iconName, key, title) {
+    return `
+        <button class="pi-tile" type="button" data-action="${action}" data-real="${action}" data-cc-block="${key}">
+            <span class="pi-ico">${icon(iconName)}</span>
+            <span class="pi-tx">
+                <strong class="pi-name">${title}</strong>
+                <small class="pi-sub" data-cc="${key}">—</small>
+            </span>
+        </button>`;
+}
+
 function deckCCMarkup() {
     const date = new Date().toLocaleDateString("ru-RU", {
         weekday: "long",
@@ -104,77 +101,163 @@ function deckCCMarkup() {
     });
 
     return `
-    <div class="cc cc-tv">
-        <header class="cc-head">
-            <div class="cc-head-text">
-                <div class="cc-clock" data-cc="clock">${esc($("clock")?.textContent || "")}</div>
-                <div class="cc-date">${esc(date)}</div>
-                <span class="cc-host" data-cc="host" hidden></span>
+    <div class="pi">
+        <header class="pi-head">
+            <div class="pi-when">
+                <div class="pi-clock" data-cc="clock">${esc(deckPulseTime())}</div>
+                <div class="pi-date" data-cc="date">${esc(date)}</div>
             </div>
-            ${deckCCTile("cc-power", "power", "power", "Питание")}
+            <span class="pi-batt" data-cc-block="battery" hidden>
+                <i data-cc="battery-glyph"></i><b data-cc="battery">—</b>
+            </span>
+            <button class="pi-power" type="button" data-action="cc-power" aria-label="Питание" title="Питание">${icon("power")}</button>
         </header>
 
-        <section class="cc-sliders">
-            ${deckCCSlider("volume", "volume-2", "Громкость")}
-            ${deckCCSlider("brightness", "sun", "Яркость")}
-        </section>
-
-        <section class="cc-tiles">
+        <section class="pi-tiles">
             ${deckCCTile("cc-net", "wifi", "net", "Wi‑Fi")}
             ${deckCCTile("cc-bt-toggle", "bluetooth", "bt", "Bluetooth")}
-            ${deckCCTile("cc-mute", "volume-x", "mute", "Звук")}
+            ${deckCCTile("cc-mute", "volume-2", "mute", "Звук")}
             ${deckCCTile("cc-mic", "mic", "mic", "Микрофон")}
             ${deckCCTile("cc-quiet", "bell-off", "quiet", "Не беспокоить")}
             ${deckCCTile("cc-check-updates", "refresh-cw", "updates", "Обновления")}
         </section>
 
-        <div class="cc-stash" hidden>
-            ${deckCCMetric("cpu", "cpu", "Процессор")}
-            ${deckCCMetric("ram", "memory-stick", "Память")}
-            ${deckCCMetric("swap", "layers", "Подкачка", true)}
-            ${deckCCMetric("disk", "hard-drive", "Диск")}
-            <div class="cc-info">
-                <div class="cc-connection"><span>Подключение</span><b data-cc="connection">—</b></div>
-                <div><span>Сеть ↓</span><b data-cc="rx">—</b></div>
-                <div><span>Сеть ↑</span><b data-cc="tx">—</b></div>
-                <div><span>Аптайм</span><b data-cc="uptime">—</b></div>
-                <div><span>Нагрузка</span><b data-cc="load">—</b></div>
-                <div data-cc-block="battery" hidden><span>Батарея</span><b data-cc="battery">—</b></div>
-            </div>
-            <div class="cc-downloads" data-cc="downloads"></div>
-        </div>
+        <section class="pi-sliders">
+            ${deckCCSlider("volume", "volume-2", "volume-x", "Громкость")}
+            ${deckCCSlider("brightness", "sun", "", "Яркость")}
+        </section>
 
-        <footer class="cc-foot">
-            <span><b>A</b>Выбрать</span>
-            <span><b>←</b><b>→</b>Значение</span>
-            <span><b>B</b>Закрыть</span>
-        </footer>
+        <section class="pi-player" data-cc-block="player" hidden></section>
     </div>`;
+}
+
+function deckCCPlayerMarkup() {
+    return `
+        <img class="pi-art" data-cc="art" alt="" hidden>
+        <span class="pi-art pi-art-ph" data-cc="art-ph">${DECK_PI_SVG.note}</span>
+        <div class="pi-meta">
+            <small class="pi-from" data-cc="from"></small>
+            <b class="pi-track" data-cc="track"></b>
+            <span class="pi-artist" data-cc="artist"></span>
+        </div>
+        <div class="pi-seek" data-cc="seek-box" hidden><span data-cc="seek"></span></div>
+        <div class="pi-ctl" data-playing="0">
+            <button class="pi-mb" type="button" data-action="cc-media-prev" data-real="cc-media-prev" aria-label="Предыдущий трек">${DECK_PI_SVG.prev}</button>
+            <button class="pi-mb pi-main" type="button" data-action="cc-media-toggle" aria-label="Воспроизведение и пауза">
+                <span class="i-play">${DECK_PI_SVG.play}</span><span class="i-pause">${DECK_PI_SVG.pause}</span>
+            </button>
+            <button class="pi-mb" type="button" data-action="cc-media-next" data-real="cc-media-next" aria-label="Следующий трек">${DECK_PI_SVG.next}</button>
+        </div>`;
+}
+
+/* ── обновление значений ── */
+function deckCCPaintSlider(root, key, o) {
+    const wrap = root.querySelector(`[data-cc-block="${key}"]`);
+    const input = root.querySelector(`[data-cc-slider="${key}"]`);
+    if (!wrap || !input) return;
+
+    const v = Number.isFinite(o.value) ? clamp(o.value, 0, 100) : 0;
+    const min = Number(input.min) || 0;
+    const frac = Math.max(0, Math.min(1, (v - min) / (100 - min)));
+
+    wrap.style.setProperty("--vn", frac.toFixed(3));
+    wrap.classList.toggle("deep", frac >= 0.88);
+    wrap.classList.toggle("muted", Boolean(o.muted));
+    wrap.hidden = Boolean(o.hidden);
+
+    input.disabled = !o.ready || Boolean(o.hidden);
+    if (o.ready && Number(input.value) !== v) input.value = v;
+
+    const text = wrap.querySelector(".pi-sval");
+    if (text && text.textContent !== o.text) text.textContent = o.text;
+}
+
+function deckCCRenderPlayer(root) {
+    const slot = root.querySelector('[data-cc-block="player"]');
+    if (!slot) return;
+
+    const p = deckPlayer.info;
+    const on = p ? "1" : "0";
+
+    if (slot.dataset.on !== on) {
+        slot.dataset.on = on;
+        slot.innerHTML = p ? deckCCPlayerMarkup() : "";
+        slot.hidden = !p;
+    }
+
+    if (!p) return;
+
+    const q = key => slot.querySelector(`[data-cc="${key}"]`);
+    const set = (key, text) => {
+        const el = q(key);
+        if (el && el.textContent !== text) el.textContent = text;
+    };
+
+    const from = p.player ? p.player.charAt(0).toUpperCase() + p.player.slice(1) : "";
+    set("from", from);
+    set("track", p.title || "Без названия");
+    set("artist", p.artist || p.album || "");
+
+    const img = q("art");
+    const ph = q("art-ph");
+    const art = deckPlayer.art;
+
+    if (img && ph) {
+        if (art) {
+            if (img.dataset.k !== deckPlayer.artKey) {
+                img.src = art;
+                img.dataset.k = deckPlayer.artKey;
+            }
+            img.hidden = false;
+            ph.hidden = true;
+        } else {
+            img.hidden = true;
+            img.removeAttribute("src");
+            img.dataset.k = "";
+            ph.hidden = false;
+        }
+    }
+
+    const ctl = slot.querySelector(".pi-ctl");
+    if (ctl) ctl.dataset.playing = p.status === "Playing" ? "1" : "0";
+
+    const gate = (action, ok) => {
+        const b = slot.querySelector(`[data-real="${action}"]`);
+        if (!b) return;
+        b.dataset.action = ok ? action : "cc-unavailable";
+        b.dataset.why = ok ? "" : "Плеер не поддерживает";
+        b.classList.toggle("unavailable", !ok);
+    };
+    gate("cc-media-prev", p.canPrevious);
+    gate("cc-media-next", p.canNext);
+
+    const box = q("seek-box");
+    const bar = q("seek");
+
+    if (box && bar) {
+        const show = p.length > 0 && p.position > 0;
+        box.hidden = !show;
+
+        if (show) {
+            const pos = p.position + (p.status === "Playing" ? (Date.now() - p.at) / 1000 : 0);
+            bar.style.width = clamp(pos / p.length * 100, 0, 100).toFixed(1) + "%";
+        }
+    }
 }
 
 function deckCCUpdate() {
     const root = $("islandContent");
-    if (!islandOpen || !root || !root.querySelector(".cc")) return;
+    if (!islandOpen || !root || !root.querySelector(".pi")) return;
 
     const q = key => root.querySelector(`[data-cc="${key}"]`);
-    const set = (key, text) => { const el = q(key); if (el) el.textContent = text; };
-    const show = (key, visible) => {
-        const el = root.querySelector(`[data-cc-block="${key}"]`);
-        if (el) el.hidden = !visible;
-    };
-    const bar = (key, pct) => {
+    const set = (key, text) => {
         const el = q(key);
-        if (!el) return;
-        const v = Number.isFinite(pct) ? clamp(pct, 0, 100) : 0;
-        el.style.width = v + "%";
-        el.classList.toggle("warn", v >= 75 && v < 90);
-        el.classList.toggle("crit", v >= 90);
+        if (el && el.textContent !== text) el.textContent = text;
     };
     const fresh = key => !deckCC.pending[key] || Date.now() - deckCC.pending[key] > 1500;
-
-    set("clock", $("clock")?.textContent || "");
-
     const s = deckCC.status;
+
+    set("clock", deckPulseTime());
 
     if (s?.volume && fresh("volume")) {
         deckCC.volume = s.volume.value;
@@ -184,154 +267,108 @@ function deckCCUpdate() {
         deckCC.brightness = s.brightness ? s.brightness.value : null;
     }
 
-    // Громкость
+    /* ползунки */
+    const audio = Number.isFinite(s?.volume?.value);
     const vol = deckCC.volume;
-    set("volume-value", vol == null ? "—" : (deckCC.muted ? "Без звука" : clamp(vol, 0, 100) + "%"));
-    const vf = q("volume-fill");
-    if (vf) vf.style.width = clamp(vol ?? 0, 0, 100) + "%";
-    root.querySelector('[data-cc-slider="volume"]')?.classList.toggle("muted", Boolean(deckCC.muted));
-    set("volume-sub", s?.volume?.device || "Аудиовыход по умолчанию");
-    set("mute", deckCC.muted ? "Выключен" : "Включён");
-    root.querySelector('[data-action="cc-mute"]')?.classList.toggle("active", !deckCC.muted);
+    deckCCPaintSlider(root, "volume", {
+        value: vol,
+        ready: audio && vol != null,
+        hidden: Boolean(s) && !audio,
+        muted: deckCC.muted,
+        text: vol == null ? "—" : (deckCC.muted ? "Без звука" : clamp(vol, 0, 100) + "%")
+    });
 
-    // Яркость
     const hasBright = Boolean(s?.brightness);
-    if (!hasBright) set("brightness-sub", s ? "Нет доступной подсветки" : "Читаем состояние…");
-    if (hasBright) {
-        const b = deckCC.brightness ?? s.brightness.value;
-        set("brightness-value", b == null ? "—" : b + "%");
-        const bf = q("brightness-fill");
-        if (bf) bf.style.width = clamp(b ?? 0, 0, 100) + "%";
-        set("brightness-sub", s.brightness.outputs?.length
-            ? "Мониторы: " + s.brightness.outputs.join(", ")
-            : "Подсветка экрана");
-    }
+    const bri = deckCC.brightness;
+    deckCCPaintSlider(root, "brightness", {
+        value: bri,
+        ready: hasBright && bri != null,
+        hidden: Boolean(s) && !hasBright,
+        muted: false,
+        text: bri == null ? "—" : bri + "%"
+    });
 
-    const tile = (action, key, state, text) => {
-        const button = root.querySelector(`[data-action="${action}"]`);
-        button.disabled = state === null;
-        button.setAttribute("aria-pressed", String(state === true));
-        button.classList.toggle("active", state === true);
-        set(key, text);
+    /* плитки: state — true/false, null = недоступно, undefined = обычная кнопка */
+    const tile = (action, state, sub) => {
+        const b = root.querySelector(`[data-real="${action}"]`);
+        if (!b) return;
+
+        const unavailable = Boolean(s) && state === null;
+
+        b.dataset.action = unavailable ? "cc-unavailable" : action;
+        b.dataset.why = unavailable ? sub : "";
+        b.classList.toggle("unavailable", unavailable);
+
+        if (state === undefined || state === null) b.removeAttribute("aria-pressed");
+        else b.setAttribute("aria-pressed", String(state === true));
+
+        const small = b.querySelector(".pi-sub");
+        const text = s || state === undefined ? sub : "…";
+        if (small && small.textContent !== text) small.textContent = text;
     };
 
-    const wifi = s?.network?.wifi;
+    const net = s?.network;
+    const wifi = net?.wifi;
     const bt = s?.bluetooth;
     const mic = s?.mic;
-    const audio = Number.isFinite(s?.volume?.value);
     const quiet = deckCCQuiet();
 
-    tile("cc-mute", "mute", audio ? !deckCC.muted : null,
+    let netSub = "Не обнаружен";
+    if (wifi === "on") netSub = net.type === "wifi" && net.connection ? net.connection : "Включён";
+    else if (wifi === "off") netSub = "Выключен";
+
+    tile("cc-net", wifi == null ? null : wifi === "on", netSub);
+    tile("cc-bt-toggle", bt?.state ? bt.state === "on" : null,
+         bt?.state ? (bt.state === "on" ? "Включён" : "Выключен") : (bt?.reason || "Недоступен"));
+    tile("cc-mute", audio ? !deckCC.muted : null,
          audio ? (deckCC.muted ? "Выключен" : "Включён") : "PipeWire недоступен");
-    tile("cc-net", "net", wifi == null ? null : wifi === "on",
-         wifi == null ? "Не обнаружен" : wifi === "on" ? "Включён" : "Выключен");
-    tile("cc-bt-toggle", "bt", bt?.state ? bt.state === "on" : null,
-         bt?.reason || (bt?.state === "on" ? "Включён" : bt?.state === "off" ? "Выключен" : "Нет данных"));
-    tile("cc-mic", "mic", mic ? !mic.muted : null,
+    tile("cc-mic", mic ? !mic.muted : null,
          mic ? (mic.muted ? "Выключен" : "Включён") : "Нет доступного входа");
-    tile("cc-quiet", "quiet", quiet, quiet ? "Включён · DeckBox" : "Только DeckBox");
-    set("connection", deckCCNetText(s?.network));
+    tile("cc-quiet", quiet, quiet ? "Включён" : "Выключен");
 
-    for (const input of root.querySelectorAll(".cc-range")) {
-        const key = input.dataset.ccSlider;
-        input.disabled = !Number.isFinite(s?.[key]?.value);
-        if (Number.isFinite(deckCC[key])) input.value = deckCC[key];
-    }
-    const selected = root.querySelector(".focused");
-    if (selected && getRoot() === root) {
-        const i = focusable().indexOf(selected);
-        if (i >= 0) focusIndex = i;
-        else setFocus(0);
-    }
-    set("updates", window.__deckUpdatesLabel || "Arch и DeckBox");
-    set("power", "Сон, перезагрузка");
+    const label = window.__deckUpdatesLabel || "Arch и DeckBox";
+    tile("cc-check-updates", undefined, label);
+    root.querySelector('[data-real="cc-check-updates"]')?.classList.toggle("busy", label === "Проверка…");
 
-    if (!s) return;
+    /* батарея */
+    const battery = s?.battery;
+    const hasBattery = battery !== null && battery !== undefined && Number.isFinite(Number(battery));
+    const box = root.querySelector('[data-cc-block="battery"]');
 
-    set("host", [s.hostname, s.kernel ? "Linux " + s.kernel : ""].filter(Boolean).join(" · "));
-
-    // Метрики
-    if (Number.isFinite(s.cpuUsage)) {
-        set("cpu-value", s.cpuUsage + "%");
-        bar("cpu-bar", s.cpuUsage);
-    }
-    const cpuSub = [];
-    if (s.cores) cpuSub.push(`${s.cores} потоков`);
-    if (Number.isFinite(s.cpuTemp)) cpuSub.push(`${s.cpuTemp}°C`);
-    if (s.cpuModel) cpuSub.push(String(s.cpuModel).replace(/\s+/g, " ").trim());
-    set("cpu-sub", cpuSub.join(" · "));
-
-    if (s.memory > 0) {
-        const used = s.memory - s.freeMemory;
-        const pct = Math.round(used / s.memory * 100);
-        set("ram-value", pct + "%");
-        bar("ram-bar", pct);
-        set("ram-sub", `${bytes(used)} из ${bytes(s.memory)}`);
+    if (box) {
+        box.hidden = !hasBattery;
+        if (hasBattery) {
+            const b = clamp(Number(battery), 0, 100);
+            set("battery", b + "%");
+            q("battery-glyph")?.style.setProperty("--bn", (b / 100).toFixed(2));
+            box.classList.toggle("low", b <= 15);
+        }
     }
 
-    show("swap", s.swapTotal > 0);
-    if (s.swapTotal > 0) {
-        const used = s.swapTotal - s.swapFree;
-        const pct = Math.round(used / s.swapTotal * 100);
-        set("swap-value", pct + "%");
-        bar("swap-bar", pct);
-        set("swap-sub", `${bytes(used)} из ${bytes(s.swapTotal)}`);
-    }
+    deckCCRenderPlayer(root);
 
-    if (s.diskTotal > 0) {
-        const used = s.diskTotal - s.diskFree;
-        const pct = Math.round(used / s.diskTotal * 100);
-        set("disk-value", pct + "%");
-        bar("disk-bar", pct);
-        set("disk-sub", `${bytes(s.diskFree)} свободно из ${bytes(s.diskTotal)}`);
-    }
+    if (getRoot() === root) {
+        const selected = root.querySelector(".focused");
+        const items = focusable();
 
-    set("rx", bytes(s.netRx || 0) + "/с");
-    set("tx", bytes(s.netTx || 0) + "/с");
-    set("uptime", deckCCUptime(s.uptime));
-    set("load", Number.isFinite(s.loadavg) ? s.loadavg.toFixed(2) : "—");
-
-    const hasBattery = s.battery !== null && s.battery !== undefined;
-    show("battery", hasBattery);
-    if (hasBattery) set("battery", s.battery + "%");
-
-    // Загрузки
-    const dl = q("downloads");
-    if (dl) {
-        const list = Array.isArray(downloads)
-            ? [...downloads]
-                .sort((a, b) => Number(b.status === 4) - Number(a.status === 4))
-                .slice(0, 4)
-            : [];
-        dl.innerHTML = list.length
-            ? list.map(item => {
-                const p = Math.round((item.percentDone || 0) * 100);
-                let state = "Остановлено";
-                if (item.status === 4) state = (item.rateDownload ? bytes(item.rateDownload) + "/с" : "Загрузка") + deckPulseEtaSuffix(item);
-                else if (item.status === 6) state = "Раздача";
-                else if (p >= 100) state = "Готово";
-                return `
-                    <div class="cc-dl">
-                        <div class="cc-dl-head">
-                            <span>${esc(item.name || "Загрузка")}</span>
-                            <b>${p}% · ${esc(state)}</b>
-                        </div>
-                        <div class="cc-bar"><span style="width:${p}%"></span></div>
-                    </div>`;
-            }).join("")
-            : `<div class="cc-empty">Нет активных загрузок</div>`;
+        if (selected) {
+            const i = items.indexOf(selected);
+            if (i >= 0) focusIndex = i;
+            else setFocus(0);
+        } else if (focusIndex >= items.length) {
+            setFocus(Math.max(0, items.length - 1));
+        }
     }
 }
 
+/* ── опрос и запись значений ── */
 async function deckCCPoll(full = false) {
     if (!window.deck?.ccStatus || deckCC.busy) return;
     deckCC.busy = true;
     try {
         const s = await window.deck.ccStatus(Boolean(full));
         if (s) {
-            deckCC.status = full || !deckCC.status
-                ? Object.assign({}, deckCC.status || {}, s)
-                : Object.assign({}, deckCC.status, s);
+            deckCC.status = Object.assign({}, deckCC.status || {}, s);
             window.__deckSysInfo = deckCC.status;
         }
     } catch {}
@@ -390,7 +427,7 @@ function deckCCAdjust(key, dir) {
 }
 
 function deckCCBindSliders() {
-    for (const input of $("islandContent").querySelectorAll(".cc-range")) {
+    for (const input of $("islandContent").querySelectorAll(".pi-range")) {
         input.addEventListener("input", () =>
             deckCCSetValue(input.dataset.ccSlider, input.valueAsNumber)
         );
@@ -411,7 +448,65 @@ function deckCCBindSliders() {
     }
 }
 
-// Совместимость со старыми обработчиками
+/* ── навигация геймпадом: ближайший элемент в нужную сторону ── */
+function deckCCMove(direction, items, current) {
+    const slider = current.dataset.ccSlider;
+    if (slider && (direction === "left" || direction === "right")) {
+        deckCCAdjust(slider, direction === "right" ? 1 : -1);
+        return;
+    }
+
+    const horizontal = direction === "left" || direction === "right";
+    const from = current.getBoundingClientRect();
+    const cx = from.left + from.width / 2;
+    const cy = from.top + from.height / 2;
+
+    let best = -1;
+    let bestScore = Infinity;
+
+    items.forEach((el, i) => {
+        if (el === current) return;
+
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+
+        const dx = r.left + r.width / 2 - cx;
+        const dy = r.top + r.height / 2 - cy;
+        let main;
+        let cross;
+
+        if (direction === "left") { main = -dx; cross = Math.abs(dy); }
+        else if (direction === "right") { main = dx; cross = Math.abs(dy); }
+        else if (direction === "up") { main = -dy; cross = Math.abs(dx); }
+        else { main = dy; cross = Math.abs(dx); }
+
+        if (main < 2) return;
+        if (horizontal && cross > Math.max(from.height, r.height)) return;
+
+        const score = main + cross * 2.5;
+        if (score < bestScore) {
+            bestScore = score;
+            best = i;
+        }
+    });
+
+    if (best < 0) return;
+
+    setFocus(best);
+    items[best]?.scrollIntoView({block: "nearest", inline: "nearest"});
+}
+
+/* недоступная плитка: вместо действия объясняем причину */
+function deckCCExplain() {
+    const el = $("islandContent")?.querySelector(".focused");
+    const why = el?.dataset.why;
+    if (!why) return;
+
+    const name = el.querySelector(".pi-name")?.textContent || el.getAttribute("aria-label") || "";
+    toast(name ? `${name}: ${why}` : why);
+}
+
+/* совместимость со старыми обработчиками */
 function updateIslandCards() {
     deckCCUpdate();
     setTimeout(() => deckCCPoll(true), 700);
@@ -422,11 +517,13 @@ function syncIslandStatus() {
 }
 
 setInterval(() => {
-    const now = Date.now();
+    deckCC.tick += 1;
+
     if (islandOpen) {
-        deckCCPoll(true);
-    } else if (now - deckCC.lastLight > 8000) {
-        deckCC.lastLight = now;
+        if (deckCC.tick % 2 === 0) deckCCPoll(true);
+        else deckCCUpdate();
+    } else if (Date.now() - deckCC.lastLight > 8000) {
+        deckCC.lastLight = Date.now();
         deckCCPoll(false);
     }
 }, 2000);
@@ -456,10 +553,14 @@ function island() {
 
     updateIsland();
     icons();
-    setFocus(0);
+
+    const first = focusable().findIndex(el => el.classList.contains("pi-tile"));
+    setFocus(first >= 0 ? first : 0);
 
     deckCCUpdate();
     deckCCPoll(true);
+    deckPlayerRefresh();
+    deckPlayerSchedule();
 }
 
 function closeIsland() {
@@ -472,5 +573,5 @@ function closeIsland() {
 
     updateIsland();
     setFocus(lastFocus);
+    deckPlayerSchedule();
 }
-

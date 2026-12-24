@@ -208,13 +208,7 @@ function move(direction) {
     }
 
     if (islandOpen && $("islandContent").contains(current)) {
-        const step = direction === "left" || direction === "up" ? -1 : 1;
-        if (direction === "left" || direction === "right") {
-            if (current.dataset.ccSlider) deckCCAdjust(current.dataset.ccSlider, step);
-        } else {
-            setFocus(focusIndex + step);
-            items[focusIndex]?.scrollIntoView({block: "nearest", inline: "nearest"});
-        }
+        deckCCMove(direction, items, current);
         return;
     }
 

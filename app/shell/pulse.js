@@ -121,6 +121,24 @@ function deckPulseDownload() {
     };
 }
 
+function deckPulseMusic() {
+    const info = typeof deckPlayer === "undefined" ? null : deckPlayer.info;
+
+    if (!info || info.status !== "Playing" || !info.title) return null;
+
+    return {
+        type: "music",
+        id: "track",
+        title: info.title,
+        detail: info.artist || "",
+        hint: info.artist ? info.title + " · " + info.artist : info.title,
+        progress: 0,
+        priority: DECK_PULSE_PRIORITY.music,
+        time: 0,
+        art: deckPlayer.art
+    };
+}
+
 function deckPulseCurrent() {
     const now = Date.now();
     const list = [];
@@ -146,6 +164,10 @@ function deckPulseCurrent() {
     const download = deckPulseDownload();
 
     if (download) list.push(download);
+
+    const music = deckPulseMusic();
+
+    if (music) list.push(music);
 
     list.sort((a, b) => b.priority - a.priority || b.time - a.time);
 

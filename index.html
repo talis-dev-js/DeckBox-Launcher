@@ -44,9 +44,7 @@
 <!-- HOME-012 end -->
 <!-- ONEUI-026 begin -->
 <link rel="stylesheet" href="app/ui/oneui.css">
-<link rel="stylesheet" href="app/shell/island.css">
 <!-- ONEUI-026 end -->
-  <link rel="stylesheet" href="app/shell/island-fix.css">
 <!-- ONEUI-028 begin -->
 <link rel="stylesheet" href="app/screens/apps/apps.css">
 <link rel="stylesheet" href="app/screens/downloads/downloads.css">
@@ -58,6 +56,7 @@
     <link rel="stylesheet" href="app/ui/m3-tokens.css">
 <!-- M3-067 -->
     <link rel="stylesheet" href="app/ui/m3-shell.css">
+    <link rel="stylesheet" href="app/shell/island.css">
     <link rel="stylesheet" href="app/screens/home/hm.css"> <!-- M3-068 -->
 </head>
 
@@ -121,14 +120,15 @@
     <div id="islandShade" class="hidden"></div>
 
     <section id="island">
-        <button id="islandTrigger" data-action="island">
+        <button id="islandTrigger" data-action="island" type="button">
             <div id="mascot"></div>
-
-            <span id="islandLabel">Мяво рядом</span>
-
-            <span id="islandExtra"></span>
+            <img id="islandArt" alt="" hidden>
+            <span class="pi-text">
+                <span id="islandLabel">Мяво рядом</span>
+                <span id="islandExtra"></span>
+            </span>
+            <span id="islandBars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         </button>
-
         <div id="islandContent"></div>
         <div id="islandProgress"></div>
     </section>
@@ -171,6 +171,7 @@
     <script src="app/ui/components.js"></script>
     <script src="app/shell/mochi.js"></script>
     <script src="app/core/feedback.js"></script>
+    <script src="app/shell/player.js"></script>
     <script src="app/shell/pulse.js"></script>
     <script src="app/shell/island.js"></script>
     <script src="app/shell/control-center.js"></script>
@@ -210,15 +211,11 @@
     <script defer src="app/core/evolution/boot.js"></script>
 <!-- NOTHING-007 begin -->
 <!-- NOTHING-007 end -->
-<!-- ISLAND-010 begin -->
-<script defer src="app/shell/island-paint.js"></script>
-<!-- ISLAND-010 end -->
 <!-- BRAND-011 begin -->
 <script defer src="app/shell/brand.js"></script>
 <!-- BRAND-011 end -->
 <!-- ONEUI-026 begin -->
 <script defer src="app/ui/oneui.js"></script>
 <!-- ONEUI-026 end -->
-  <script src="app/shell/island-nav.js"></script>
 </body>
 </html>

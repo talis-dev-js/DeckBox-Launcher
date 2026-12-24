@@ -69,6 +69,12 @@ contextBridge.exposeInMainWorld("deck", {
     ccStatus: full =>
         ipcRenderer.invoke("deck-cc-full-status", full),
 
+    playerState: known =>
+        ipcRenderer.invoke("deck-player-state", known),
+
+    playerCommand: command =>
+        ipcRenderer.invoke("deck-player-command", command),
+
     ccMicToggle: () => ipcRenderer.invoke("deck-cc-mic-toggle"),
 
     setVolume: value =>
