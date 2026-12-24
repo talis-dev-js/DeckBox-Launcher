@@ -1,6 +1,4 @@
 function applyVisualSettings() {
-    document.body.dataset.homeStyle =
-        config.homeStyle || "classic";
 
     document.body.dataset.wallpaper =
         config.wallpaper || "ambient";
@@ -27,13 +25,6 @@ function applyVisualSettings() {
 }
 
 function personalizationPage() {
-    const homeNames = {
-        living:"Living Home",
-        classic:"Классический",
-        compact:"Компактный",
-        cinema:"Кинематографичный"
-    };
-
     const wallpaperNames = {
         ambient:"Точки",
         plain:"Однотонный",
@@ -60,13 +51,6 @@ function personalizationPage() {
                 "paintbrush"
             )}
 
-            ${option(
-                "home-style",
-                "Главный экран",
-                "Расположение и форма карточек",
-                "layout-dashboard",
-                esc(homeNames[config.homeStyle])
-            )}
 
             ${option(
                 "wallpaper",

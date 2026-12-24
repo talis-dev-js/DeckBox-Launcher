@@ -131,7 +131,7 @@ function render(animate=true,preserve=false,animation="enter") {
 
     $("content").dataset.view = view;
 
-    window.LivingHome.mount();
+    window.DeckHome.mount();
 
     applyVisualSettings();
 
@@ -167,8 +167,8 @@ function render(animate=true,preserve=false,animation="enter") {
         setFocus(
             preserve
                 ? oldIndex
-                : window.LivingHome.active()
-                    ? window.LivingHome.initialIndex()
+                : window.DeckHome.active()
+                    ? window.DeckHome.initialIndex()
                     : view === "settings" ? category : 0
         );
     }

@@ -25,8 +25,8 @@ async function action(value) {
 
     feedback("select");
 
-    if (name.startsWith("lh-")) {
-        await window.LivingHome.handle(name, arg);
+    if (name.startsWith("hm-")) {
+        await window.DeckHome.handle(name, arg);
         return;
     }
 

@@ -82,10 +82,10 @@ function setFocus(index) {
 
 
     if (
-        window.LivingHome.active() &&
+        window.DeckHome.active() &&
         getRoot() === $("content")
     ) {
-        window.LivingHome.focus(element);
+        window.DeckHome.focus(element);
     }
 
     if (
@@ -236,9 +236,9 @@ function move(direction) {
 
     if (
         root === $("content") &&
-        window.LivingHome.active()
+        window.DeckHome.active()
     ) {
-        window.LivingHome.move(direction);
+        window.DeckHome.move(direction);
         return;
     }
 
@@ -554,8 +554,8 @@ function back() {
     }
 
     if (
-        window.LivingHome.active() &&
-        window.LivingHome.back()
+        window.DeckHome.active() &&
+        window.DeckHome.back()
     ) {
         return;
     }

@@ -1,14 +1,14 @@
-// DECKBOX LIVING HOME · ONEUI-028 (Android TV x Xbox x One UI)
+// DECKBOX HOME · HOME-075 (Xbox x Android TV x webOS, Material 3)
 
-window.LivingHome = (() => {
+window.DeckHome = (() => {
     "use strict";
 
     let recommendations = [];
-    let deals = [];
     let fetched = false;
     let loading = false;
     let appsPending = false;
     let selected = 0;
+    let selectedKey = "";
     let timer = null;
     let generation = 0;
     let currentKey = "";
@@ -18,8 +18,7 @@ window.LivingHome = (() => {
     const STEAM_CDN = "https://cdn.cloudflare.steamstatic.com/steam/apps/";
 
     function active() {
-        return view === "home" &&
-            config.homeStyle === "living";
+        return view === "home";
     }
 
     function safeImage(value) {
@@ -55,208 +54,6 @@ window.LivingHome = (() => {
         return h;
     }
 
-    /* ── данные ── */
-
-    function items() {
-        const media = [
-            {
-                id: "youtube",
-                name: "YouTube",
-                type: "youtube",
-                description: "Смотри любимые видео, музыкальные клипы и прямые трансляции.",
-                label: "Видеосервис",
-                symbol: "play"
-            },
-            {
-                id: "twitch",
-                name: "Twitch",
-                type: "twitch",
-                description: "Смотри прямые трансляции и открывай новые игровые сообщества.",
-                label: "Прямые трансляции",
-                symbol: "radio"
-            }
-        ];
-
-        const recent = config.recent || [];
-
-        /* APPS-073 · удалённые из каталога приложения не показываем */
-        if (window.DeckApps) {
-            for (let i = media.length - 1; i >= 0; i--) {
-                if (!window.DeckApps.installed(media[i].id)) media.splice(i, 1);
-            }
-        }
-
-        media.sort((a, b) => {
-            const ai = recent.findIndex(x => x.name === a.name);
-            const bi = recent.findIndex(x => x.name === b.name);
-
-            return (ai < 0 ? 999 : ai) -
-                (bi < 0 ? 999 : bi);
-        });
-
-        const games = recommendations.map(game => ({
-            ...game,
-            type: "steam",
-            label: "Рекомендуем в Steam",
-            symbol: "gamepad-2"
-        }));
-
-        return [
-            ...media,
-            ...games,
-            {
-                id: "store",
-                name: "Магазин",
-                type: "store",
-                description: "Открой новые игры и найди своё следующее приключение.",
-                label: "DeckBox Store",
-                symbol: "store"
-            }
-        ];
-    }
-
-    function pool() {
-        return items().concat(deals.map(game => ({
-            ...game,
-            type: "steam",
-            label: "Рекомендуем в Steam",
-            symbol: "gamepad-2"
-        })));
-    }
-
-    function appList() {
-        const list = typeof apps !== "undefined" && Array.isArray(apps)
-            ? apps
-            : [];
-
-        if (!list.length) return { title: "Приложения", items: [] };
-
-        const recent = (config.recent || [])
-            .map(r => list.find(a => a.name === r.name))
-            .filter(Boolean);
-
-        const rest = list.filter(a => !recent.includes(a));
-
-        return {
-            title: recent.length ? "Недавние приложения" : "Приложения",
-            items: recent.concat(rest).slice(0, 12)
-        };
-    }
-
-    /* ── разметка ── */
-
-    /* M3-070 · знаки YouTube и Twitch (контурные, Lucide, ISC) вместо запасных play/radio */
-    const BRAND_SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-
-    const BRAND_SVG = {
-        youtube: BRAND_SVG_OPEN +
-            '<path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/>' +
-            '<path d="m10 15 5-3-5-3z"/></svg>',
-        twitch: BRAND_SVG_OPEN +
-            '<path d="M21 2H3v16h5v4l4-4h5l4-4V2zm-10 9V7m5 4V7"/></svg>'
-    };
-
-    function brandIcon(type) {
-        return BRAND_SVG[type] || "";
-    }
-
-    function card(item, index) {
-        const image = safeImage(item.header);
-
-        return `
-            <button
-                class="oh-card oh-${item.type}"
-                data-action="lh-item:${index}"
-                data-oh-index="${index}"
-                aria-label="${esc(item.name)}"
-            >
-                ${image
-                    ? `<img class="oh-img" src="${esc(image)}" loading="lazy" draggable="false" alt="">`
-                    : `<div class="oh-sym">${brandIcon(item.type) || icon(item.symbol)}</div>`
-                }
-                <div class="oh-shade"></div>
-                <strong>${esc(item.name)}</strong>
-            </button>
-        `;
-    }
-
-    function cards() {
-        return items().map(card).join("");
-    }
-
-    function poster(game, index) {
-        const id = String(game.id).replace(/\D/g, "");
-        const cover = safeImage(game.portrait) ||
-            (id ? STEAM_CDN + id + "/library_600x900.jpg" : "");
-        const fallback = safeImage(game.header);
-
-        return `
-            <button
-                class="oh-poster"
-                data-action="lh-item:${index}"
-                aria-label="${esc(game.name)}"
-            >
-                <span class="oh-cover">
-                    ${cover
-                        ? `<img class="oh-img" src="${esc(cover)}" data-fb="${esc(fallback)}" loading="lazy" draggable="false" alt="">`
-                        : `<span class="oh-sym">${icon("gamepad-2")}</span>`
-                    }
-                </span>
-                <span class="oh-name">${esc(game.name)}</span>
-            </button>
-        `;
-    }
-
-    function dealsHtml() {
-        const base = items().length;
-
-        return deals.map((game, i) => poster(game, base + i)).join("");
-    }
-
-    function appTile(app) {
-        const src = typeof app.icon === "string" &&
-            app.icon.startsWith("data:image/")
-            ? app.icon
-            : "";
-
-        const letter =
-            String(app.name || "?").trim().charAt(0).toUpperCase() || "?";
-
-        return `
-            <button
-                class="oh-app"
-                data-action="launch:${esc(app.id)}"
-                aria-label="${esc(app.name)}"
-            >
-                <span class="oh-ico" style="--h:${hue(app.name)}">
-                    ${src
-                        ? `<img src="${esc(src)}" alt="" draggable="false">`
-                        : esc(letter)
-                    }
-                </span>
-                <span class="oh-name">${esc(app.name)}</span>
-            </button>
-        `;
-    }
-
-    function appsInner(list) {
-        return list.items.map(appTile).join("") + `
-            <button class="oh-app oh-app-all" data-action="apps" aria-label="Все приложения">
-                <span class="oh-ico">${icon("layout-grid")}</span>
-                <span class="oh-name">Все приложения</span>
-            </button>
-        `;
-    }
-
-    function pill(action, title, symbol) {
-        return `
-            <button class="oh-pill" data-action="${action}">
-                ${icon(symbol)}
-                <span>${esc(title)}</span>
-            </button>
-        `;
-    }
-
     function greeting() {
         const h = new Date().getHours();
 
@@ -267,174 +64,285 @@ window.LivingHome = (() => {
         return "Добрый вечер";
     }
 
-    function page() {
-        const list = appList();
-
-        const date = new Date().toLocaleDateString("ru-RU", {
+    function dateText() {
+        return new Date().toLocaleDateString("ru-RU", {
             weekday: "long",
             day: "numeric",
             month: "long"
         });
+    }
+
+    /* ── данные ── */
+
+    function allApps() {
+        return typeof apps !== "undefined" && Array.isArray(apps)
+            ? apps
+            : [];
+    }
+
+    function recentRank(name) {
+        const recent = config.recent || [];
+        const index = recent.findIndex(item => item.name === name);
+
+        return index < 0 ? 999 : index;
+    }
+
+    function byRecent(list) {
+        return list.slice().sort(
+            (a, b) => recentRank(a.name) - recentRank(b.name)
+        );
+    }
+
+    function appKind(app) {
+        if (app.game) return "Игра";
+
+        return app.deckapp ? "Приложение DeckBox" : "Приложение";
+    }
+
+    function appEntry(app) {
+        return {
+            key: "app:" + app.id,
+            kind: "app",
+            id: app.id,
+            name: app.name,
+            app,
+            sub: app.description || appKind(app)
+        };
+    }
+
+    function steamEntry(game) {
+        return {
+            key: "steam:" + game.id,
+            kind: "steam",
+            id: game.id,
+            name: game.name,
+            game,
+            sub: "Рекомендуем в Steam"
+        };
+    }
+
+    const STORE_ENTRY = {
+        key: "store",
+        kind: "store",
+        id: "store",
+        name: "Магазин",
+        sub: "Игры и приложения DeckBox"
+    };
+
+    function model() {
+        const list = allApps();
+
+        const games = byRecent(list.filter(app => app.game));
+        const tools = byRecent(list.filter(app => !app.game)).slice(0, 12);
+
+        const gameRow = games.map(appEntry)
+            .concat(recommendations.map(steamEntry), [STORE_ENTRY]);
+
+        const appRow = tools.map(appEntry);
+
+        return {
+            gamesTitle: games.length ? "Игры" : "В магазине",
+            gameRow,
+            appRow,
+            all: gameRow.concat(appRow)
+        };
+    }
+
+    function indexByKey(m) {
+        if (!selectedKey) return 0;
+
+        const index = m.all.findIndex(entry => entry.key === selectedKey);
+
+        return index < 0 ? 0 : index;
+    }
+
+    function tintOf(entry) {
+        if (entry.kind !== "app") return "";
+
+        const brand = entry.app.brand || "";
+
+        if (/^#[0-9a-f]{6}$/i.test(brand)) return brand;
+
+        return "hsl(" + hue(entry.name) + " 62% 50%)";
+    }
+
+    function primaryOf(entry) {
+        if (entry.kind === "steam") return ["info", "Подробнее"];
+        if (entry.kind === "store") return ["store", "Открыть магазин"];
+
+        return ["play", entry.app && entry.app.game ? "Играть" : "Открыть"];
+    }
+
+    /* ── разметка ── */
+
+    function iconHtml(app) {
+        if (typeof appIcon === "function") return appIcon(app);
+
+        const letter =
+            String(app.name || "?").trim().charAt(0).toUpperCase() || "?";
+
+        return `<span class="ap-ico"><b>${esc(letter)}</b></span>`;
+    }
+
+    function posterFace(entry) {
+        if (entry.kind === "app") {
+            return `<span class="hm-sym">${iconHtml(entry.app)}</span>`;
+        }
+
+        if (entry.kind === "store") {
+            return `<span class="hm-sym">${icon("store")}</span>`;
+        }
+
+        const game = entry.game;
+        const id = String(game.id).replace(/\D/g, "");
+        const cover = safeImage(game.portrait) ||
+            (id ? STEAM_CDN + id + "/library_600x900.jpg" : "");
+        const fallback = safeImage(game.header);
+
+        if (!cover) {
+            return `<span class="hm-sym">${icon("gamepad-2")}</span>`;
+        }
+
+        return `<img class="hm-img" src="${esc(cover)}" data-fb="${esc(fallback)}" loading="lazy" draggable="false" alt="">`;
+    }
+
+    function poster(entry, index) {
+        const action = entry.kind === "app"
+            ? "launch:" + esc(entry.id)
+            : "hm-item:" + index;
 
         return `
-            <div class="oh-root" id="ohRoot">
+            <button
+                class="hm-tile hm-poster hm-${entry.kind}"
+                data-action="${action}"
+                data-hm-index="${index}"
+                data-hm-key="${esc(entry.key)}"
+                aria-label="${esc(entry.name)}"
+            >
+                <span class="hm-cover">${posterFace(entry)}</span>
+                <span class="hm-name">${esc(entry.name)}</span>
+            </button>
+        `;
+    }
 
-                <div class="oh-screen">
+    function appTile(entry, index) {
+        return `
+            <button
+                class="hm-tile hm-app"
+                data-action="launch:${esc(entry.id)}"
+                data-hm-index="${index}"
+                data-hm-key="${esc(entry.key)}"
+                aria-label="${esc(entry.name)}"
+            >
+                ${iconHtml(entry.app)}
+                <span class="hm-name">${esc(entry.name)}</span>
+            </button>
+        `;
+    }
 
-                    <div class="m3-glance">
-                        <span class="m3-glance-greet">${greeting()}</span>
-                        <span class="m3-glance-date">${esc(date)}</span>
+    function gamesInner(m) {
+        return m.gameRow.map((entry, i) => poster(entry, i)).join("");
+    }
+
+    function appsInner(m) {
+        const base = m.gameRow.length;
+
+        return m.appRow.map((entry, i) => appTile(entry, base + i)).join("") + `
+            <button class="hm-tile hm-app hm-app-all" data-action="apps" aria-label="Все приложения">
+                <span class="ap-ico">${icon("layout-grid")}</span>
+                <span class="hm-name">Все приложения</span>
+            </button>
+        `;
+    }
+
+    function page() {
+        const m = model();
+
+        return `
+            <div class="hm-root" id="hmRoot">
+                <div class="hm-screen">
+
+                    <div class="hm-glance">
+                        <span class="hm-greet">${greeting()}</span>
+                        <span class="hm-date">${esc(dateText())}</span>
                     </div>
 
-                    <section class="oh-hero">
-                        <div class="oh-copy" id="ohCopy">
-                            <div class="oh-kicker" id="ohLabel">DeckBox</div>
+                    <section class="hm-hero">
+                        <div class="hm-copy" id="hmCopy">
+                            <h1 id="hmTitle">DeckBox</h1>
+                            <p id="hmSub"></p>
 
-                            <h1 id="ohTitle">DeckBox</h1>
-
-                            <div class="oh-tags" id="ohTags"></div>
-
-                            <p id="ohDescription">Твоё игровое пространство.</p>
-
-                            <div class="oh-actions" data-oh-row="0">
-                                <button id="ohPrimary" class="oh-primary" data-action="lh-play">
-                                    ${icon("play")}
+                            <div class="hm-actions" data-hm-row="0">
+                                <button id="hmPrimary" class="hm-primary" data-action="hm-play">
                                     <span>Открыть</span>
-                                </button>
-
-                                <button class="oh-circle" data-action="favorites" aria-label="Избранное">
-                                    ${icon("heart")}
-                                </button>
-
-                                <button class="oh-circle" data-action="personalization" aria-label="Персонализация">
-                                    ${icon("sliders-horizontal")}
                                 </button>
                             </div>
                         </div>
                     </section>
 
-                    <section class="oh-section">
-                        <div class="oh-row-head">
-                            <h2>Продолжить</h2>
-                            <small>${greeting()} · ${esc(date)}</small>
+                    <section class="hm-shelf" id="hmGamesSection">
+                        <h2 id="hmGamesTitle">${esc(m.gamesTitle)}</h2>
+                        <div class="hm-rail" id="hmGames" data-hm-row="1">
+                            ${gamesInner(m)}
                         </div>
+                    </section>
 
-                        <div class="oh-rail" id="ohRail" data-oh-row="1">
-                            ${cards()}
+                    <section class="hm-shelf" id="hmAppsSection" ${m.appRow.length ? "" : "hidden"}>
+                        <h2>Приложения</h2>
+                        <div class="hm-rail hm-apps" id="hmApps" data-hm-row="2">
+                            ${m.appRow.length ? appsInner(m) : ""}
                         </div>
                     </section>
 
                 </div>
-
-                <section class="oh-section" id="ohAppsSection" ${list.items.length ? "" : "hidden"}>
-                    <div class="oh-row-head">
-                        <h2 id="ohAppsTitle">${esc(list.title)}</h2>
-                    </div>
-
-                    <div class="oh-rail oh-apps" id="ohApps" data-oh-row="2">
-                        ${list.items.length ? appsInner(list) : ""}
-                    </div>
-                </section>
-
-                <section class="oh-section" id="ohDealsSection" ${deals.length ? "" : "hidden"}>
-                    <div class="oh-row-head">
-                        <h2>Скидки и новинки</h2>
-                        <small>Steam</small>
-                    </div>
-
-                    <div class="oh-rail oh-posters" id="ohDeals" data-oh-row="3">
-                        ${dealsHtml()}
-                    </div>
-                </section>
-
-                <section class="oh-section">
-                    <div class="oh-row-head">
-                        <h2>Устройство</h2>
-                    </div>
-
-                    <div class="oh-status" data-oh-row="4">
-                        <button class="oh-widget" data-action="downloads">
-                            <div class="oh-wt">
-                                ${icon("download")}
-                                <span>${config.showDownloads ? "Загрузки" : "Сегодня"}</span>
-                            </div>
-                            <h2 id="downloadTitle">Проверяем…</h2>
-                            <p id="downloadDetail"></p>
-                            <div id="downloadProgress">${progress(0)}</div>
-                        </button>
-
-                        <button class="oh-widget" data-action="system">
-                            <div class="oh-wt">
-                                ${icon("hard-drive")}
-                                <span>${config.showStorage ? "Хранилище" : "Устройство"}</span>
-                            </div>
-                            <h2 id="storageTitle">DeckBox</h2>
-                            <p id="storageDetail">Living Home</p>
-                            <div id="storageProgress">${progress(0)}</div>
-                        </button>
-                    </div>
-
-                    <div class="oh-quick" data-oh-row="5">
-                        ${pill("games", "Игры", "gamepad-2")}
-                        ${pill("store", "Магазин", "store")}
-                        ${pill("apps", "Приложения", "layout-grid")}
-                        ${pill("favorites", "Избранное", "heart")}
-                        ${pill("statistics", "Статистика", "chart-column")}
-                        ${pill("personalization", "Настроить", "palette")}
-                    </div>
-                </section>
-
             </div>
         `;
     }
 
     /* ── фон ── */
 
-    function background(item, source = "") {
-        const wall = document.getElementById("ohWallpaper");
+    function background(entry, source = "") {
+        const stage = document.getElementById("hmStage");
 
-        if (!wall || !active()) return;
+        if (!stage || !active()) return;
 
-        const layer = wall.querySelector(".oh-layer");
+        const layer = stage.querySelector(".hm-layer");
 
         if (!layer) return;
 
-        const key = item.type + ":" + item.id + ":" + source;
+        const key = entry.key + ":" + source;
 
         if (backgroundKey === key) return;
 
         backgroundKey = key;
 
-        wall.dataset.kind = item.type;
+        stage.style.setProperty("--hm-tint", tintOf(entry) || "var(--accent)");
 
-        const imageSource = safeImage(source || item.hero || item.header);
+        const imageSource = entry.kind === "steam"
+            ? safeImage(source || entry.game.hero || entry.game.header)
+            : "";
 
-        if (!imageSource || item.type !== "steam") {
-            layer.querySelectorAll(".oh-bg-img").forEach(el => {
+        const clear = () => {
+            layer.querySelectorAll(".hm-art").forEach(el => {
                 el.classList.remove("visible");
                 setTimeout(() => el.remove(), 600);
             });
+        };
 
+        if (!imageSource) {
+            clear();
             return;
         }
 
         const image = new Image();
 
-        image.className = "oh-bg-img";
+        image.className = "hm-art";
         image.decoding = "async";
 
         image.onload = () => {
-            if (
-                !active() ||
-                backgroundKey !== key ||
-                !wall.isConnected
-            ) return;
+            if (!active() || backgroundKey !== key || !stage.isConnected) return;
 
-            layer.querySelectorAll(".oh-bg-img").forEach(el => {
-                el.classList.remove("visible");
-                setTimeout(() => el.remove(), 600);
-            });
-
+            clear();
             layer.prepend(image);
 
             requestAnimationFrame(() => {
@@ -443,11 +351,11 @@ window.LivingHome = (() => {
         };
 
         image.onerror = () => {
-            const backup = safeImage(item.header);
+            const backup = entry.kind === "steam"
+                ? safeImage(entry.game.header)
+                : "";
 
-            if (backup && image.src !== backup) {
-                image.src = backup;
-            }
+            if (backup && image.src !== backup) image.src = backup;
         };
 
         image.src = imageSource;
@@ -455,78 +363,64 @@ window.LivingHome = (() => {
 
     /* ── hero ── */
 
-    function applyDetails(item, game) {
-        if (!active()) return;
+    function applyDetails(entry, game) {
+        if (!active() || entry.key !== currentKey) return;
 
-        const desc = document.getElementById("ohDescription");
-        const tags = document.getElementById("ohTags");
+        const sub = document.getElementById("hmSub");
 
-        if (!desc || !tags) return;
-
-        desc.textContent =
-            game.description ||
-            "Открой страницу игры, чтобы узнать больше.";
+        if (!sub) return;
 
         const values = [
             ...(game.genres || []).slice(0, 3),
             game.release || ""
         ].filter(Boolean);
 
-        tags.textContent = values.join("  ·  ");
+        if (values.length) sub.textContent = values.join(" · ");
 
-        background(item, game.background || game.hero);
+        background(entry, game.background || game.hero);
     }
 
-    function preview(index, force = false) {
+    function preview(index, force = false, user = false) {
         if (!active()) return;
 
-        const list = items();
+        const list = model().all;
+
+        if (!list.length) return;
 
         selected = Math.max(0, Math.min(index, list.length - 1));
 
-        const item = list[selected];
+        const entry = list[selected];
 
-        if (!item) return;
+        if (user) selectedKey = entry.key;
 
-        const key = item.type + ":" + item.id;
+        document.querySelectorAll("#hmRoot [data-hm-index]").forEach(el => {
+            el.classList.toggle(
+                "hm-selected",
+                Number(el.dataset.hmIndex) === selected
+            );
+        });
 
-        if (!force && key === currentKey) return;
+        if (!force && entry.key === currentKey) return;
 
-        currentKey = key;
+        currentKey = entry.key;
 
         const token = ++generation;
 
         clearTimeout(timer);
 
-        const title = document.getElementById("ohTitle");
-        const description = document.getElementById("ohDescription");
-        const label = document.getElementById("ohLabel");
-        const tags = document.getElementById("ohTags");
-        const button = document.getElementById("ohPrimary");
-        const copy = document.getElementById("ohCopy");
+        const title = document.getElementById("hmTitle");
+        const sub = document.getElementById("hmSub");
+        const button = document.getElementById("hmPrimary");
+        const copy = document.getElementById("hmCopy");
 
-        if (!title || !description || !button) return;
+        if (!title || !sub || !button) return;
 
-        title.textContent = item.name;
-        label.textContent = item.label;
-        tags.textContent = "";
+        const [iconName, label] = primaryOf(entry);
 
-        description.textContent =
-            item.description || "Загружаем описание игры…";
+        title.textContent = entry.name;
+        sub.textContent = entry.sub;
 
-        button.innerHTML =
-            icon(item.type === "steam" ? "info" : "play") +
-            "<span>" +
-            (item.type === "steam"
-                ? "Подробнее"
-                : item.type === "store"
-                    ? "Открыть магазин"
-                    : "Запустить") +
-            "</span>";
-
-        document.querySelectorAll("#ohRail .oh-card").forEach((el, i) => {
-            el.classList.toggle("oh-selected", i === selected);
-        });
+        button.innerHTML = icon(iconName) + "<span>" + esc(label) + "</span>";
 
         if (copy && config.animations !== false) {
             copy.animate([
@@ -538,54 +432,88 @@ window.LivingHome = (() => {
             });
         }
 
-        background(item);
+        background(entry);
         icons();
 
-        if (item.type !== "steam") return;
+        if (entry.kind !== "steam") return;
 
-        if (detailsCache.has(item.id)) {
-            applyDetails(item, detailsCache.get(item.id));
+        if (detailsCache.has(entry.id)) {
+            applyDetails(entry, detailsCache.get(entry.id));
             return;
         }
 
         timer = setTimeout(async () => {
             try {
-                const game = await window.deck.steamDetails(item.id);
+                const game = await window.deck.steamDetails(entry.id);
 
-                detailsCache.set(item.id, game);
+                detailsCache.set(entry.id, game);
 
                 if (token !== generation || !active()) return;
 
-                applyDetails(item, game);
+                applyDetails(entry, game);
             } catch {
-                if (token === generation && active()) {
-                    description.textContent =
-                        "Описание временно недоступно.";
-                }
+                /* подпись остаётся прежней */
             }
         }, 380);
     }
 
-    /* ── загрузка данных ── */
+    /* ── обновление данных ── */
 
-    function restoreFocus(current, wasInRail) {
+    function tileByKey(key) {
+        return Array.from(document.querySelectorAll("#hmRoot [data-hm-key]"))
+            .find(el => el.dataset.hmKey === key) || null;
+    }
+
+    function rebuild() {
+        if (!active()) return;
+
+        const games = document.getElementById("hmGames");
+        const appsBox = document.getElementById("hmApps");
+
+        if (!games || !appsBox) return;
+
+        const current = focusable()[focusIndex];
+        const keep = current && current.dataset ? current.dataset.hmKey : "";
+
+        const m = model();
+
+        games.innerHTML = gamesInner(m);
+        appsBox.innerHTML = m.appRow.length ? appsInner(m) : "";
+
+        const title = document.getElementById("hmGamesTitle");
+        const section = document.getElementById("hmAppsSection");
+
+        if (title) title.textContent = m.gamesTitle;
+        if (section) section.hidden = !m.appRow.length;
+
+        selected = indexByKey(m);
+
+        preview(selected, true);
+        icons();
+
         if (getRoot() !== $("content") || keyboardActive) return;
 
         const all = focusable();
 
-        if (wasInRail) {
-            const target = document.querySelector(
-                `#ohRail [data-oh-index="${selected}"]`
-            );
+        if (keep) {
+            const index = all.indexOf(tileByKey(keep));
 
-            const index = all.indexOf(target);
+            if (index >= 0) {
+                setFocus(index);
+                return;
+            }
+        }
 
-            if (index >= 0) setFocus(index);
-        } else if (current && current.isConnected) {
+        if (current && current.isConnected) {
             const index = all.indexOf(current);
 
-            if (index >= 0) focusIndex = index;
+            if (index >= 0) {
+                focusIndex = index;
+                return;
+            }
         }
+
+        focusIndex = Math.max(0, Math.min(focusIndex, all.length - 1));
     }
 
     async function fetchGames() {
@@ -599,90 +527,27 @@ window.LivingHome = (() => {
 
         try {
             const data = await window.deck.steamFeatured();
+            const seen = new Set();
 
-            const dedupe = list => {
-                const seen = new Set();
-
-                return list.filter(item => {
-                    if (!item || !item.id || seen.has(item.id)) return false;
-
-                    seen.add(item.id);
-                    return true;
-                });
-            };
-
-            const result = dedupe([
+            recommendations = [
                 ...(data.top || []),
                 ...(data.new || []),
                 ...(data.specials || [])
-            ]).slice(0, 8);
+            ].filter(item => {
+                if (!item || !item.id || seen.has(item.id)) return false;
 
-            const oldItem = items()[selected];
-
-            recommendations = result;
-            deals = dedupe([
-                ...(data.specials || []),
-                ...(data.new || [])
-            ]).slice(0, 12);
+                seen.add(item.id);
+                return true;
+            }).slice(0, 8);
 
             fetched = true;
 
-            if (!active()) return;
-
-            const rail = document.getElementById("ohRail");
-            const dealsBox = document.getElementById("ohDeals");
-            const dealsSection = document.getElementById("ohDealsSection");
-
-            if (!rail) return;
-
-            const current = focusable()[focusIndex];
-            const inRail = Boolean(current && rail.contains(current));
-
-            rail.innerHTML = cards();
-
-            if (dealsBox && dealsSection) {
-                dealsBox.innerHTML = dealsHtml();
-                dealsSection.hidden = !deals.length;
-            }
-
-            const next = items().findIndex(
-                item => item.id === oldItem?.id
-            );
-
-            selected = Math.max(0, next);
-
-            preview(selected, true);
-            icons();
-
-            restoreFocus(current, inRail);
+            rebuild();
         } catch (error) {
-            console.warn("[Living Home] Steam:", error);
+            console.warn("[DeckBox Home] Steam:", error);
         } finally {
             loading = false;
         }
-    }
-
-    function refreshApps() {
-        if (!active()) return;
-
-        const section = document.getElementById("ohAppsSection");
-        const box = document.getElementById("ohApps");
-        const title = document.getElementById("ohAppsTitle");
-
-        if (!section || !box) return;
-
-        const list = appList();
-        const current = focusable()[focusIndex];
-
-        box.innerHTML = list.items.length ? appsInner(list) : "";
-
-        if (title) title.textContent = list.title;
-
-        section.hidden = !list.items.length;
-
-        icons();
-
-        restoreFocus(current, false);
     }
 
     function ensureApps() {
@@ -692,7 +557,7 @@ window.LivingHome = (() => {
         appsPending = true;
 
         Promise.resolve(loadApps())
-            .then(refreshApps)
+            .then(rebuild)
             .catch(() => {})
             .finally(() => { appsPending = false; });
     }
@@ -710,19 +575,19 @@ window.LivingHome = (() => {
             }
 
             shell.style.zIndex = "2";
-            shell.dataset.ohLifted = "1";
-        } else if (shell.dataset.ohLifted) {
+            shell.dataset.hmLifted = "1";
+        } else if (shell.dataset.hmLifted) {
             shell.style.position = "";
             shell.style.zIndex = "";
 
-            delete shell.dataset.ohLifted;
+            delete shell.dataset.hmLifted;
         }
     }
 
     function mount() {
-        document.body.classList.toggle("oh-home", active());
+        document.body.classList.toggle("hm-home", active());
 
-        const existing = document.getElementById("ohWallpaper");
+        const existing = document.getElementById("hmStage");
 
         if (!active()) {
             existing?.remove();
@@ -739,38 +604,31 @@ window.LivingHome = (() => {
         lift(true);
 
         if (!existing) {
-            const wall = document.createElement("div");
+            const stage = document.createElement("div");
 
-            wall.id = "ohWallpaper";
-            wall.innerHTML = `<div class="oh-layer"></div>`;
+            stage.id = "hmStage";
+            stage.innerHTML = `<div class="hm-layer"></div>`;
 
             document.body.insertBefore(
-                wall,
+                stage,
                 document.getElementById("shell")
             );
         }
 
-        const root = document.getElementById("ohRoot");
+        const root = document.getElementById("hmRoot");
 
         if (!root) return;
-
-        root.addEventListener("scroll", () => {
-            document.getElementById("ohWallpaper")?.classList.toggle(
-                "oh-dim",
-                root.scrollTop > root.clientHeight * .3
-            );
-        }, { passive: true });
 
         root.addEventListener("mouseover", event => {
             if (document.body.classList.contains("gamepad")) return;
 
-            const el = event.target.closest("[data-oh-index]");
+            const el = event.target.closest("[data-hm-index]");
 
-            if (el) preview(Number(el.dataset.ohIndex));
+            if (el) preview(Number(el.dataset.hmIndex), false, true);
         });
 
         root.addEventListener("wheel", event => {
-            const rail = event.target.closest(".oh-rail");
+            const rail = event.target.closest(".hm-rail");
 
             if (!rail || Math.abs(event.deltaY) < 1) return;
 
@@ -784,6 +642,8 @@ window.LivingHome = (() => {
                 rail.scrollLeft += event.deltaY;
             }
         }, { passive: false });
+
+        selected = indexByKey(model());
 
         preview(selected, true);
         fetchGames();
@@ -800,24 +660,24 @@ window.LivingHome = (() => {
     function focus(element) {
         if (!active() || !element) return;
 
-        const root = document.getElementById("ohRoot");
+        const root = document.getElementById("hmRoot");
 
         if (!root || !root.contains(element)) return;
 
-        const group = element.closest("[data-oh-row]");
+        const group = element.closest("[data-hm-row]");
 
         if (!group) return;
 
-        const row = Number(group.dataset.ohRow);
+        const row = Number(group.dataset.hmRow);
 
         const behavior =
             config.animations === false ? "instant" : "smooth";
 
-        if (element.dataset.ohIndex !== undefined) {
-            preview(Number(element.dataset.ohIndex));
+        if (element.dataset.hmIndex !== undefined) {
+            preview(Number(element.dataset.hmIndex), false, true);
         }
 
-        if (group.classList.contains("oh-rail")) {
+        if (group.classList.contains("hm-rail")) {
             const margin = group.clientWidth * .1;
             const left = element.offsetLeft;
             const right = left + element.offsetWidth;
@@ -835,17 +695,12 @@ window.LivingHome = (() => {
             }
         }
 
-        if (row <= 1) {
+        if (row === 0) {
             root.scrollTo({ top: 0, behavior });
         } else {
-            const section = group.closest(".oh-section");
+            const section = group.closest(".hm-shelf");
 
-            const top = Math.max(
-                0,
-                (section ? section.offsetTop : 0) - root.clientHeight * .16
-            );
-
-            root.scrollTo({ top, behavior });
+            if (section) section.scrollIntoView({ block: "nearest", behavior });
         }
     }
 
@@ -855,8 +710,8 @@ window.LivingHome = (() => {
 
         if (!current) return;
 
-        const root = document.getElementById("ohRoot");
-        const group = current.closest("[data-oh-row]");
+        const root = document.getElementById("hmRoot");
+        const group = current.closest("[data-hm-row]");
 
         if (!root || !group) return;
 
@@ -870,7 +725,7 @@ window.LivingHome = (() => {
         } else if (direction === "right") {
             target = buttons[index + 1];
         } else {
-            const rows = Array.from(root.querySelectorAll("[data-oh-row]"))
+            const rows = Array.from(root.querySelectorAll("[data-hm-row]"))
                 .filter(g => visibleButtons(g).length);
 
             const at = rows.indexOf(group);
@@ -878,28 +733,35 @@ window.LivingHome = (() => {
 
             if (next) {
                 const candidates = visibleButtons(next);
-                const nextRow = Number(next.dataset.ohRow);
 
-                if (nextRow === 1) {
-                    target = candidates[selected] || candidates[0];
-                } else if (nextRow === 0) {
+                if (Number(next.dataset.hmRow) === 0) {
                     target = candidates[0];
                 } else {
-                    const rect = current.getBoundingClientRect();
-                    const center = rect.left + rect.width / 2;
+                    const pinned = at === 0
+                        ? candidates.find(
+                            el => el.dataset.hmIndex === String(selected)
+                        )
+                        : null;
 
-                    let distance = Infinity;
+                    if (pinned) {
+                        target = pinned;
+                    } else {
+                        const rect = current.getBoundingClientRect();
+                        const center = rect.left + rect.width / 2;
 
-                    for (const candidate of candidates) {
-                        const area = candidate.getBoundingClientRect();
+                        let distance = Infinity;
 
-                        const d = Math.abs(
-                            area.left + area.width / 2 - center
-                        );
+                        for (const candidate of candidates) {
+                            const area = candidate.getBoundingClientRect();
 
-                        if (d < distance) {
-                            distance = d;
-                            target = candidate;
+                            const d = Math.abs(
+                                area.left + area.width / 2 - center
+                            );
+
+                            if (d < distance) {
+                                distance = d;
+                                target = candidate;
+                            }
                         }
                     }
                 }
@@ -923,15 +785,17 @@ window.LivingHome = (() => {
         const button = focusable()[focusIndex];
 
         const row = Number(
-            button?.closest("[data-oh-row]")?.dataset.ohRow
+            button?.closest("[data-hm-row]")?.dataset.hmRow
         );
 
-        if (row >= 2 || row === 0) {
-            const card = document.querySelector(
-                `#ohRail [data-oh-index="${selected}"]`
-            );
+        if (row === 0 || row === 2) {
+            const tiles = visibleButtons(document.getElementById("hmGames") || document.body);
 
-            const index = focusable().indexOf(card);
+            const target = tiles.find(
+                el => el.dataset.hmIndex === String(selected)
+            ) || tiles[0];
+
+            const index = focusable().indexOf(target);
 
             if (index >= 0) setFocus(index);
 
@@ -942,39 +806,25 @@ window.LivingHome = (() => {
     }
 
     async function handle(name, arg) {
-        let item;
+        const list = model().all;
+        const index = name === "hm-item" ? Number(arg) : selected;
+        const entry = list[index];
 
-        if (name === "lh-featured") {
-            item = recommendations[0];
+        if (!entry) return;
 
-            if (!item) {
-                open("store");
-                return;
-            }
+        if (name === "hm-item") preview(index, false, true);
 
-            item = { ...item, type: "steam" };
-        } else {
-            const index =
-                name === "lh-item" ? Number(arg) : selected;
-
-            item = pool()[index];
-
-            if (!item) return;
-
-            if (index < items().length) preview(index);
-        }
-
-        if (item.type === "steam") {
+        if (entry.kind === "steam") {
             open("store");
 
             if (view === "store") {
-                window.DeckStore.handle("ds-game", String(item.id));
+                window.DeckStore.handle("ds-game", String(entry.id));
             }
 
             return;
         }
 
-        if (item.type === "store") {
+        if (entry.kind === "store") {
             open("store");
             return;
         }
@@ -983,27 +833,29 @@ window.LivingHome = (() => {
             await loadApps();
         }
 
-        await launchApp(item.id);
+        await launchApp(entry.id);
     }
 
     function initialIndex() {
+        const all = focusable();
+
         const target = document.querySelector(
-            `#ohRail [data-oh-index="${selected}"]`
+            `#hmRoot [data-hm-index="${selected}"]`
         );
 
-        const index = focusable().indexOf(target);
+        const index = all.indexOf(target);
 
         return index >= 0 ? index : 0;
     }
 
-    if (!window.__ohImageFallback) {
-        window.__ohImageFallback = true;
+    if (!window.__hmImageFallback) {
+        window.__hmImageFallback = true;
 
         document.addEventListener("error", event => {
             const el = event.target;
 
             if (!(el instanceof HTMLImageElement)) return;
-            if (!el.classList.contains("oh-img")) return;
+            if (!el.classList.contains("hm-img")) return;
 
             const fallback = el.dataset.fb;
 

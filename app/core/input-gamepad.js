@@ -98,11 +98,11 @@ function pollGamepad() {
         const now = performance.now();
 
         if (
-            window.LivingHome.active() &&
+            window.DeckHome.active() &&
             !keyboardActive &&
             getRoot() === $("content")
         ) {
-            const root = $("lhRoot");
+            const root = $("hmRoot");
 
             const axis = pad.axes[3] || 0;
 

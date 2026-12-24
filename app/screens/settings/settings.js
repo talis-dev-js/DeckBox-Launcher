@@ -517,7 +517,7 @@ function settings() {
         previous.dataset.category !== String(category);
 
     const homeNames = {
-        living: "Living Home",
+        living: "Главный экран",
         classic: "Классический",
         compact: "Компактный",
         cinema: "Кинематографичный"
