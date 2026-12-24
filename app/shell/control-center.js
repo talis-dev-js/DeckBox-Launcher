@@ -135,8 +135,8 @@ function deckCCPlayerMarkup() {
     return `
         <img class="pi-art" data-cc="art" alt="" hidden>
         <span class="pi-art pi-art-ph" data-cc="art-ph">${DECK_PI_SVG.note}</span>
+        <span class="pi-shade"></span>
         <div class="pi-meta">
-            <small class="pi-from" data-cc="from"></small>
             <b class="pi-track" data-cc="track"></b>
             <span class="pi-artist" data-cc="artist"></span>
         </div>
@@ -206,6 +206,9 @@ function deckCCRenderPlayer(root) {
         if (art) {
             if (img.dataset.k !== deckPlayer.artKey) {
                 img.src = art;
+                img.classList.remove("swap");
+                void img.offsetWidth;
+                img.classList.add("swap");
                 img.dataset.k = deckPlayer.artKey;
             }
             img.hidden = false;
@@ -220,6 +223,7 @@ function deckCCRenderPlayer(root) {
 
     const ctl = slot.querySelector(".pi-ctl");
     if (ctl) ctl.dataset.playing = p.status === "Playing" ? "1" : "0";
+    slot.dataset.art = art ? "1" : "0";
 
     const gate = (action, ok) => {
         const b = slot.querySelector(`[data-real="${action}"]`);
@@ -528,6 +532,111 @@ setInterval(() => {
     }
 }, 2000);
 
+/* ISLAND-077C · жидкая анимация острова: таблетка морфится в панель и обратно (Web Animations) */
+const deckIsland = { anims: [], gen: 0 };
+
+function deckIslandMotion() {
+    if (typeof Element.prototype.animate !== "function") return false;
+    return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+
+function deckIslandRun(el, frames, options) {
+    const a = el.animate(frames, options);
+    deckIsland.anims.push(a);
+    return a;
+}
+
+function deckIslandRem() {
+    return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+}
+
+// Размер до смены состояния; заодно останавливает прежние анимации.
+function deckIslandMeasure() {
+    const el = $("island");
+    const r = el.getBoundingClientRect();
+
+    deckIsland.gen++;
+    deckIsland.anims.splice(0).forEach(a => {
+        try { a.cancel(); } catch (e) { /* уже завершена */ }
+    });
+
+    el.classList.remove("opening", "closing");
+    el.style.removeProperty("--pi-cw");
+
+    return { w: r.width, h: r.height };
+}
+
+function deckIslandOpen(from) {
+    if (!deckIslandMotion() || !from || from.w < 4 || from.h < 4) return;
+
+    const el = $("island");
+    const to = el.getBoundingClientRect();
+    if (to.width < 4 || to.height < 4) return;
+
+    const gen = deckIsland.gen;
+    const rem = deckIslandRem();
+    const end = () => {
+        if (gen !== deckIsland.gen) return;
+        el.classList.remove("opening");
+        el.style.removeProperty("--pi-cw");
+    };
+
+    el.style.setProperty("--pi-cw", to.width + "px");
+    el.classList.add("opening");
+
+    const body = deckIslandRun(el, [
+        { width: from.w + "px", height: from.h + "px", borderRadius: from.h / 2 + "px" },
+        { width: to.width + "px", height: to.height + "px", borderRadius: 1.75 * rem + "px" }
+    ], { duration: 520, easing: "cubic-bezier(.3, 1.25, .45, 1)" });
+
+    body.addEventListener("finish", end);
+    body.addEventListener("cancel", end);
+
+    deckIslandRun(el, [
+        { transform: "scale(1, 1)" },
+        { transform: "scale(1.025, .985)", offset: .4 },
+        { transform: "scale(.997, 1.006)", offset: .7 },
+        { transform: "scale(1, 1)" }
+    ], { duration: 520, easing: "ease-out" });
+
+    el.querySelectorAll(".pi-head, .pi-tile, .pi-slider, .pi-player").forEach((node, i) => {
+        deckIslandRun(node, [
+            { opacity: 0, transform: "translateY(.9rem) scale(.96)" },
+            { opacity: 1, transform: "none" }
+        ], { duration: 380, delay: 90 + i * 32, easing: "cubic-bezier(.2, 0, 0, 1)", fill: "backwards" });
+    });
+}
+
+function deckIslandClose(from) {
+    if (!deckIslandMotion() || !from || from.w < 4 || from.h < 4) return;
+
+    const el = $("island");
+    const gen = deckIsland.gen;
+    const rem = deckIslandRem();
+    const end = () => {
+        if (gen !== deckIsland.gen) return;
+        el.classList.remove("closing");
+        el.style.removeProperty("--pi-cw");
+    };
+
+    el.style.setProperty("--pi-cw", from.w + "px");
+    el.classList.add("closing");
+
+    const to = el.getBoundingClientRect();
+    if (to.width < 4 || to.height < 4) {
+        end();
+        return;
+    }
+
+    const body = deckIslandRun(el, [
+        { width: from.w + "px", height: from.h + "px", borderRadius: 1.75 * rem + "px" },
+        { width: to.width + "px", height: to.height + "px", borderRadius: to.height / 2 + "px" }
+    ], { duration: 300, easing: "cubic-bezier(.3, 0, 0, 1)" });
+
+    body.addEventListener("finish", end);
+    body.addEventListener("cancel", end);
+}
+
 function island() {
     if (keyboardActive) {
         closeKeyboard();
@@ -542,6 +651,8 @@ function island() {
 
     closeModal();
 
+    const pill = deckIslandMeasure();
+
     lastFocus = focusIndex;
     islandOpen = true;
 
@@ -553,6 +664,8 @@ function island() {
 
     updateIsland();
     icons();
+
+    deckIslandOpen(pill);
 
     const first = focusable().findIndex(el => el.classList.contains("pi-tile"));
     setFocus(first >= 0 ? first : 0);
@@ -566,12 +679,15 @@ function island() {
 function closeIsland() {
     if (!islandOpen) return;
 
+    const from = deckIslandMeasure();
+
     islandOpen = false;
 
     $("island").classList.remove("open");
     $("islandShade").classList.add("hidden");
 
     updateIsland();
+    deckIslandClose(from);
     setFocus(lastFocus);
     deckPlayerSchedule();
 }
