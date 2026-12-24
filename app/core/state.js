@@ -8,14 +8,12 @@ const sections = [ // UI-076
 ];
 
 const categories = [
-    ["Внешний вид","palette"],
+    ["Персонализация","palette"],
     ["Управление","gamepad-2"],
-    ["Мяво и остров","cat"],
-    ["Главный экран","house"],
-    ["Звук и движение","volume-2"],
-    ["Система","monitor"],
+    ["Звук и анимации","volume-2"],
     ["Загрузки","download"],
-    ["Восстановление","rotate-ccw"]
+    ["Система","settings"],
+    ["Об устройстве","info"]
 ];
 
 let view = "home";

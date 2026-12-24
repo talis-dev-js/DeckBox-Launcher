@@ -59,144 +59,18 @@ const sliderRules = {
     customLightness:[78,98,2]
 };
 function settings() {
+    // SETTINGS-078A: вкладки по смыслу
+    const group = (title, ...rows) => `
+                <section class="se-group">
+                    <h3>${esc(title)}</h3>
+                    <div class="se-rows">${rows.join("")}</div>
+                </section>
+            `;
+
     let options = "";
 
     switch(category) {
-        case 0:
-            options = `
-                <section class="se-group">
-                    <h3>Оформление</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "lang-toggle",
-                    "Язык",
-                    "Русский / English",
-                    "languages",
-                    esc(window.DeckI18n ? window.DeckI18n.name(window.DeckI18n.lang()) : "Русский")
-                )}
-
-                ${seRow(
-                    "ambient-native",
-                    "Режим ожидания",
-                    "Часы, фон и положение",
-                    "clock"
-                )}
-
-                ${seRow(
-                    "themes",
-                    "Темы оформления",
-                    "Встроенные и пользовательские палитры",
-                    "palette",
-                    esc(config.theme === 11
-                        ? "Моя тема"
-                        : themes[config.theme]?.name || themes[0].name)
-                )}
-
-                ${seRow(
-                    "custom-theme",
-                    "Создать свою тему",
-                    "Цвет, насыщенность и яркость",
-                    "paintbrush"
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Геометрия и движение</h3>
-                    <div class="se-rows">
-                    ${slider(
-                    "radius",
-                    "Скругление",
-                    "Форма карточек интерфейса",
-                    "square-round-corner",
-                    8,40,""
-                )}
-
-                ${slider(
-                    "scale",
-                    "Масштаб содержимого",
-                    "Размер текста интерфейса",
-                    "scaling",
-                    85,115
-                )}
-
-                ${toggle(
-                    "animations",
-                    "Плавные анимации",
-                    "Переходы между экранами",
-                    "sparkles"
-                )}
-                    </div>
-                </section>
-            `;
-            break;
-
-        case 1:
-            options = `
-                <section class="se-group">
-                    <h3>Вибрация</h3>
-                    <div class="se-rows">
-                    ${toggle(
-                    "vibration",
-                    "Вибрация",
-                    "Тактильная отдача геймпада",
-                    "vibrate"
-                )}
-
-                ${slider(
-                    "vibrationPower",
-                    "Сила вибрации",
-                    "Общая интенсивность",
-                    "gamepad-2",
-                    0,100
-                )}
-
-                ${slider(
-                    "moveVibration",
-                    "Навигация",
-                    "Интенсивность при перемещении",
-                    "move",
-                    0,100
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Чувствительность</h3>
-                    <div class="se-rows">
-                    ${slider(
-                    "deadzone",
-                    "Мёртвая зона",
-                    "Чувствительность левого стика",
-                    "circle-dot",
-                    15,80
-                )}
-
-                ${slider(
-                    "repeat",
-                    "Повтор перемещения",
-                    "Задержка между повторениями",
-                    "timer",
-                    80,350," мс"
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Диагностика</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "test-vibration",
-                    "Проверить вибрацию",
-                    "Тест моторов контроллера",
-                    "activity"
-                )}
-                    </div>
-                </section>
-            `;
-            break;
-
-        case 2: {
+        case 0: {
             const islandNames = {
                 always:"Всегда в Deckbox",
                 home:"Только главная",
@@ -204,303 +78,330 @@ function settings() {
                 off:"Отключено"
             };
 
-            options = `
-                <section class="se-group">
-                    <h3>Динамический остров</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "island-mode",
-                    "Отображение острова",
-                    "Поведение внутри оболочки",
-                    "panel-top",
-                    esc(islandNames[config.island])
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Мяво</h3>
-                    <div class="se-rows">
-                    ${toggle(
-                    "mascot",
-                    "Показывать Мяво",
-                    "Анимированный маскот",
-                    "cat"
-                )}
-
-                ${seRow(
-                    "mascot-coat",
-                    "Цвет Мяво",
-                    "Окрас маскота",
-                    "palette",
-                    esc(deckMascotLabel("coat"))
-                )}
-
-                ${seRow(
-                    "mascot-behavior",
-                    "Поведение Мяво",
-                    "Активность маскота",
-                    "activity",
-                    esc(deckMascotLabel("behavior"))
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Системные события</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "notifications",
-                    "Уведомления",
-                    "Последние события",
-                    "bell",
-                    String(notifications.length)
-                )}
-
-                ${seRow(
-                    "island",
-                    "Открыть остров",
-                    "Быстрое меню Deckbox",
-                    "layers"
-                )}
-                    </div>
-                </section>
-            `;
+            options = [
+                group("Оформление",
+                    seRow(
+                        "themes",
+                        "Темы оформления",
+                        "Встроенные и пользовательские палитры",
+                        "palette",
+                        esc(config.theme === 11
+                            ? "Моя тема"
+                            : themes[config.theme]?.name || themes[0].name)
+                    ),
+                    seRow(
+                        "custom-theme",
+                        "Создать свою тему",
+                        "Цвет, насыщенность и яркость",
+                        "paintbrush"
+                    )
+                ),
+                group("Форма и размер",
+                    slider(
+                        "radius",
+                        "Скругление",
+                        "Форма карточек интерфейса",
+                        "square-round-corner",
+                        8,40,""
+                    ),
+                    slider(
+                        "scale",
+                        "Масштаб содержимого",
+                        "Размер текста интерфейса",
+                        "scaling",
+                        85,115
+                    )
+                ),
+                group("Главный экран",
+                    seRow(
+                        "personalization",
+                        "Главный экран и фон",
+                        "Вид главного экрана и фон",
+                        "layout-dashboard"
+                    ),
+                    seRow(
+                        "ambient-native",
+                        "Режим ожидания",
+                        "Часы, фон и положение",
+                        "clock"
+                    )
+                ),
+                group("Мяво",
+                    toggle(
+                        "mascot",
+                        "Показывать Мяво",
+                        "Анимированный маскот",
+                        "cat"
+                    ),
+                    seRow(
+                        "mascot-coat",
+                        "Цвет Мяво",
+                        "Окрас маскота",
+                        "palette",
+                        esc(deckMascotLabel("coat"))
+                    ),
+                    seRow(
+                        "mascot-behavior",
+                        "Поведение Мяво",
+                        "Активность маскота",
+                        "activity",
+                        esc(deckMascotLabel("behavior"))
+                    )
+                ),
+                group("Динамический остров",
+                    seRow(
+                        "island-mode",
+                        "Отображение острова",
+                        "Поведение внутри оболочки",
+                        "panel-top",
+                        esc(islandNames[config.island] || "")
+                    ),
+                    seRow(
+                        "notifications",
+                        "Уведомления",
+                        "Последние события",
+                        "bell",
+                        String(notifications.length)
+                    ),
+                    seRow(
+                        "island",
+                        "Открыть остров",
+                        "Быстрое меню Deckbox",
+                        "layers"
+                    )
+                )
+            ].join("");
             break;
         }
 
+        case 1:
+            options = [
+                group("Вибрация",
+                    toggle(
+                        "vibration",
+                        "Вибрация",
+                        "Тактильная отдача геймпада",
+                        "vibrate"
+                    ),
+                    slider(
+                        "vibrationPower",
+                        "Сила вибрации",
+                        "Общая интенсивность",
+                        "gamepad-2",
+                        0,100
+                    ),
+                    slider(
+                        "moveVibration",
+                        "Навигация",
+                        "Интенсивность при перемещении",
+                        "move",
+                        0,100
+                    )
+                ),
+                group("Чувствительность",
+                    slider(
+                        "deadzone",
+                        "Мёртвая зона",
+                        "Чувствительность левого стика",
+                        "circle-dot",
+                        15,80
+                    ),
+                    slider(
+                        "repeat",
+                        "Повтор перемещения",
+                        "Задержка между повторениями",
+                        "timer",
+                        80,350," мс"
+                    )
+                ),
+                group("Диагностика",
+                    seRow(
+                        "test-vibration",
+                        "Проверить вибрацию",
+                        "Тест моторов контроллера",
+                        "activity"
+                    )
+                )
+            ].join("");
+            break;
+
+        case 2:
+            options = [
+                group("Звуковые эффекты",
+                    toggle(
+                        "sound",
+                        "Звуки интерфейса",
+                        "Мягкая обратная связь",
+                        "volume-2"
+                    ),
+                    slider(
+                        "soundVolume",
+                        "Громкость эффектов",
+                        "Не влияет на системную громкость",
+                        "volume-1",
+                        0,100
+                    )
+                ),
+                group("Анимации",
+                    toggle(
+                        "animations",
+                        "Анимации",
+                        "Плавное движение интерфейса",
+                        "sparkles"
+                    ),
+                    slider(
+                        "speed",
+                        "Скорость переходов",
+                        "100% — стандартная скорость",
+                        "gauge",
+                        50,150
+                    )
+                )
+            ].join("");
+            break;
+
         case 3:
-            options = `
-                <section class="se-group">
-                    <h3>Рабочее пространство</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "personalization",
-                    "Персонализация",
-                    "Вид главного экрана и фон",
-                    "layout-dashboard"
-                )}
-
-                ${seRow(
-                    "statistics",
-                    "Моя активность",
-                    "История и количество запусков",
-                    "chart-column"
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Управление данными</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "clear-recent",
-                    "Очистить недавние",
-                    "Удалить историю запусков",
-                    "history"
-                )}
-
-                ${seRow(
-                    "setup-again",
-                    "Настроить заново",
-                    "Повторить знакомство с DeckBox",
-                    "sparkles"
-                )}
-                    </div>
-                </section>
-            `;
-            break;
-
-        case 4:
-            options = `
-                <section class="se-group">
-                    <h3>Звуковые эффекты</h3>
-                    <div class="se-rows">
-                    ${toggle(
-                    "sound",
-                    "Звуки интерфейса",
-                    "Мягкая обратная связь",
-                    "volume-2"
-                )}
-
-                ${slider(
-                    "soundVolume",
-                    "Громкость эффектов",
-                    "Не влияет на системную громкость",
-                    "volume-1",
-                    0,100
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Анимации</h3>
-                    <div class="se-rows">
-                    ${toggle(
-                    "animations",
-                    "Анимации",
-                    "Плавное движение интерфейса",
-                    "sparkles"
-                )}
-
-                ${slider(
-                    "speed",
-                    "Скорость переходов",
-                    "100% — стандартная скорость",
-                    "gauge",
-                    50,150
-                )}
-                    </div>
-                </section>
-            `;
-            break;
-
-        case 5:
-            options = `
-                <section class="se-group">
-                    <h3>Устройство</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "system",
-                    "Об устройстве",
-                    "Память, процессор и ядро",
-                    "monitor"
-                )}
-
-                ${seRow(
-                    "updates",
-                    "Обновления",
-                    "Проверка системных пакетов",
-                    "refresh-cw"
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Дополнительно</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "fullscreen",
-                    "Полноэкранный режим",
-                    "Запросить полноэкранное отображение",
-                    "maximize"
-                )}
-
-                
-                ${seRow(
-                    "developer",
-                    "Центр разработчика",
-                    "Информация о среде выполнения",
-                    "code-xml"
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Питание</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "power",
-                    "Питание",
-                    "Выключение и перезагрузка",
-                    "power"
-                )}
-                    </div>
-                </section>
-            `;
-            break;
-
-        case 6:
             // SETTINGS-021
-            options = `
-                <section class="se-group">
-                    <h3>Загрузки игр</h3>
-                    <div class="se-rows">
-                    ${seRow(
+            options = [
+                group("Загрузки игр",
+                    seRow(
                         "ds-source",
                         "Источник загрузок",
                         "Что делает кнопка «Скачать» в магазине",
                         "download",
                         esc(config.downloadSource === "steam" ? "Steam" : "Торрент")
-                    )}
-
-                    ${seRow(
+                    ),
+                    seRow(
                         "ds-links",
                         "Ссылки на раздачи",
                         "Свои magnet-ссылки, до 50",
                         "link",
                         String((config.torrentLinks || []).length)
-                    )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Виджеты</h3>
-                    <div class="se-rows">
-                    ${toggle(
-                    "showDownloads",
-                    "Виджет загрузок",
-                    "Состояние Transmission",
-                    "download"
-                )}
-
-                ${toggle(
-                    "showStorage",
-                    "Виджет хранилища",
-                    "Свободное место на диске",
-                    "hard-drive"
-                )}
-                    </div>
-                </section>
-            `;
+                    )
+                ),
+                group("Виджеты",
+                    toggle(
+                        "showDownloads",
+                        "Виджет загрузок",
+                        "Состояние Transmission",
+                        "download"
+                    ),
+                    toggle(
+                        "showStorage",
+                        "Виджет хранилища",
+                        "Свободное место на диске",
+                        "hard-drive"
+                    )
+                )
+            ].join("");
             break;
 
-        case 7:
-            options = `
-                <section class="se-group">
-                    <h3>Отдельные параметры</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "reset-theme",
-                    "Сбросить оформление",
-                    "Вернуть оформление Carbon",
-                    "palette"
-                )}
+        case 4:
+            options = [
+                group("Дополнительно",
+                    seRow(
+                        "lang-toggle",
+                        "Язык",
+                        "Русский / English",
+                        "languages",
+                        esc(window.DeckI18n ? window.DeckI18n.name(window.DeckI18n.lang()) : "Русский")
+                    ),
+                    seRow(
+                        "fullscreen",
+                        "Полноэкранный режим",
+                        "Запросить полноэкранное отображение",
+                        "maximize"
+                    )
+                ),
+                group("Управление данными",
+                    seRow(
+                        "statistics",
+                        "Моя активность",
+                        "История и количество запусков",
+                        "chart-column"
+                    ),
+                    seRow(
+                        "clear-recent",
+                        "Очистить недавние",
+                        "Удалить историю запусков",
+                        "history"
+                    ),
+                    seRow(
+                        "setup-again",
+                        "Настроить заново",
+                        "Повторить знакомство с DeckBox",
+                        "sparkles"
+                    )
+                ),
+                group("Питание",
+                    seRow(
+                        "power",
+                        "Питание",
+                        "Выключение и перезагрузка",
+                        "power"
+                    )
+                ),
+                group("Отдельные параметры",
+                    seRow(
+                        "reset-theme",
+                        "Сбросить оформление",
+                        "Вернуть оформление Carbon",
+                        "palette"
+                    ),
+                    seRow(
+                        "reset-controls",
+                        "Сбросить управление",
+                        "Восстановить настройки контроллера",
+                        "gamepad-2"
+                    )
+                ),
+                group("Все настройки",
+                    seRow(
+                        "reset",
+                        "Полный сброс Deckbox",
+                        "Личные файлы и игры не удаляются",
+                        "rotate-ccw"
+                    )
+                )
+            ].join("");
+            break;
 
-                ${seRow(
-                    "reset-controls",
-                    "Сбросить управление",
-                    "Восстановить настройки контроллера",
-                    "gamepad-2"
-                )}
-                    </div>
-                </section>
-
-                <section class="se-group">
-                    <h3>Все настройки</h3>
-                    <div class="se-rows">
-                    ${seRow(
-                    "reset",
-                    "Полный сброс Deckbox",
-                    "Личные файлы и игры не удаляются",
-                    "rotate-ccw"
-                )}
-                    </div>
-                </section>
-            `;
+        case 5:
+            options = [
+                group("Устройство",
+                    seRow(
+                        "system",
+                        "Об устройстве",
+                        "Память, процессор и ядро",
+                        "monitor"
+                    ),
+                    seRow(
+                        "updates",
+                        "Обновления",
+                        "Проверка системных пакетов",
+                        "refresh-cw"
+                    )
+                ),
+                group("Дополнительно",
+                    seRow(
+                        "developer",
+                        "Центр разработчика",
+                        "Информация о среде выполнения",
+                        "code-xml"
+                    )
+                )
+            ].join("");
             break;
     }
     // DECKBOX_FORM_SETTINGS_004
 
     const descriptions = [
-        "Цветовая схема, геометрия и масштаб интерфейса",
+        "Темы, форма интерфейса, главный экран, Мяво и остров",
         "Настройка геймпада и тактильной отдачи",
-        "Цифровой маскот и системные события",
-        "Компоновка и история активности",
         "Звуковые эффекты и характер переходов",
-        "Устройство, обновления и системные функции",
         "Источник загрузок, ссылки на раздачи и виджеты",
-        "Возврат параметров к исходным значениям"
+        "Язык, данные, питание и сброс настроек",
+        "Устройство, обновления и сведения о системе"
     ];
 
     const currentCategory = categories[category];
@@ -516,12 +417,6 @@ function settings() {
         !previous ||
         previous.dataset.category !== String(category);
 
-    const homeNames = {
-        living: "Главный экран",
-        classic: "Классический",
-        compact: "Компактный",
-        cinema: "Кинематографичный"
-    };
 
     function palettePreview() {
         const palette = currentTheme.colors;
@@ -577,24 +472,6 @@ function settings() {
                 break;
 
             case 2:
-                label = config.mascot
-                    ? deckMascotLabel("behavior")
-                    : "Отображение отключено";
-                value = "Мяво";
-                artwork = mochi("db-mochi-preview");
-                break;
-
-            case 3:
-                label = "Компоновка главного экрана";
-                value = homeNames[config.homeStyle] || "Главный экран";
-                artwork = `
-                    <div class="se-layout" aria-hidden="true">
-                        <i></i><i></i><i></i><i></i><i></i>
-                    </div>
-                `;
-                break;
-
-            case 4:
                 label = "Громкость интерфейса";
                 value = config.sound
                     ? `${config.soundVolume}%`
@@ -602,13 +479,7 @@ function settings() {
                 artwork = meter(config.sound ? config.soundVolume : 0);
                 break;
 
-            case 5:
-                label = "Системная оболочка";
-                value = "Deckbox";
-                artwork = heroIcon("monitor");
-                break;
-
-            case 6:
+            case 3:
                 label = "Источник загрузок";
                 value = transmissionOnline
                     ? "Transmission работает"
@@ -616,10 +487,18 @@ function settings() {
                 artwork = heroIcon("download");
                 break;
 
-            case 7:
-                label = "Перед сбросом проверьте выбранный раздел";
-                value = "Восстановление";
-                artwork = heroIcon("rotate-ccw");
+            case 4:
+                label = "Язык интерфейса";
+                value = window.DeckI18n
+                    ? window.DeckI18n.name(window.DeckI18n.lang())
+                    : "Русский";
+                artwork = heroIcon("languages");
+                break;
+
+            case 5:
+                label = "Системная оболочка";
+                value = "Deckbox";
+                artwork = heroIcon("monitor");
                 break;
         }
 
