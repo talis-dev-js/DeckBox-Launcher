@@ -387,23 +387,27 @@
 #island#island .pi-range::-webkit-slider-runnable-track { height: 100%; background: transparent; }
 #island#island .pi-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 0; height: 3.6rem; }
 
-/* плеер: обложка на всю карточку */
+/* плеер ISLAND-077D: раскладка как на Pixel, обложка заливает карточку */
 #island#island .pi-player {
+    --pi-t: var(--md-sys-color-tertiary-container, var(--pi-cont));
+    --pi-on-t: var(--md-sys-color-on-tertiary-container, var(--pi-on-cont));
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 1fr auto;
-    gap: .5rem 1rem;
-    min-height: 13rem;
-    padding: 1rem;
-    border-radius: 1.5rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto;
+    align-items: center;
+    gap: .6rem .8rem;
+    min-height: 11.5rem;
+    padding: 1rem 1.1rem .8rem;
+    border-radius: 1.75rem;
     overflow: hidden;
-    background: var(--pi-cont);
-    color: var(--pi-on-cont);
+    background: var(--pi-tile);
+    color: var(--pi-on);
 }
 #island#island .pi-player[data-art="1"] { background: #1c1b1f; color: #fff; }
 
+/* фон: обложка */
 #island#island .pi-art {
     position: absolute;
     inset: 0;
@@ -414,10 +418,29 @@
     border-radius: 0;
     object-fit: cover;
     background: none;
+    filter: blur(.55rem) saturate(1.1);
+    scale: 1.14;
 }
 #island#island .pi-art.swap { animation: pi-art-in .45s ease both; }
-#island#island .pi-art-ph { display: grid; place-items: start end; padding: 1rem; opacity: .35; }
-#island#island .pi-art-ph svg { width: 2rem; height: 2rem; fill: currentColor; }
+
+/* значок вместо обложки, пока её нет */
+#island#island .pi-art-ph {
+    position: static;
+    inset: auto;
+    z-index: auto;
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    place-items: center;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: .8rem;
+    background: color-mix(in srgb, var(--pi-on) 10%, transparent);
+    color: var(--pi-muted);
+    filter: none;
+    scale: 1;
+}
+#island#island .pi-art-ph svg { width: 1.3rem; height: 1.3rem; fill: currentColor; }
 
 #island#island .pi-shade {
     display: none;
@@ -426,17 +449,36 @@
     z-index: -1;
     pointer-events: none;
     background:
-        linear-gradient(90deg, rgb(0 0 0 / .74) 0%, rgb(0 0 0 / .42) 55%, rgb(0 0 0 / .08) 100%),
-        linear-gradient(0deg, rgb(0 0 0 / .7) 0%, rgb(0 0 0 / 0) 46%);
+        linear-gradient(90deg, rgb(0 0 0 / .5) 0%, rgb(0 0 0 / .22) 60%, rgb(0 0 0 / .1) 100%),
+        linear-gradient(0deg, rgb(0 0 0 / .55) 0%, rgb(0 0 0 / 0) 55%),
+        rgb(0 0 0 / .18);
 }
 #island#island .pi-player[data-art="1"] .pi-shade { display: block; }
 
+#island#island .pi-chip {
+    grid-column: 2 / 4;
+    grid-row: 1;
+    justify-self: end;
+    display: block;
+    max-width: 100%;
+    padding: .5rem 1rem;
+    border-radius: 999px;
+    background: var(--pi-t);
+    color: var(--pi-on-t);
+    font-size: .8rem;
+    font-weight: 700;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+#island#island .pi-chip:empty { display: none; }
+#island#island .pi-player[data-art="1"] .pi-chip { background: rgb(255 255 255 / .22); color: #fff; }
+
 #island#island .pi-meta {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    align-self: center;
+    grid-column: 1 / 3;
+    grid-row: 2;
     display: grid;
-    gap: .22rem;
+    gap: .15rem;
     min-width: 0;
 }
 #island#island .pi-track {
@@ -444,8 +486,8 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
-    font-size: 1.15rem;
-    font-weight: 700;
+    font-size: 1.25rem;
+    font-weight: 800;
     line-height: 1.2;
 }
 #island#island .pi-artist {
@@ -453,21 +495,11 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    font-size: .88rem;
-    opacity: .85;
+    font-size: .95rem;
+    font-weight: 600;
+    color: var(--pi-muted);
 }
-
-#island#island .pi-seek {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: .25rem;
-    background: rgb(255 255 255 / .22);
-    overflow: hidden;
-}
-#island#island .pi-seek span { display: block; height: 100%; width: 0; background: var(--pi-accent); transition: width 1s linear; }
-#island#island .pi-player[data-art="1"] .pi-seek span { background: #fff; }
+#island#island .pi-player[data-art="1"] .pi-artist { color: rgb(255 255 255 / .82); }
 
 #island#island .pi-ctl { display: contents; }
 #island#island .pi-mb {
@@ -475,41 +507,69 @@
     position: relative;
     display: grid;
     place-items: center;
-    width: 2.9rem;
-    height: 2.9rem;
+    width: 2.8rem;
+    height: 2.8rem;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--pi-on-cont) 14%, transparent);
+    background: transparent;
     color: inherit;
     cursor: pointer;
     overflow: hidden;
 }
-#island#island .pi-mb svg { display: block; width: 1.4rem; height: 1.4rem; fill: currentColor; }
-#island#island .pi-mb.unavailable { opacity: .4; }
-#island#island .pi-player[data-art="1"] .pi-mb { background: rgb(255 255 255 / .18); }
+#island#island .pi-mb svg { display: block; width: 1.5rem; height: 1.5rem; fill: currentColor; }
+#island#island .pi-mb.unavailable { opacity: .35; }
 #island#island .pi-player[data-art="1"] .pi-mb.focused,
 #island#island .pi-player[data-art="1"] .pi-mb:focus-visible { outline-color: #fff; }
 
-#island#island .pi-mb[data-real="cc-media-prev"] { grid-column: 1; grid-row: 2; justify-self: start; align-self: end; }
-#island#island .pi-mb[data-real="cc-media-next"] { grid-column: 2; grid-row: 2; justify-self: end; align-self: end; }
+#island#island .pi-mb[data-real="cc-media-prev"] { grid-column: 1; grid-row: 3; justify-self: start; }
+#island#island .pi-mb[data-real="cc-media-next"] { grid-column: 3; grid-row: 3; justify-self: center; }
 
 #island#island .pi-main {
-    grid-column: 2;
-    grid-row: 1 / -1;
-    align-self: center;
+    grid-column: 3;
+    grid-row: 2;
     justify-self: end;
-    width: 4.4rem;
-    height: 4.4rem;
-    border-radius: 1.4rem;
-    background: var(--pi-accent);
-    color: var(--pi-on-accent);
+    width: 5.6rem;
+    height: 3.8rem;
+    border-radius: 999px;
+    background: var(--pi-t);
+    color: var(--pi-on-t);
     transition: border-radius .25s cubic-bezier(.2, 0, 0, 1);
 }
 #island#island .pi-main svg { width: 1.8rem; height: 1.8rem; }
-#island#island .pi-player[data-art="1"] .pi-main { background: #fff; color: #1c1b1f; }
-#island#island .pi-ctl[data-playing="1"] .pi-main { border-radius: 50%; }
+#island#island .pi-player[data-art="1"] .pi-main { background: rgb(255 255 255 / .9); color: #1c1b1f; }
+#island#island .pi-ctl[data-playing="1"] .pi-main { border-radius: 1.2rem; }
 #island#island .pi-main .i-pause { display: none; }
 #island#island .pi-ctl[data-playing="1"] .pi-main .i-play { display: none; }
 #island#island .pi-ctl[data-playing="1"] .pi-main .i-pause { display: block; }
+
+#island#island .pi-seek {
+    grid-column: 2;
+    grid-row: 3;
+    position: relative;
+    height: .28rem;
+    margin: 0 .4rem;
+    border-radius: 99px;
+    background: color-mix(in srgb, currentColor 32%, transparent);
+}
+#island#island .pi-seek span {
+    position: relative;
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: inherit;
+    background: currentColor;
+    transition: width 1s linear;
+}
+#island#island .pi-seek span::after {
+    content: "";
+    position: absolute;
+    right: -.17rem;
+    top: 50%;
+    width: .34rem;
+    height: 1.5rem;
+    transform: translateY(-50%);
+    border-radius: 99px;
+    background: currentColor;
+}
 
 @media (max-width: 480px) {
     #island#island .pi-tiles { grid-template-columns: 1fr; }

@@ -134,8 +134,9 @@ function deckCCMarkup() {
 function deckCCPlayerMarkup() {
     return `
         <img class="pi-art" data-cc="art" alt="" hidden>
-        <span class="pi-art pi-art-ph" data-cc="art-ph">${DECK_PI_SVG.note}</span>
         <span class="pi-shade"></span>
+        <span class="pi-art pi-art-ph" data-cc="art-ph">${DECK_PI_SVG.note}</span>
+        <span class="pi-chip" data-cc="from"></span>
         <div class="pi-meta">
             <b class="pi-track" data-cc="track"></b>
             <span class="pi-artist" data-cc="artist"></span>
@@ -532,16 +533,27 @@ setInterval(() => {
     }
 }, 2000);
 
-/* ISLAND-077C · жидкая анимация острова: таблетка морфится в панель и обратно (Web Animations) */
+/* ISLAND-077D · ISLAND-077C · жидкая анимация острова: таблетка морфится в панель и обратно (Web Animations) */
 const deckIsland = { anims: [], gen: 0 };
 
 function deckIslandMotion() {
     if (typeof Element.prototype.animate !== "function") return false;
+    if (document.body && document.body.classList.contains("reduced")) return false;
     return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 
+// множитель длительности: --motion = 100 / скорость из настроек
+function deckIslandSpeed() {
+    const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--motion"));
+    return Number.isFinite(v) && v > 0 ? clamp(v, .2, 4) : 1;
+}
+
 function deckIslandRun(el, frames, options) {
-    const a = el.animate(frames, options);
+    const k = deckIslandSpeed();
+    const o = Object.assign({}, options);
+    if (typeof o.duration === "number") o.duration *= k;
+    if (typeof o.delay === "number") o.delay *= k;
+    const a = el.animate(frames, o);
     deckIsland.anims.push(a);
     return a;
 }
