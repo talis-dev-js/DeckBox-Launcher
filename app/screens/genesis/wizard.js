@@ -3,8 +3,8 @@
 window.DeckGenesis = (() => {
     "use strict";
 
-    const version = "1.0.0";
-    const routes = ["welcome", "play", "look", "mascot", "done"];
+    const version = "1.1.0";
+    const routes = ["welcome", "play", "look", "mascot", "prepare", "done"];
 
     const devices = [
         ["tv", "Телевизор", "Играю с дивана", "tv"],
@@ -232,6 +232,10 @@ window.DeckGenesis = (() => {
             </div>`;
         },
 
+        prepare() {
+            return window.DeckPrepare ? DeckPrepare.screen() : "";
+        },
+
         done() {
             return `<div class="wz-split">
                 <div class="wz-side">
@@ -274,6 +278,8 @@ window.DeckGenesis = (() => {
         const changed = state.page !== page;
         state.page = page;
 
+        if (changed && page === "prepare") window.DeckPrepare?.enter();
+
         root.classList.remove("hidden", "gx-native");
         root.classList.add("wz");
         document.body.classList.add("gx-running");
@@ -306,12 +312,14 @@ window.DeckGenesis = (() => {
     }
 
     function next() {
+        if (window.DeckPrepare?.busy()) return;
         clearPreview();
         setupStep = Math.min(routes.length - 1, setupStep + 1);
         render();
     }
 
     function previous() {
+        if (window.DeckPrepare?.busy()) return;
         clearPreview();
         setupStep = Math.max(0, setupStep - 1);
         render();
@@ -326,6 +334,7 @@ window.DeckGenesis = (() => {
     }
 
     function finish() {
+        if (window.DeckPrepare?.busy()) return;
         clearPreview();
         state.started = false;
         state.page = "";
@@ -392,6 +401,11 @@ window.DeckGenesis = (() => {
         const [, name, key, id] = value.split(":");
 
         if (!active()) return;
+
+        if (name.startsWith("prep-")) {
+            await window.DeckPrepare?.handle(name, key);
+            return;
+        }
 
         const index = focusIndex;
 

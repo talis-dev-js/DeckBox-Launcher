@@ -278,3 +278,11 @@ body.gx-running {
     overflow: hidden !important;
     overscroll-behavior: none;
 }
+
+/* PREPARE-001 */
+.wz-letter{display:grid;place-items:center;font-weight:700}
+.wz-row.wz-static{cursor:default}
+.wz-confirm{display:flex;flex-direction:column;gap:.6em;align-items:stretch;margin-top:1em}
+.wz-code{display:block;font-family:ui-monospace,monospace;font-size:.85em;padding:.6em .8em;border-radius:12px;background:color-mix(in srgb,currentColor 10%,transparent);word-break:break-all;text-align:left}
+.wz-err{color:#ff8a80;margin:.6em 0 0}
+.wz-wait{opacity:.7;margin-top:1em}
