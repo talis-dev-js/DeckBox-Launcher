@@ -345,7 +345,13 @@ function updatesReal() {
             maxBuffer: 4 * 1048576,
             windowsHide: true
         }, (error, stdout) => {
-            if (!error) return resolve(String(stdout || "").split("\n").filter(Boolean).length);
+            if (!error) {
+                const lines = String(stdout || "").split("\n").filter(Boolean);
+
+                ctx.names = lines.map(line => line.split(" ")[0]);
+
+                return resolve(lines.length);
+            }
 
             resolve(error.code === 2 ? 0 : null);
         });
@@ -367,10 +373,12 @@ const STEPS = [
     ["sys", "Определяем дистрибутив"],
     ["apps", "Проверяем Transmission и Steam"],
     ["updates", "Проверяем обновления"],
-    ["install", "Устанавливаем недостающее"]
+    ["install", "Устанавливаем недостающее"],
+    ["upgrade", "Обновляем систему"]
 ];
 
-const prep = { running: false, done: false, ok: true, steps: [] };
+const prep = { running: false, done: false, ok: true, reboot: false, steps: [] };
+const ctx = { fam: null, count: null, names: [], synced: false };
 
 function mark(id, state, text, value) {
     const s = prep.steps.find(x => x.id === id);
@@ -387,6 +395,7 @@ function prepareState() {
         running: prep.running,
         done: prep.done,
         ok: prep.ok,
+        reboot: prep.reboot,
         steps: prep.steps.map(s => ({ id: s.id, title: s.title, state: s.state, text: s.text, value: s.value }))
     };
 }
@@ -396,17 +405,19 @@ function fail(id, text, value) {
     prep.ok = false;
 }
 
-async function prepareRun() {
+async function prepareMain() {
     const text = env.osRelease();
     const fam = family(text);
     const pretty = parseRelease(text).PRETTY_NAME || "";
+
+    ctx.fam = fam;
 
     mark("sys", "now");
 
     if (!fam || !MANAGERS[fam]) {
         fail("sys", "Дистрибутив не поддерживается автоустановкой");
 
-        for (const id of ["apps", "updates", "install"]) mark(id, "skip");
+        for (const id of ["apps", "updates", "install", "upgrade"]) mark(id, "skip");
 
         return;
     }
@@ -425,6 +436,8 @@ async function prepareRun() {
     let count = null;
 
     if (fam === "arch" && env.which("checkupdates")) count = await env.updates();
+
+    ctx.count = count;
 
     if (count === null) mark("updates", "skip", "Проверка недоступна");
     else if (count === 0) mark("updates", "ok", "Обновлений нет");
@@ -500,6 +513,8 @@ async function prepareRun() {
         busy = false;
     }
 
+    if (r.code === 0 && fam === "arch") ctx.synced = true;
+
     if (r.code === 126) return fail("install", "Авторизация отклонена");
     if (r.code === 127) return fail("install", "Не удалось запросить пароль (нет polkit-агента)");
     if (r.code !== 0) return fail("install", "Установка не удалась:", String(r.out || "").trim());
@@ -515,6 +530,66 @@ async function prepareRun() {
     if (manual.length) return fail("install", "Часть нужно поставить вручную:", manual.join("; "));
 
     mark("install", "ok", "Установлено:", missing.map(id => ITEMS[id].name).join(", "));
+}
+
+/* ---- шаг «Обновляем систему» ---- */
+
+function needsReboot(names) {
+    return names.some(name => {
+        if (name === "systemd" || name === "linux" || name.startsWith("nvidia")) return true;
+
+        return name.startsWith("linux-") && !/(headers|firmware|docs|api)/.test(name);
+    });
+}
+
+async function prepareUpgrade() {
+    const names = Array.isArray(ctx.names) ? ctx.names : [];
+    const count = ctx.count;
+
+    if (!ctx.fam) return mark("upgrade", "skip");
+    if (ctx.fam !== "arch") return mark("upgrade", "skip", "Пока только для Arch-систем");
+    if (count === null) return mark("upgrade", "skip", "Проверка недоступна");
+    if (count === 0) return mark("upgrade", "skip", "Обновлений нет");
+
+    if (ctx.synced) {
+        prep.reboot = needsReboot(names);
+        mark("upgrade", "ok", prep.reboot ? "Обновлено вместе с установкой. Нужна перезагрузка" : "Обновлено вместе с установкой");
+        return;
+    }
+
+    if (!prep.ok) return mark("upgrade", "skip", "Сначала исправьте установку");
+    if (!env.which("pkexec")) return fail("upgrade", "Не найден pkexec (polkit)");
+    if (busy) return fail("upgrade", "Установка уже идёт");
+
+    mark("upgrade", "now", "Идёт обновление. Это может занять несколько минут.");
+
+    let r;
+
+    busy = true;
+
+    try {
+        r = await env.run("pkexec", ["pacman", "-Syu", "--noconfirm"]);
+    } finally {
+        busy = false;
+    }
+
+    if (r.code === 126) return fail("upgrade", "Авторизация отклонена");
+    if (r.code === 127) return fail("upgrade", "Не удалось запросить пароль (нет polkit-агента)");
+    if (r.code !== 0) return fail("upgrade", "Обновление не удалось:", String(r.out || "").trim());
+
+    prep.reboot = needsReboot(names);
+    mark("upgrade", "ok", prep.reboot ? "Нужна перезагрузка. Обновлено пакетов:" : "Обновлено пакетов:", count);
+}
+
+async function prepareRun() {
+    prep.reboot = false;
+    ctx.fam = null;
+    ctx.count = null;
+    ctx.names = [];
+    ctx.synced = false;
+
+    await prepareMain();
+    await prepareUpgrade();
 }
 
 function prepareStart() {
@@ -542,5 +617,5 @@ function prepareStart() {
     return prepareState();
 }
 
-module.exports = { status, plan, install, prepareStart, prepareState, _family: family, _env };
+module.exports = { status, plan, install, prepareStart, prepareState, _family: family, _env, _ctx: ctx };
 

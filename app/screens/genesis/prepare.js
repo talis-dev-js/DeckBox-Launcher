@@ -53,6 +53,7 @@ window.DeckPrepare = (() => {
 
         if (!d) return "Это займёт немного времени.";
 
+        if (d.done && d.ok && d.reboot) return "Готово. Нужна перезагрузка";
         if (d.done) return d.ok ? "Готово" : "Не всё удалось, подробности ниже.";
 
         const now = d.steps.find(s => s.state === "now");
@@ -98,7 +99,7 @@ window.DeckPrepare = (() => {
         if (state.data && state.data.ok) {
             setTimeout(() => {
                 if (token === state.token && alive()) window.DeckGenesis.next();
-            }, 1600);
+            }, state.data.reboot ? 5000 : 1600);
         }
     }
 
