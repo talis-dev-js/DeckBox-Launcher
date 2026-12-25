@@ -40,7 +40,8 @@ window.DeckPrepare = (() => {
 
     function confirm(item) {
         return `<div class="wz-confirm">` +
-            `<b>Установить ${esc(item.name)}?</b>` +
+            `<b>Подтвердите установку</b>` +
+            `<small>${esc(item.name)}</small>` +
             `<code class="wz-code">${esc(item.command)}</code>` +
             `<small>Система запросит пароль администратора.</small>` +
             `<div class="wz-actions">` +
@@ -59,7 +60,9 @@ window.DeckPrepare = (() => {
                 `<div class="wz-actions">${btn("gx:next", "Пропустить", "arrow-right", "ghost")}</div></div>`;
         }
 
-        const sub = d.distro ? "Система: " + d.distro : "Дистрибутив не определён";
+        const sub = d.distro
+            ? `<span>Система:</span> ${esc(d.distro)}`
+            : `<span>Дистрибутив не определён</span>`;
         const todo = d.items.filter(i => !i.installed && i.auto).length;
         const ask = d.items.find(i => i.id === state.ask);
 
@@ -77,7 +80,7 @@ window.DeckPrepare = (() => {
         }
 
         return `<div class="wz-scene" id="wzPrep">` +
-            `<div class="wz-copy"><h1>Подготавливаем</h1><p>${esc(sub)}</p></div>` +
+            `<div class="wz-copy"><h1>Подготавливаем</h1><p>${sub}</p></div>` +
             `<div class="wz-list">${d.items.map(row).join("")}</div>` +
             (state.note ? `<p class="wz-err">${esc(state.note)}</p>` : "") +
             tail + `</div>`;
