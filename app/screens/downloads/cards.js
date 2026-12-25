@@ -112,10 +112,17 @@ function dlRing(item, state) {
 function dlCard(item) {
     const state = dlState(item);
     const rate = Number(item.rateDownload) || 0;
+    const up = Number(item.rateUpload) || 0;
 
-    const side = state === "load"
-        ? `<em>${rate > 0 ? bytes(rate) + "/с" : "—"}</em>`
-        : `<span class="chip">${DL_LABEL[state]}</span>`;
+    let side;
+
+    if (state === "load") {
+        side = `<em>${rate > 0 ? "↓ " + bytes(rate) + "/с" : "—"}</em>`;
+    } else if (state === "seed" && up > 0) {
+        side = `<em class="up">↑ ${bytes(up)}/с</em>`;
+    } else {
+        side = `<span class="chip">${DL_LABEL[state]}</span>`;
+    }
 
     return `
         <button class="dl-card" data-action="torrent:${esc(item.id)}"
@@ -124,6 +131,7 @@ function dlCard(item) {
             <span class="dl-copy">
                 <strong>${esc(item.name)}</strong>
                 <small>${esc(dlMeta(item, state))}</small>
+                ${dlExtra(item, state)}
             </span>
             <span class="dl-side">${side}</span>
         </button>

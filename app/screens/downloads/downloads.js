@@ -38,11 +38,7 @@ function downloadPage() {
     `;
 
     if (!transmissionOnline) {
-        return top + empty(
-            "cloud-off",
-            "Transmission не подключён",
-            "Необходимо запустить локальный Transmission RPC."
-        );
+        return top + dlOffline();
     }
 
     if (!visible.length) {
@@ -53,7 +49,7 @@ function downloadPage() {
         );
     }
 
-    return top + dlList(visible);
+    return top + dlPanel() + dlList(visible);
 }
 
 let syncing = false;
@@ -69,6 +65,7 @@ async function syncDownloads() {
         downloads = await window.deck.downloads();
 
         transmissionOnline = true;
+        await dlStatsPull();
 
         for (const item of downloads) {
             const old = previous.find(
@@ -86,6 +83,8 @@ async function syncDownloads() {
     } catch {
         transmissionOnline = false;
         downloads = [];
+        dlStatsReset();
+        dlSetupLoad();
     } finally {
         syncing = false;
     }

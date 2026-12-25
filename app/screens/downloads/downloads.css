@@ -198,3 +198,137 @@ body:not(.reduced) #shell #content .dl-list .dl-card.pressed {
     color: #3ec97b;
     background: color-mix(in srgb, #3ec97b 16%, transparent);
 }
+
+/* DL-STATS */
+#shell #content .dl-panel {
+    display: grid;
+    grid-template-columns: minmax(13rem, 17rem) minmax(0, 1fr);
+    gap: 1.3rem;
+    margin: .2rem 0 .5rem;
+    padding: 1rem 1.3rem;
+    border-radius: 1.6rem;
+    background: var(--surface);
+    box-shadow: 0 .25rem .9rem rgb(0 0 0 / .14);
+}
+
+#shell #content .dl-nums {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: .7rem;
+    min-width: 0;
+}
+
+#shell #content .dl-num {
+    display: flex;
+    flex-direction: column;
+    gap: .1rem;
+}
+
+#shell #content .dl-num small {
+    font-size: .76rem;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+#shell #content .dl-num b {
+    font-size: 1.7rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+#shell #content .dl-num.down b { color: var(--accent); }
+#shell #content .dl-num.up b { color: #3ec97b; }
+
+#shell #content .dl-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .2rem .9rem;
+    font-size: .8rem;
+    color: var(--muted);
+}
+
+#shell #content .dl-chart {
+    position: relative;
+    min-height: 7.5rem;
+}
+
+#shell #content .dl-chart svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#shell #content .dl-chart .grid {
+    stroke: color-mix(in srgb, var(--text) 12%, transparent);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+}
+
+#shell #content .dl-chart .ln {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+}
+
+#shell #content .dl-chart .ln.d { stroke: var(--accent); }
+#shell #content .dl-chart .ln.u { stroke: #3ec97b; }
+#shell #content .dl-chart .ar { fill: var(--accent); opacity: .16; stroke: none; }
+
+#shell #content .dl-scale,
+#shell #content .dl-span {
+    position: absolute;
+    font-size: .72rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+}
+
+#shell #content .dl-scale { top: 0; left: .2rem; }
+#shell #content .dl-span { bottom: 0; right: .2rem; }
+
+#shell #content .dl-extra {
+    display: flex;
+    gap: .9rem;
+    font-size: .8rem;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+#shell #content .dl-copy .dl-err { color: #ff8a80; }
+#shell #content .dl-side em.up { color: #3ec97b; }
+
+#shell #content .dl-offline {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .7rem;
+    padding: 2.5rem 1rem;
+    text-align: center;
+}
+
+#shell #content .dl-offline svg { width: 3rem; height: 3rem; opacity: .7; }
+#shell #content .dl-offline h2 { margin: 0; }
+#shell #content .dl-offline p { margin: 0; max-width: 42rem; color: var(--muted); }
+
+#shell #content .dl-offline code {
+    display: block;
+    max-width: 100%;
+    padding: .6rem .9rem;
+    border-radius: .9rem;
+    background: color-mix(in srgb, var(--text) 10%, transparent);
+    font-family: ui-monospace, monospace;
+    font-size: .9rem;
+    word-break: break-all;
+}
+
+@media (max-width: 900px) {
+    #shell #content .dl-panel { grid-template-columns: 1fr; }
+}
