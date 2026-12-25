@@ -629,3 +629,31 @@
     #island#island.closing #islandContent,
     #island#island.closing #islandTrigger { animation: none; }
 }
+
+/* TOGETHER-004: кольцо геймпадов, как на Xbox 360 */
+#island#island #islandPads { display: none; flex: none; width: 1.9rem; height: 1.9rem; color: var(--pi-on); }
+#island#island[data-pulse="together"] #islandPads { display: block; }
+#island#island #islandPads path { fill: none; stroke: currentColor; stroke-opacity: .25; stroke-width: 3.2; stroke-linecap: round; }
+#island#island[data-pulse="together"] #mascot { display: none; }
+#island#island[data-pulse="together"]:not(.open) { min-width: 0; }
+#island#island[data-pulse="together"] #islandTrigger { padding: 0 .6rem; }
+#island#island[data-pulse="together"] .pi-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+#island#island[data-pads="1"] #islandPads path:nth-child(-n+1),
+#island#island[data-pads="2"] #islandPads path:nth-child(-n+2),
+#island#island[data-pads="3"] #islandPads path:nth-child(-n+3),
+#island#island[data-pads="4"] #islandPads path:nth-child(-n+4) { stroke: var(--pi-accent); stroke-opacity: 1; }
+#island#island[data-pads="1"] #islandPads path:nth-child(1),
+#island#island[data-pads="2"] #islandPads path:nth-child(2),
+#island#island[data-pads="3"] #islandPads path:nth-child(3),
+#island#island[data-pads="4"] #islandPads path:nth-child(4) { animation: pi-pad-on 1.4s linear; }
+@keyframes pi-pad-on {
+    0% { stroke-opacity: .15; }
+    20% { stroke-opacity: 1; }
+    40% { stroke-opacity: .15; }
+    60% { stroke-opacity: 1; }
+    80% { stroke-opacity: .15; }
+    100% { stroke-opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #island#island #islandPads path { animation: none !important; }
+}

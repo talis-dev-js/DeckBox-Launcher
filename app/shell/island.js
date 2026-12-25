@@ -19,6 +19,7 @@ function updateIsland() {
     island.classList.toggle("hidden", !visible);
     island.classList.toggle("expanded-label", !islandOpen && event);
     island.dataset.pulse = type;
+    island.dataset.pads = !islandOpen && pulse && pulse.type === "together" ? String(pulse.pads || 0) : "0";
 
     trigger.setAttribute("aria-expanded", String(islandOpen));
     trigger.setAttribute("aria-controls", "islandContent");

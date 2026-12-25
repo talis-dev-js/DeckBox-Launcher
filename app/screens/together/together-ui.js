@@ -187,6 +187,7 @@ window.DeckTogether = (() => {
             const changed = now !== lastCount;
 
             lastCount = now;
+            if (typeof updateIsland === "function") updateIsland();
 
             if (message && typeof notify === "function") notify(message);
 
@@ -209,7 +210,7 @@ window.DeckTogether = (() => {
 
         const title = togetherTitle(names.length);
 
-        return { type: "together", id: "pads", title, detail: names.join(" · "), hint: title, progress: 0, priority: 50, time: 0 };
+        return { type: "together", id: "pads" + names.length, title, detail: "", hint: title + ": " + names.join(", "), progress: 0, priority: 50, time: 0, pads: Math.min(4, names.length) };
     }
 
     /* Ряд для главной магазина. Загрузку запускает сам, при ошибке второй раз не пробует. */
