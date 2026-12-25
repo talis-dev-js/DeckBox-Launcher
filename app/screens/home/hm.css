@@ -116,7 +116,8 @@ html body.hm-home #hmRoot .hm-tile {
 .hm-sym { position: absolute; inset: 0; display: grid; place-items: center; }
 .hm-sym > svg { width: 38%; height: 38%; }
 .hm-sym .ap-ico { --face: 4rem; width: 62%; height: auto; aspect-ratio: 1; }
-.hm-store .hm-cover {
+.hm-store .hm-cover,
+.hm-together .hm-cover {
   background: color-mix(in srgb, var(--accent) 30%, var(--md-sys-color-surface-container-high, var(--surface2)));
 }
 
