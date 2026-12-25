@@ -57,6 +57,7 @@ const defaults = {
     // STORE-020
     downloadSource: "torrent",
     torrentLinks: [],
+    trackers: [],
     showDownloads: true,
     showStorage: true,
 

@@ -331,6 +331,25 @@ handleMain("steam-downloads", () => deckSteam.downloads());
 
 handleMain("steam-install", (_event, appid) => deckSteam.install(appid));
 
+handleMain("clipboard-tracker", () => {
+    const value = clipboard.readText().trim();
+    const low = value.toLowerCase();
+
+    if (
+        value.length <= 300 &&
+        (
+            low.startsWith("udp://") ||
+            low.startsWith("http://") ||
+            low.startsWith("https://")
+        )
+    ) {
+        return value;
+    }
+
+    return "";
+});
+
+
 handleMain("steam-connect", event => {
     const electron = require("electron");
     let win = null;

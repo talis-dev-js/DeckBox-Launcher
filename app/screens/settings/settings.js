@@ -265,6 +265,13 @@ function settings() {
             options = [
                 group("Загрузки игр",
                     seRow(
+                        "ds-steam",
+                        "Steam",
+                        "Вход в аккаунт для установки игр",
+                        "gamepad-2",
+                        esc(window.deckSteamLabel ? window.deckSteamLabel() : "")
+                    ),
+                    seRow(
                         "ds-source",
                         "Источник загрузок",
                         "Что делает кнопка «Скачать» в магазине",
@@ -277,6 +284,27 @@ function settings() {
                         "Свои magnet-ссылки, до 50",
                         "link",
                         String((config.torrentLinks || []).length)
+                    )
+                ),
+                group("Торренты",
+                    seRow(
+                        "ds-torrent",
+                        "Скачать по magnet или .torrent",
+                        "Ссылка из буфера или файл .torrent",
+                        "download"
+                    ),
+                    seRow(
+                        "open-downloads-dir",
+                        "Папка загрузок",
+                        "Открыть папку с загруженными файлами",
+                        "folder-open"
+                    ),
+                    seRow(
+                        "ds-trackers",
+                        "Трекеры",
+                        "Адреса announce для новых раздач",
+                        "wifi",
+                        String((config.trackers || []).length)
                     )
                 ),
                 group("Виджеты",

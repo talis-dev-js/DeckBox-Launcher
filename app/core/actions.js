@@ -389,7 +389,7 @@ async function action(value) {
             }
 
             await window.deck.addMagnet(
-                $("magnet").value.trim()
+                withTrackers($("magnet").value.trim())
             );
 
             closeModal();

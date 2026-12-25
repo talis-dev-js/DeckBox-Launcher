@@ -1318,7 +1318,7 @@ window.DeckStore = (() => {
         if (!Number.isSafeInteger(id) || id <= 0) return;
 
         if (config.downloadSource === "steam") {
-            openSteam("install", id);
+            steamDownload(id);
             return;
         }
 
@@ -1453,7 +1453,7 @@ window.DeckStore = (() => {
         }
 
         try {
-            await window.deck.addMagnet(item.magnet);
+            await window.deck.addMagnet(withTrackers(item.magnet));
 
             closeModal();
             say("Загрузка добавлена");
@@ -1488,6 +1488,240 @@ window.DeckStore = (() => {
         `);
     }
 
+    // STEAM-CONNECT-001: подключение Steam и трекеры
+    let steamState = null;
+
+    async function refreshSteam() {
+        if (!window.deck || typeof window.deck.steamStatus !== "function") return;
+
+        try {
+            steamState = await window.deck.steamStatus();
+        } catch {
+            steamState = null;
+        }
+    }
+
+    window.deckSteamLabel = function () {
+        if (!steamState) return "";
+
+        if (steamState.loggedIn) {
+            return steamState.name ? String(steamState.name) : "Подключён";
+        }
+
+        return steamState.installed ? "Не подключён" : "Не установлен";
+    };
+
+    async function connectSteam() {
+        if (!window.deck || typeof window.deck.steamConnect !== "function") {
+            say("Нужно обновить приложение: нет steamConnect.");
+            return false;
+        }
+
+        await refreshSteam();
+
+        if (steamState && !steamState.installed) {
+            say("Steam не установлен. Он ставится при «Настроить заново».");
+            return false;
+        }
+
+        if (steamState && steamState.loggedIn) return true;
+
+        say("Открываю Steam. Войди в аккаунт, например по QR-коду с телефона.");
+
+        let result = null;
+
+        try {
+            result = await window.deck.steamConnect();
+        } catch {
+            result = null;
+        }
+
+        await refreshSteam();
+        repaintSettings();
+
+        if (result && result.ok) {
+            say("Steam подключён");
+            return true;
+        }
+
+        say(result && result.error ? String(result.error) : "Не удалось подключить Steam");
+        return false;
+    }
+
+    async function steamRow() {
+        await refreshSteam();
+
+        if (steamState && steamState.loggedIn) {
+            say("Steam уже подключён");
+            return;
+        }
+
+        await connectSteam();
+    }
+
+    function openDownloadsPage() {
+        try {
+            closeModal();
+        } catch {}
+
+        if (typeof action === "function") action("downloads");
+
+        if (typeof syncDownloads === "function") {
+            setTimeout(syncDownloads, 2500);
+        }
+    }
+
+    async function steamDownload(id) {
+        id = Number(id);
+
+        if (!Number.isSafeInteger(id) || id <= 0) return;
+
+        if (!window.deck || typeof window.deck.steamInstall !== "function") {
+            openSteam("install", id);
+            return;
+        }
+
+        if (!(await connectSteam())) return;
+
+        let result = null;
+
+        try {
+            result = await window.deck.steamInstall(id);
+        } catch {
+            result = null;
+        }
+
+        if (!result || !result.ok) {
+            say(result && result.error ? String(result.error) : "Не удалось начать установку");
+            return;
+        }
+
+        say("Подтверди установку в окне Steam. Прогресс будет в «Загрузках».");
+        openDownloadsPage();
+    }
+
+    function trackersDialog() {
+        const list = trackerList();
+
+        const rows = list.length
+            ? `<div class="option-list" style="max-height:55vh;overflow:auto">
+                ${list.map((url, index) => option(
+                    "ds-tracker-del:" + index,
+                    cleanName(url),
+                    "A — удалить",
+                    "trash-2",
+                    ""
+                )).join("")}
+            </div>`
+            : `<p>Пока пусто. Добавь адрес трекера, он будет дописываться к каждой magnet-ссылке.</p>`;
+
+        modal(`
+            <h2>Трекеры</h2>
+            ${rows}
+            <div class="actions">
+                ${button("ds-tracker-add", "Добавить трекер", "primary")}
+                ${button("close", "Закрыть")}
+            </div>
+        `);
+    }
+
+    function trackerAddDialog() {
+        modal(`
+            <h2>Добавить трекер</h2>
+
+            <p>Адрес announce вида udp://tracker.example:6969/announce или https://tracker.example/announce. Он добавляется к каждой magnet-ссылке.</p>
+
+            <input
+                id="dsTracker"
+                placeholder="udp://tracker.example:6969/announce"
+                autocomplete="off"
+                spellcheck="false"
+            >
+
+            <div class="actions">
+                ${button("ds-tracker-paste", "Из буфера")}
+                ${button("ds-tracker-save", "Сохранить", "primary")}
+                ${button("ds-trackers", "Назад")}
+            </div>
+        `);
+    }
+
+    async function trackerPaste() {
+        if (!window.deck || typeof window.deck.clipboardTracker !== "function") {
+            say("Нужен Electron");
+            return;
+        }
+
+        let value = "";
+
+        try {
+            value = await window.deck.clipboardTracker();
+        } catch {
+            value = "";
+        }
+
+        if (!value) {
+            say("В буфере нет адреса трекера");
+            return;
+        }
+
+        const input = document.getElementById("dsTracker");
+
+        if (input) input.value = value;
+
+        if (typeof setFocus === "function") setFocus(1);
+    }
+
+    function trackerSave() {
+        const input = document.getElementById("dsTracker");
+        const url = trackerValid(input ? input.value : "");
+
+        if (!url) {
+            say("Это не адрес трекера");
+            return;
+        }
+
+        const list = trackerList();
+
+        if (list.includes(url)) {
+            say("Такой трекер уже есть");
+            return;
+        }
+
+        if (list.length >= TRACKER_MAX) {
+            say("Достигнут лимит трекеров");
+            return;
+        }
+
+        config.trackers = [...list, url];
+        save();
+        say("Трекер добавлен");
+        trackersDialog();
+        repaintSettings();
+    }
+
+    function trackerDel(index) {
+        const list = trackerList();
+        const n = Number(index);
+
+        if (!Number.isInteger(n) || n < 0 || n >= list.length) return;
+
+        config.trackers = list.filter((_, i) => i !== n);
+        save();
+        say("Трекер удалён");
+        trackersDialog();
+        repaintSettings();
+    }
+
+    refreshSteam().then(() => {
+        try {
+            repaintSettings();
+        } catch {}
+    });
+
+    setInterval(refreshSteam, 15000);
+
+
     function handle(name, arg) {
         switch (name) {
             case "ds-search":
@@ -1516,6 +1750,30 @@ window.DeckStore = (() => {
 
             case "ds-all-retry":
                 allRetry();
+                break;
+
+            case "ds-steam":
+                steamRow();
+                break;
+
+            case "ds-trackers":
+                trackersDialog();
+                break;
+
+            case "ds-tracker-add":
+                trackerAddDialog();
+                break;
+
+            case "ds-tracker-save":
+                trackerSave();
+                break;
+
+            case "ds-tracker-paste":
+                trackerPaste();
+                break;
+
+            case "ds-tracker-del":
+                trackerDel(arg);
                 break;
 
             case "ds-source":
@@ -1564,7 +1822,7 @@ window.DeckStore = (() => {
 
             case "ds-install":
                 dismissModal();
-                openSteam("install", arg);
+                steamDownload(arg);
                 break;
 
             case "ds-run":
