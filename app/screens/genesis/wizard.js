@@ -3,8 +3,8 @@
 window.DeckGenesis = (() => {
     "use strict";
 
-    const version = "1.1.0";
-    const routes = ["welcome", "play", "look", "mascot", "prepare", "done"];
+    const version = "1.2.0";
+    const routes = ["welcome", "play", "look", "tune", "mascot", "load", "prepare", "done"];
 
     const devices = [
         ["tv", "Телевизор", "Играю с дивана", "tv"],
@@ -183,6 +183,38 @@ window.DeckGenesis = (() => {
         return (devices.find(d => d[0] === config.displayMode) || devices[0])[1];
     }
 
+    const SCALES = [85, 90, 95, 100, 105, 110, 115];
+    const FLIPS = ["sound", "vibration"];
+
+    function langName() {
+        return window.DeckI18n ? window.DeckI18n.name(window.DeckI18n.lang()) : "Русский";
+    }
+
+    function sourceName() {
+        return config.downloadSource === "steam" ? "Steam" : "Торренты";
+    }
+
+    function rowOpt(key, title, value, ico) {
+        return `<button class="wz-row" data-action="gx:opt:${key}">` +
+            `<span class="wz-ico">${icon(ico)}</span>` +
+            `<span class="wz-txt"><b>${esc(title)}</b></span>` +
+            `<span class="wz-val">${esc(value)}</span></button>`;
+    }
+
+    function rowFlip(key, title, text, ico) {
+        return `<button class="wz-row" data-action="gx:flip:${key}">` +
+            `<span class="wz-ico">${icon(ico)}</span>` +
+            `<span class="wz-txt"><b>${esc(title)}</b><small>${esc(text)}</small></span>` +
+            `<span class="wz-switch ${config[key] ? "on" : ""}"><i></i></span></button>`;
+    }
+
+    function sourceCard(id, title, text, ico) {
+        const sel = (config.downloadSource === "steam" ? "steam" : "torrent") === id;
+
+        return `<button class="wz-card ${sel ? "wz-sel" : ""}" data-action="gx:pick:downloadSource:${id}" aria-pressed="${sel}">` +
+            `${icon(ico)}<b>${esc(title)}</b><span>${esc(text)}</span></button>`;
+    }
+
     const screens = {
         welcome() {
             return `<div class="wz-scene">
@@ -232,6 +264,35 @@ window.DeckGenesis = (() => {
             </div>`;
         },
 
+        tune() {
+            return `<div class="wz-split">
+                <div class="wz-side">
+                    <div class="wz-mochi">${mochiSvg()}</div>
+                    ${copy("Вид и звук", "Подгони DeckBox под свой экран.")}
+                </div>
+                <div class="wz-side">
+                    <div class="wz-list">
+                        ${rowOpt("lang", "Язык", langName(), "languages")}
+                        ${rowOpt("scale", "Масштаб", String(config.scale || 100) + "%", "monitor")}
+                        ${rowFlip("sound", "Звуки интерфейса", "Щелчки при навигации", "volume-2")}
+                        ${rowFlip("vibration", "Вибрация геймпада", "Отклик на нажатия", "vibrate")}
+                    </div>
+                    <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
+                </div>
+            </div>`;
+        },
+
+        load() {
+            return `<div class="wz-scene">
+                ${copy("Откуда качать игры?", "Это можно поменять в настройках.")}
+                <div class="wz-cards">
+                    ${sourceCard("steam", "Steam", "Каталог Steam, установка через клиент", "gamepad-2")}
+                    ${sourceCard("torrent", "Торренты", "Свои magnet-ссылки на бесплатные игры", "download")}
+                </div>
+                <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
+            </div>`;
+        },
+
         prepare() {
             return window.DeckPrepare ? DeckPrepare.screen() : "";
         },
@@ -246,6 +307,8 @@ window.DeckGenesis = (() => {
                     <div class="wz-sum">
                         <div><span>Тема</span><strong>${esc(themeName())}</strong></div>
                         <div><span>Устройство</span><strong>${esc(deviceName())}</strong></div>
+                        <div><span>Язык</span><strong>${esc(langName())}</strong></div>
+                        <div><span>Загрузки</span><strong>${esc(sourceName())}</strong></div>
                         <div><span>Мяво</span><strong>${config.mascot ? esc(deckMascotLabel("coat")) : "Отключён"}</strong></div>
                     </div>
                     <div class="wz-actions">${btn("gx:finish", "На главный экран", "house")}</div>
@@ -302,7 +365,7 @@ window.DeckGenesis = (() => {
         icons();
         if (typeof updateIsland === "function") updateIsland();
 
-        if (changed && (page === "play" || page === "look")) {
+        if (changed && (page === "play" || page === "look" || page === "load")) {
             const sel = root.querySelector(".wz-sel");
             if (sel) index = Math.max(0, Array.from(focusable()).indexOf(sel));
         }
@@ -426,6 +489,32 @@ window.DeckGenesis = (() => {
                 clearPreview();
                 setPalette(key);
                 applyTheme();
+                break;
+
+            case "opt":
+                if (key === "lang") {
+                    if (!window.DeckI18n || typeof window.DeckI18n.toggle !== "function") return;
+                    window.DeckI18n.toggle();
+                    break;
+                }
+                if (key === "scale") {
+                    const at = SCALES.indexOf(Number(config.scale));
+                    config.scale = SCALES[(at + 1) % SCALES.length];
+                    applyTheme();
+                    break;
+                }
+                return;
+
+            case "flip":
+                if (!FLIPS.includes(key)) return;
+                config[key] = !config[key];
+                applyTheme();
+                break;
+
+            case "pick":
+                if (key !== "downloadSource") return;
+                if (id !== "steam" && id !== "torrent") return;
+                config.downloadSource = id;
                 break;
 
             case "set":
