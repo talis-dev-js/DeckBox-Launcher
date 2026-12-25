@@ -47,8 +47,57 @@ def rpc(method):
     return None
 
 
+def daemon_conf():
+    # каталог конфигурации (-g) у уже работающего transmission-daemon
+    try:
+        for d in Path("/proc").iterdir():
+            if not d.name.isdigit():
+                continue
+            try:
+                args = d.joinpath("cmdline").read_bytes().split(b"\0")
+            except OSError:
+                continue
+            if not args or not args[0].endswith(b"transmission-daemon"):
+                continue
+            if b"-g" in args:
+                i = args.index(b"-g")
+                if i + 1 < len(args):
+                    return os.fsdecode(args[i + 1])
+    except OSError:
+        pass
+    return None
+
+
+def fix_paths(cfg):
+    # settings.json мог приехать из другой копии проекта:
+    # чиним только пути вида .../torrent/..., которых нет на диске
+    try:
+        data = json.loads(cfg.read_text("utf-8"))
+    except (OSError, ValueError):
+        return
+    changed = False
+    for key, want in (("download-dir", DL), ("incomplete-dir", INC)):
+        cur = data.get(key)
+        if not isinstance(cur, str) or not cur:
+            continue
+        old = Path(cur)
+        if old != want and old.parent.name == "torrent" and not old.exists():
+            print("Путь %s устарел, заменяю на %s" % (cur, want))
+            data[key] = str(want)
+            changed = True
+    if changed:
+        cfg.write_text(json.dumps(data, indent=2, ensure_ascii=False), "utf-8")
+
+
 def start():
     if port_open():
+        conf = daemon_conf()
+        if conf and Path(conf).resolve() != CONF.resolve():
+            print("ВНИМАНИЕ: порт %d занят демоном из другой копии проекта." % PORT)
+            print("Его конфиг: %s" % conf)
+            print("Загрузки пойдут туда, а не в %s" % DL)
+            print("Остановить его: transmission-remote 127.0.0.1:%d --exit" % PORT)
+            return
         return print("Уже запущен на порту %d." % PORT)
     exe = binary()
     if not exe:
@@ -70,6 +119,7 @@ def start():
             "rpc-whitelist": "127.0.0.1",
             "start-added-torrents": True,
         }, indent=2), "utf-8")
+    fix_paths(cfg)
     subprocess.run([exe, "-g", str(CONF), "-x", str(PID)], check=False)
     for _ in range(40):
         if port_open():
