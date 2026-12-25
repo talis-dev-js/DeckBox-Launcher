@@ -66,6 +66,12 @@ contextBridge.exposeInMainWorld("deck", {
     deckappInstallFile: (n, hash) =>
         ipcRenderer.invoke("deckapp-install-file", n, hash),
 
+    setupStatus: () =>
+        ipcRenderer.invoke("setup-status"),
+
+    setupInstall: id =>
+        ipcRenderer.invoke("setup-install", id),
+
     power: action =>
         ipcRenderer.invoke("power", action),
 

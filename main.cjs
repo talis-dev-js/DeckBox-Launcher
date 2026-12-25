@@ -311,6 +311,13 @@ handleMain("deckapp-inspect", (_event, n) => deckInstall.inspect(n));
 
 handleMain("deckapp-install-file", (_event, n, hash) => deckInstall.installFile(n, hash));
 
+/* DECKSETUP · проверка и установка Transmission и Steam */
+const deckSetup = require("./app/native/setup.cjs");
+
+handleMain("setup-status", () => deckSetup.status());
+
+handleMain("setup-install", (_event, id) => deckSetup.install(id));
+
 // Управление питанием
 
 handleMain("power", async (_, action) => {
