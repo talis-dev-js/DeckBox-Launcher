@@ -344,6 +344,7 @@ handleMain("steam-status", async () => {
 });
 
 handleMain("steam-downloads", () => deckSteam.downloads());
+handleMain("steam-installed", () => deckSteam.installedGames());
 
 handleMain("steam-install", async (_event, appid) => {
     const viaClient = await deckSteamLogin.install(appid);

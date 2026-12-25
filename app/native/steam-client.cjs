@@ -346,4 +346,45 @@ async function install(appid) {
         : { ok: false, error: "Не удалось запустить Steam" };
 }
 
-module.exports = { status, connect, downloads, install, _env };
+/* Установленные игры Steam: StateFlags & 4 = полностью установлена. */
+function installedGames() {
+    const out = [];
+    const seen = new Set();
+
+    for (const dir of libraries()) {
+        let names = [];
+
+        try {
+            names = fs.readdirSync(dir);
+        } catch {
+            continue;
+        }
+
+        for (const file of names) {
+            const m = /^appmanifest_([0-9]{1,10})\.acf$/.exec(file);
+
+            if (!m || seen.has(m[1]) || out.length >= 3000) continue;
+
+            let text;
+
+            try {
+                const full = path.join(dir, file);
+
+                if (fs.statSync(full).size > 262144) continue;
+
+                text = fs.readFileSync(full, "utf8");
+            } catch {
+                continue;
+            }
+
+            if (!((Number(field(text, "StateFlags")) || 0) & 4)) continue;
+
+            seen.add(m[1]);
+            out.push(Number(m[1]));
+        }
+    }
+
+    return out;
+}
+
+module.exports = { status, connect, downloads, install, installedGames, _env };

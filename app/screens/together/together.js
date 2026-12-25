@@ -42,21 +42,39 @@ function togetherLine(n) {
     return n >= TOGETHER_LINES.length ? "Вас больше четырёх. Вот игры на всю компанию." : TOGETHER_LINES[n];
 }
 
-/* Категория Steam для запроса: 24 = Shared/Split Screen. Для одного игрока фильтра нет. */
-function togetherCategory(n) {
-    return Number(n) >= 2 ? 24 : 0;
+/* Запрос к Steam. 2 игрока: категория 24 (Shared/Split Screen). 3 и 4: тег 4840 («4 Player Local»). */
+function togetherQuery(n) {
+    n = Number(n) || 0;
+
+    if (n >= 3) return { category: 0, tag: 4840 };
+    if (n === 2) return { category: 24, tag: 0 };
+
+    return { category: 0, tag: 0 };
 }
 
-/* Steam не указывает число игроков на одном экране, поэтому для 3+ честная пометка: «возможно». */
+function togetherCategory(n) {
+    return togetherQuery(n).category;
+}
+
+/* Тег «4 Player Local» ставит сообщество, поэтому для 3 и 4 игроков пометка уверенная, а выше четырёх честный предел. */
 function togetherNote(n) {
     n = Number(n) || 0;
 
     if (n < 2) return "";
     if (n === 2) return "Подходит на двоих";
-    if (n === 3) return "Возможно, на троих";
-    if (n === 4) return "Возможно, на четверых";
+    if (n === 3) return "Подходит на троих";
+    if (n === 4) return "Подходит на четверых";
 
-    return "Возможно, на всех";
+    return "Максимум на четверых";
+}
+
+/* Имена найденных геймпадов для списка на экране. Steam создаёт виртуальные геймпады, поэтому имена нужны пользователю. */
+function togetherNames(list) {
+    return togetherPads(list).map(pad => {
+        const raw = String(pad.id || "").split("(")[0].trim().slice(0, 40);
+
+        return raw || "Геймпад";
+    });
 }
 
 function togetherSort(items, installed) {

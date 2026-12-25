@@ -13,6 +13,10 @@ DeckI18n.add({
         "Вас четверо. Вот игры на четверых.": "There are four of you. Here are games for four.",
         "Вас больше четырёх. Вот игры на всю компанию.": "There are more than four of you. Here are games for everyone.",
         "Подходит на двоих": "Fits two players",
+        "Подходит на троих": "Fits three players",
+        "Подходит на четверых": "Fits four players",
+        "Максимум на четверых": "Up to four players",
+        "Геймпад": "Gamepad",
         "Возможно, на троих": "Maybe for three",
         "Возможно, на четверых": "Maybe for four",
         "Возможно, на всех": "Maybe for everyone"
