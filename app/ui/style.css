@@ -2296,3 +2296,14 @@ body.deck-media-open #shell {
 }
 
 /* END DECKBOX ISLAND V4.1 */
+
+/* TOGETHER-002 */
+#modalBody .tg-line { margin-bottom: .6rem; }
+#modalBody .tg-pads { font-size: .95rem; }
+#modalBody .tg-pads b { color: var(--text); font-weight: 600; }
+#modalBody .tg-status { display: flex; align-items: center; gap: .6rem; margin: 1rem 0; }
+#modalBody .tg-list { max-height: 38vh; overflow-y: auto; margin: 1rem 0; padding-right: .4rem; }
+#modalBody .tg-foot { margin-top: .4rem; }
+#modalBody .tg-price { font-weight: 700; white-space: nowrap; }
+#modalBody .tg-price.free { color: var(--accent); }
+#modalBody .tg-badge { margin-right: .7rem; font-size: .85rem; color: var(--muted); white-space: nowrap; }

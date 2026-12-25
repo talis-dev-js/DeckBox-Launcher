@@ -30,6 +30,10 @@ async function action(value) {
         return;
     }
 
+    if (name.startsWith("tg-")) {
+        window.DeckTogether.handle(name, arg);
+        return;
+    }
     // DECKBOX_STORE_UI_V1
 
     if (name.startsWith("ds-")) {

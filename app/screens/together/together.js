@@ -94,3 +94,16 @@ function togetherRandom(items, rnd) {
 
     return items[Math.min(items.length - 1, Math.max(0, Math.floor(r * items.length)))];
 }
+
+const TOGETHER_JOINED = ["", "", "Игрок 2 в игре", "Игрок 3 в игре", "Игрок 4 в игре"];
+
+/* Событие острова при смене числа геймпадов: рост — «Игрок N в игре», спад — новый заголовок. */
+function togetherJoin(prev, now) {
+    prev = Math.max(0, Number(prev) || 0);
+    now = Math.max(0, Number(now) || 0);
+
+    if (now === prev) return "";
+    if (now > prev) return now >= TOGETHER_JOINED.length ? "Нас больше четырёх" : TOGETHER_JOINED[now];
+
+    return now >= 1 ? togetherTitle(now) : "";
+}

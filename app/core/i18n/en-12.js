@@ -19,7 +19,22 @@ DeckI18n.add({
         "Геймпад": "Gamepad",
         "Возможно, на троих": "Maybe for three",
         "Возможно, на четверых": "Maybe for four",
-        "Возможно, на всех": "Maybe for everyone"
+        "Возможно, на всех": "Maybe for everyone",
+        "Игрок 2 в игре": "Player 2 joined",
+        "Игрок 3 в игре": "Player 3 joined",
+        "Игрок 4 в игре": "Player 4 joined",
+        "Геймпады:": "Gamepads:",
+        "Ищу игры…": "Looking for games...",
+        "Не удалось загрузить игры": "Could not load games",
+        "Игр не нашлось": "No games found",
+        "Случайная игра на нас": "Random game for us",
+        "Обновить": "Refresh",
+        "Закрыть": "Close",
+        "Установлена": "Installed",
+        "Бесплатно": "Free",
+        "Вместе": "Together",
+        "Игры на всю компанию": "Games for the whole group",
+        "Открыть «Вместе»": "Open Together"
     },
     patterns: []
 });

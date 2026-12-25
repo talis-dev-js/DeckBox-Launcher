@@ -129,6 +129,13 @@ window.DeckHome = (() => {
         sub: "Игры и приложения DeckBox"
     };
 
+    const TOGETHER_ENTRY = {
+        key: "together",
+        kind: "together",
+        id: "together",
+        name: "Вместе",
+        sub: "Игры на всю компанию"
+    };
     function model() {
         const list = allApps();
 
@@ -136,7 +143,7 @@ window.DeckHome = (() => {
         const tools = byRecent(list.filter(app => !app.game)).slice(0, 12);
 
         const gameRow = games.map(appEntry)
-            .concat(recommendations.map(steamEntry), [STORE_ENTRY]);
+            .concat(recommendations.map(steamEntry), [STORE_ENTRY, TOGETHER_ENTRY]);
 
         const appRow = tools.map(appEntry);
 
@@ -169,6 +176,7 @@ window.DeckHome = (() => {
     function primaryOf(entry) {
         if (entry.kind === "steam") return ["info", "Подробнее"];
         if (entry.kind === "store") return ["store", "Открыть DeckStore"];
+        if (entry.kind === "together") return ["gamepad-2", "Открыть «Вместе»"];
 
         return ["play", entry.app && entry.app.game ? "Играть" : "Открыть"];
     }
@@ -193,6 +201,9 @@ window.DeckHome = (() => {
             return `<span class="hm-sym">${icon("store")}</span>`;
         }
 
+        if (entry.kind === "together") {
+            return `<span class="hm-sym">${icon("gamepad-2")}</span>`;
+        }
         const game = entry.game;
         const id = String(game.id).replace(/\D/g, "");
         const cover = safeImage(game.portrait) ||
@@ -813,6 +824,10 @@ window.DeckHome = (() => {
         if (!entry) return;
 
         if (name === "hm-item") preview(index, false, true);
+        if (entry.kind === "together") {
+            window.DeckTogether.open();
+            return;
+        }
 
         if (entry.kind === "steam") {
             open("store");
