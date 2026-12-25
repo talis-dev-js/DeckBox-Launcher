@@ -529,6 +529,7 @@ async function browse(options) {
 
     const offset = clampInt(options.offset, 0, 200000, 0);
     const limit = clampInt(options.limit, 1, 50, 24);
+    const category = [1, 9, 24, 38, 39, 44].includes(Number(options.category)) ? Number(options.category) : 0;
 
     const query =
         typeof options.query === "string"
@@ -536,7 +537,7 @@ async function browse(options) {
             : "";
 
     const key =
-        "browse:" + sort + ":" + query.toLowerCase() +
+        "browse:" + sort + ":" + category + ":" + query.toLowerCase() +
         ":" + offset + ":" + limit;
 
     return cached(key, 10 * 60 * 1000, async () => {
@@ -553,6 +554,8 @@ async function browse(options) {
         );
 
         if (query) params.term = query;
+
+        if (category) params.category3 = category;
 
         const data = await request("/search/results/", params);
 
