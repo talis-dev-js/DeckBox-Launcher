@@ -86,9 +86,9 @@ function appTileFace(item) {
 function appTile(item) {
     if (item.more) {
         return `
-            <button class="app-tile app-more" data-action="store"
+            <button class="app-tile app-more" data-action="${esc(item.action || "store")}"
                 aria-label="${esc(item.name)}">
-                <span class="ap-ico ap-ico-more">${icon("plus")}</span>
+                <span class="ap-ico ap-ico-more">${icon(item.icon || "plus")}</span>
                 <span class="name">${esc(item.name)}</span>
             </button>
         `;

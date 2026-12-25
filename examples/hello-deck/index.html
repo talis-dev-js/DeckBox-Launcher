@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Hello Deck</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <h1>Привет, DeckBox!</h1>
+        <p id="last">Нажми любую кнопку геймпада (X, Y, LB, RB, LT, RT)</p>
+
+        <div class="deck-row">
+            <button class="deck-btn" id="minus">−1</button>
+            <output id="count">0</output>
+            <button class="deck-btn" id="plus">+1</button>
+        </div>
+
+        <div class="deck-row">
+            <input id="name" placeholder="Твоё имя (A — клавиатура)">
+            <select id="mode">
+                <option>Тихо</option>
+                <option>Баланс</option>
+                <option>Макс</option>
+            </select>
+            <input id="level" type="range" min="0" max="10" value="5">
+        </div>
+
+        <div class="deck-row">
+            <button class="deck-card" data-focus>Карточка 1</button>
+            <button class="deck-card" data-focus>Карточка 2</button>
+            <button class="deck-card" data-focus>Карточка 3</button>
+        </div>
+
+        <p class="hint">B — очистить имя, потом выйти. Select+Start — выход всегда.</p>
+    </main>
+    <script src="app.js"></script>
+</body>
+</html>

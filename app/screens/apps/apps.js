@@ -73,17 +73,29 @@ function library() {
                     window.deck
                         ? "Найди их в магазине DeckBox: там игры и приложения."
                         : "Для запуска Linux-приложений необходим Electron.",
-                    button("store", "Открыть магазин", "primary")
+                    button("store", "Открыть магазин", "primary") + (games ? "" : button("di-open", "Установить из файла"))
                 )}
             </div>
         `;
     }
 
-    const list = filtered.concat([{
+    const extra = [{
         more: true,
         id: "store",
         name: games ? "Найти игры" : "Найти ещё"
-    }]);
+    }];
+
+    if (!games) {
+        extra.push({
+            more: true,
+            id: "install-file",
+            action: "di-open",
+            icon: "folder-open",
+            name: "Установить из файла"
+        });
+    }
+
+    const list = filtered.concat(extra);
 
     const visible = paginate(list, size);
 

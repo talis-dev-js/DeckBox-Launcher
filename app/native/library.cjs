@@ -196,7 +196,7 @@ async function desktopApps() {
 
             items.push({
                 kind: "desktop",
-                id: "lib-d-" + file
+                id: "lib.d." + file
                     .replace(/\.desktop$/, "")
                     .replace(/[^A-Za-z0-9._-]/g, "_"),
                 name,
@@ -269,7 +269,7 @@ async function steamGames() {
 
             games.push({
                 kind: "steam",
-                id: "lib-s" + id,
+                id: "lib.s" + id,
                 name,
                 game: true,
                 iconName: "",

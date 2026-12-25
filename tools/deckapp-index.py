@@ -6,7 +6,17 @@
 Флаг "preinstall" сохраняется у уже известных приложений; у новых он false.
 """
 import hashlib
+import io
 import json
+import zipfile
+
+
+def manifest_of(data):
+    if data[:2] == b"PK":
+        with zipfile.ZipFile(io.BytesIO(data)) as z:
+            return json.loads(z.read("manifest.json").decode("utf-8"))
+    return json.loads(data.decode("utf-8"))
+
 from pathlib import Path
 
 DIR = Path(__file__).resolve().parents[1] / "store" / "apps"
@@ -19,7 +29,7 @@ if INDEX.exists():
 rows = []
 for file in sorted(DIR.glob("*.deckapp")):
     data = file.read_bytes()
-    m = json.loads(data.decode("utf-8"))
+    m = manifest_of(data)
     rows.append((m.get("order", 100), m["id"], {
         "id": m["id"],
         "name": m["name"],

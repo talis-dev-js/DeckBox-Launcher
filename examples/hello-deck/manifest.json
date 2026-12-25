@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "id": "hello-deck",
+  "name": "Hello Deck",
+  "version": "1.0.0",
+  "author": "DeckBox",
+  "description": "Демо: навигация геймпадом, клавиатура, события кнопок.",
+  "category": "tools",
+  "brand": "#6750a4",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "hosts": []
+}

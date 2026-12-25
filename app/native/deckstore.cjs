@@ -170,7 +170,7 @@ async function install(id) {
         throw new Error("Приложения нет в каталоге");
     }
 
-    const buffer = await read(e.file, deckapps.MAX_BYTES);
+    const buffer = await read(e.file, require("./deckpkg.cjs").MAX_ARCHIVE);
 
     const hash = crypto.createHash("sha256").update(buffer).digest("hex");
 

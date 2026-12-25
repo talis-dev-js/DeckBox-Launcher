@@ -57,6 +57,15 @@ contextBridge.exposeInMainWorld("deck", {
     deckappUninstall: id =>
         ipcRenderer.invoke("deckapp-uninstall", id),
 
+    deckappScan: () =>
+        ipcRenderer.invoke("deckapp-scan"),
+
+    deckappInspect: n =>
+        ipcRenderer.invoke("deckapp-inspect", n),
+
+    deckappInstallFile: (n, hash) =>
+        ipcRenderer.invoke("deckapp-install-file", n, hash),
+
     power: action =>
         ipcRenderer.invoke("power", action),
 

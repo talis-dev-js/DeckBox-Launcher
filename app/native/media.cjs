@@ -11,6 +11,7 @@ const path = require("node:path");
 
 /* DECKAPP-072 · приложения читаются из манифестов .deckapp */
 const deckapps = require("./deckapp.cjs");
+const deckpkg = require("./deckpkg.cjs");
 
 let tvMode = false;
 
@@ -84,6 +85,8 @@ function register(getWindow) {
 
         mediaSession.setPermissionCheckHandler(() => false);
 
+        if (item.package) deckpkg.attach(mediaSession, item);
+
         if (!mediaSession.deckBoxDownloadGuard) {
             mediaSession.on("will-download", event => {
                 event.preventDefault();
@@ -100,7 +103,7 @@ function register(getWindow) {
                 nodeIntegration: false,
                 webSecurity: true,
                 webviewTag: false,
-                preload: path.join(__dirname, "media-preload.cjs")
+                preload: path.join(__dirname, item.package ? "deckapp-preload.cjs" : "media-preload.cjs")
             }
         });
 
@@ -110,6 +113,8 @@ function register(getWindow) {
         const wc = view.webContents;
 
         function allowed(value) {
+            if (item.package) return deckpkg.allowedNavigation(item, value);
+
             try {
                 const url = new URL(value);
 
@@ -183,7 +188,7 @@ function register(getWindow) {
         wc.focus();
 
         try {
-            tvMode = item.tv === true;
+            tvMode = item.tv === true || item.package === true;
 
             if (item.userAgent) {
                 wc.setUserAgent(item.userAgent);
@@ -354,6 +359,7 @@ function register(getWindow) {
                 name: item.name,
                 game: false,
                 deckapp: true,
+                package: item.package === true,
                 version: item.version,
                 description: item.description,
                 category: item.category,

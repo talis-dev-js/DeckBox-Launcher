@@ -188,6 +188,12 @@ function validate(raw, fileName) {
 }
 
 function parseManifest(buffer, fileName) {
+    const pkg = require("./deckpkg.cjs");
+
+    if (pkg.isArchive(buffer)) {
+        return pkg.parseArchive(buffer, fileName);
+    }
+
     if (buffer.length > MAX_BYTES) {
         throw new Error("файл больше " + MAX_BYTES + " байт");
     }

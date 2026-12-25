@@ -1,0 +1,42 @@
+/* DeckBox UI kit: стили для приложений .deckapp. Подключается автоматически. */
+
+:root {
+    --deck-bg: #101014;
+    --deck-fg: #f2f2f5;
+    --deck-muted: #a0a0ad;
+    --deck-card: #1b1b22;
+    --deck-accent: #8ab4ff;
+    --deck-radius: 18px;
+}
+
+html.deck-gamepad {
+    cursor: none;
+}
+
+html.deck-gamepad .deck-focus {
+    outline: 3px solid var(--deck-accent);
+    outline-offset: 3px;
+}
+
+.deck-btn {
+    font: 600 20px system-ui, sans-serif;
+    color: var(--deck-fg);
+    background: var(--deck-card);
+    border: 0;
+    border-radius: 999px;
+    padding: 12px 28px;
+}
+
+.deck-card {
+    background: var(--deck-card);
+    color: var(--deck-fg);
+    border-radius: var(--deck-radius);
+    padding: 20px;
+}
+
+.deck-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+}

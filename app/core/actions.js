@@ -37,6 +37,11 @@ async function action(value) {
         return;
     }
 
+    if (name.startsWith("di-")) {
+        window.DeckInstall.handle(name, arg);
+        return;
+    }
+
     if (name === "store") {
         open("store");
         return;

@@ -260,6 +260,8 @@ const deckMedia = require("./app/native/media.cjs").register(
     () => mainWindow
 );
 
+const deckLibrary = require("./app/native/library.cjs");
+
 handleMain("applications", async event => {
     if (
         !mainWindow ||
@@ -269,6 +271,7 @@ handleMain("applications", async event => {
     ) {
         return [];
     }
+
 
     return deckMedia.list();
 });
@@ -283,6 +286,10 @@ handleMain("launch-application", async (event, id) => {
         return false;
     }
 
+    if (typeof id === "string" && id.startsWith("lib.")) {
+        return deckLibrary.launch(id).catch(() => false);
+    }
+
     return deckMedia.launch(id);
 });
 
@@ -294,6 +301,15 @@ handleMain("deckapps-catalog", () => deckStore.catalog());
 handleMain("deckapp-install", (_event, id) => deckStore.install(id));
 
 handleMain("deckapp-uninstall", (_event, id) => deckStore.uninstall(id));
+
+/* DECKAPP-INSTALL · установка .deckapp из файла */
+const deckInstall = require("./app/native/deckinstall.cjs");
+
+handleMain("deckapp-scan", () => deckInstall.scan());
+
+handleMain("deckapp-inspect", (_event, n) => deckInstall.inspect(n));
+
+handleMain("deckapp-install-file", (_event, n, hash) => deckInstall.installFile(n, hash));
 
 // Управление питанием
 
