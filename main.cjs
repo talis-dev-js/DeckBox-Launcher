@@ -462,13 +462,33 @@ handleMain("downloads", async () => {
             "name",
             "percentDone",
             "rateDownload",
+            "rateUpload",
             "totalSize",
             "status",
-            "eta"
+            "eta",
+            "peersConnected",
+            "uploadedEver",
+            "downloadedEver",
+            "uploadRatio",
+            "error",
+            "errorString"
         ]
     });
 
     return data.torrents;
+});
+
+handleMain("download-stats", async () => {
+    const s = await transmission("session-stats");
+    const num = v => Number.isFinite(Number(v)) ? Number(v) : 0;
+
+    return {
+        down: num(s.downloadSpeed),
+        up: num(s.uploadSpeed),
+        active: num(s.activeTorrentCount),
+        paused: num(s.pausedTorrentCount),
+        total: num(s.torrentCount)
+    };
 });
 
 handleMain("magnet-clipboard", () => {

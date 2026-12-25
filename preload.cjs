@@ -72,6 +72,9 @@ contextBridge.exposeInMainWorld("deck", {
     setupInstall: id =>
         ipcRenderer.invoke("setup-install", id),
 
+    downloadStats: () =>
+        ipcRenderer.invoke("download-stats"),
+
     power: action =>
         ipcRenderer.invoke("power", action),
 
