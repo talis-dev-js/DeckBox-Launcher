@@ -318,6 +318,47 @@ handleMain("setup-status", () => deckSetup.status());
 
 handleMain("setup-install", (_event, id) => deckSetup.install(id));
 
+/* DECKSTEAM · автоподготовка, подключение Steam и его загрузки */
+const deckSteam = require("./app/native/steam-client.cjs");
+
+handleMain("setup-run", () => deckSetup.prepareStart());
+
+handleMain("setup-state", () => deckSetup.prepareState());
+
+handleMain("steam-status", () => deckSteam.status());
+
+handleMain("steam-downloads", () => deckSteam.downloads());
+
+handleMain("steam-install", (_event, appid) => deckSteam.install(appid));
+
+handleMain("steam-connect", event => {
+    const electron = require("electron");
+    let win = null;
+
+    try {
+        win = electron.BrowserWindow.fromWebContents(event.sender);
+    } catch {
+        win = null;
+    }
+
+    const alive = () => !!win && !win.isDestroyed();
+
+    return deckSteam.connect({
+        hide: () => {
+            if (alive()) win.minimize();
+        },
+        show: () => {
+            if (!alive()) return;
+
+            if (win.isMinimized()) win.restore();
+
+            win.show();
+            win.focus();
+        }
+    });
+});
+
+
 // Управление питанием
 
 handleMain("power", async (_, action) => {

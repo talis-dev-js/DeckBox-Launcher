@@ -75,6 +75,24 @@ contextBridge.exposeInMainWorld("deck", {
     downloadStats: () =>
         ipcRenderer.invoke("download-stats"),
 
+    setupRun: () =>
+        ipcRenderer.invoke("setup-run"),
+
+    setupState: () =>
+        ipcRenderer.invoke("setup-state"),
+
+    steamStatus: () =>
+        ipcRenderer.invoke("steam-status"),
+
+    steamConnect: () =>
+        ipcRenderer.invoke("steam-connect"),
+
+    steamDownloads: () =>
+        ipcRenderer.invoke("steam-downloads"),
+
+    steamInstall: appid =>
+        ipcRenderer.invoke("steam-install", appid),
+
     power: action =>
         ipcRenderer.invoke("power", action),
 

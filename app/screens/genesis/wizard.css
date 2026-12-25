@@ -286,3 +286,15 @@ body.gx-running {
 .wz-code{display:block;font-family:ui-monospace,monospace;font-size:.85em;padding:.6em .8em;border-radius:12px;background:color-mix(in srgb,currentColor 10%,transparent);word-break:break-all;text-align:left}
 .wz-err{color:#ff8a80;margin:.6em 0 0}
 .wz-wait{opacity:.7;margin-top:1em}
+
+/* PREPARE-002 */
+.wz-steps{list-style:none;margin:1rem auto 0;padding:0;display:flex;flex-direction:column;gap:.55em;width:min(30em,90%);text-align:left}
+.wz-step{display:flex;gap:.8em;align-items:flex-start;opacity:.55}
+.wz-step.now,.wz-step.ok,.wz-step.fail{opacity:1}
+.wz-mark{flex:none;width:1.5em;height:1.5em;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.85em;background:color-mix(in srgb,currentColor 14%,transparent)}
+.wz-step.ok .wz-mark{background:#3ec97b;color:#06220f}
+.wz-step.fail .wz-mark{background:#ff8a80;color:#3b0a05}
+.wz-step.now .wz-mark{background:transparent;border:2px solid currentColor;border-top-color:transparent;animation:wz-spin .9s linear infinite}
+.wz-st{display:flex;flex-direction:column;min-width:0}
+.wz-st small{opacity:.75;word-break:break-word}
+@keyframes wz-spin{to{transform:rotate(360deg)}}

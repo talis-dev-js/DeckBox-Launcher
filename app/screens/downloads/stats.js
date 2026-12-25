@@ -10,8 +10,6 @@ function dlStatsReset() {
 }
 
 async function dlStatsPull() {
-    dlSetup = null;
-
     let down = 0;
     let up = 0;
     let got = false;
@@ -30,10 +28,12 @@ async function dlStatsPull() {
         up = 0;
     }
 
-    if (!got) {
-        for (const item of downloads) {
+    for (const item of downloads) {
+        if (!got) {
             down += Number(item.rateDownload) || 0;
             up += Number(item.rateUpload) || 0;
+        } else if (item.source === "steam") {
+            down += Number(item.rateDownload) || 0;
         }
     }
 
@@ -104,7 +104,7 @@ function dlChart() {
 }
 
 function dlPanel() {
-    if (!transmissionOnline) return "";
+    if (!transmissionOnline && !downloads.length) return "";
 
     const last = dlHist[dlHist.length - 1] || { d: 0, u: 0 };
 
@@ -132,6 +132,9 @@ function dlPanel() {
 
 function dlExtra(item, state) {
     const parts = [];
+
+    if (item.source === "steam") parts.push("<span>Steam</span>");
+
     const peers = Number(item.peersConnected);
 
     if ((state === "load" || state === "seed") && Number.isFinite(peers)) {
@@ -190,4 +193,18 @@ function dlOffline() {
 
     return `<div class="dl-offline">${icon("cloud-off")}<h2>${esc(title)}</h2>` +
         `<p>${esc(text)}</p>${cmd ? `<code>${esc(cmd)}</code>` : ""}</div>`;
+}
+
+async function dlSteamPull() {
+    try {
+        if (window.deck && typeof window.deck.steamDownloads === "function") {
+            const list = await window.deck.steamDownloads();
+
+            return Array.isArray(list) ? list : [];
+        }
+    } catch {
+        return [];
+    }
+
+    return [];
 }

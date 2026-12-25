@@ -137,7 +137,9 @@ const env = {
     which: whichReal,
     run: runReal,
     query: queryReal,
-    gpus: gpusReal
+    gpus: gpusReal,
+    updates: updatesReal,
+    torrentd: startTorrentd
 };
 
 function _env(o) {
@@ -206,7 +208,7 @@ async function nvidiaProblem() {
     return "";
 }
 
-async function drivers() {
+async function drivers(check = true) {
     const pkgs = [];
 
     for (const id of env.gpus()) {
@@ -219,7 +221,7 @@ async function drivers() {
         return { error: "Не удалось определить видеокарту. Установите Steam и 32-битный Vulkan-драйвер вручную." };
     }
 
-    if (pkgs.includes("lib32-nvidia-utils")) {
+    if (check && pkgs.includes("lib32-nvidia-utils")) {
         const problem = await nvidiaProblem();
 
         if (problem) return { error: problem };
@@ -334,4 +336,211 @@ async function install(id) {
     }
 }
 
-module.exports = { status, plan, install, _family: family, _env };
+/* ---- автоматическая подготовка: экран «Подготавливаем DeckBox» ---- */
+
+function updatesReal() {
+    return new Promise(resolve => {
+        execFile("checkupdates", [], {
+            timeout: 120000,
+            maxBuffer: 4 * 1048576,
+            windowsHide: true
+        }, (error, stdout) => {
+            if (!error) return resolve(String(stdout || "").split("\n").filter(Boolean).length);
+
+            resolve(error.code === 2 ? 0 : null);
+        });
+    });
+}
+
+function startTorrentd() {
+    try {
+        execFile("python3", [path.join(__dirname, "..", "..", "tools", "torrentd.py"), "start"], {
+            timeout: 30000,
+            windowsHide: true
+        }, () => {});
+    } catch {
+        return;
+    }
+}
+
+const STEPS = [
+    ["sys", "Определяем дистрибутив"],
+    ["apps", "Проверяем Transmission и Steam"],
+    ["updates", "Проверяем обновления"],
+    ["install", "Устанавливаем недостающее"]
+];
+
+const prep = { running: false, done: false, ok: true, steps: [] };
+
+function mark(id, state, text, value) {
+    const s = prep.steps.find(x => x.id === id);
+
+    if (!s) return;
+
+    s.state = state;
+    s.text = text || "";
+    s.value = value === undefined ? "" : String(value).slice(0, 300);
+}
+
+function prepareState() {
+    return {
+        running: prep.running,
+        done: prep.done,
+        ok: prep.ok,
+        steps: prep.steps.map(s => ({ id: s.id, title: s.title, state: s.state, text: s.text, value: s.value }))
+    };
+}
+
+function fail(id, text, value) {
+    mark(id, "fail", text, value);
+    prep.ok = false;
+}
+
+async function prepareRun() {
+    const text = env.osRelease();
+    const fam = family(text);
+    const pretty = parseRelease(text).PRETTY_NAME || "";
+
+    mark("sys", "now");
+
+    if (!fam || !MANAGERS[fam]) {
+        fail("sys", "Дистрибутив не поддерживается автоустановкой");
+
+        for (const id of ["apps", "updates", "install"]) mark(id, "skip");
+
+        return;
+    }
+
+    mark("sys", "ok", "", pretty || fam);
+
+    mark("apps", "now");
+
+    const missing = Object.keys(ITEMS).filter(id => !installed(id));
+
+    if (missing.length) mark("apps", "ok", "Не хватает:", missing.map(id => ITEMS[id].name).join(", "));
+    else mark("apps", "ok", "Всё на месте");
+
+    mark("updates", "now");
+
+    let count = null;
+
+    if (fam === "arch" && env.which("checkupdates")) count = await env.updates();
+
+    if (count === null) mark("updates", "skip", "Проверка недоступна");
+    else if (count === 0) mark("updates", "ok", "Обновлений нет");
+    else mark("updates", "ok", "Доступно обновлений:", count);
+
+    if (!missing.length) {
+        mark("install", "skip", "Ничего не нужно");
+        return;
+    }
+
+    const pkgs = [];
+    const manual = [];
+
+    for (const id of missing) {
+        const list = ITEMS[id].pkgs[fam];
+
+        if (!list) {
+            manual.push(ITEMS[id].name);
+            continue;
+        }
+
+        let add = list.slice();
+
+        if (id === "steam" && fam === "arch") {
+            if (!multilib()) {
+                manual.push("Steam: включите multilib в /etc/pacman.conf");
+                continue;
+            }
+
+            const d = await drivers(false);
+
+            if (d.error) {
+                manual.push("Steam: " + d.error);
+                continue;
+            }
+
+            add = add.concat(d.pkgs);
+        }
+
+        for (const p of add) {
+            if (!pkgs.includes(p)) pkgs.push(p);
+        }
+    }
+
+    if (!pkgs.length) {
+        fail("install", "Нужно поставить вручную:", manual.join("; "));
+        return;
+    }
+
+    if (!env.which("pkexec")) {
+        fail("install", "Не найден pkexec (polkit)");
+        return;
+    }
+
+    if (busy) {
+        fail("install", "Установка уже идёт");
+        return;
+    }
+
+    mark("install", "now", "Идёт установка. Это может занять несколько минут.");
+
+    const argv = fam === "arch"
+        ? ["pkexec", "pacman", "-Syu", "--needed", "--noconfirm"].concat(pkgs)
+        : ["pkexec"].concat(MANAGERS[fam], pkgs);
+
+    let r;
+
+    busy = true;
+
+    try {
+        r = await env.run(argv[0], argv.slice(1));
+    } finally {
+        busy = false;
+    }
+
+    if (r.code === 126) return fail("install", "Авторизация отклонена");
+    if (r.code === 127) return fail("install", "Не удалось запросить пароль (нет polkit-агента)");
+    if (r.code !== 0) return fail("install", "Установка не удалась:", String(r.out || "").trim());
+
+    const left = missing.filter(id => !installed(id) && ITEMS[id].pkgs[fam]);
+
+    if (left.length) {
+        return fail("install", "Не удалось установить:", left.map(id => ITEMS[id].name).join(", "));
+    }
+
+    if (missing.includes("transmission") && installed("transmission")) env.torrentd();
+
+    if (manual.length) return fail("install", "Часть нужно поставить вручную:", manual.join("; "));
+
+    mark("install", "ok", "Установлено:", missing.map(id => ITEMS[id].name).join(", "));
+}
+
+function prepareStart() {
+    if (!prep.running) {
+        prep.running = true;
+        prep.done = false;
+        prep.ok = true;
+        prep.steps = STEPS.map(([id, title]) => ({ id, title, state: "wait", text: "", value: "" }));
+
+        prepareRun().catch(() => {
+            prep.ok = false;
+
+            for (const s of prep.steps) {
+                if (s.state === "now") {
+                    s.state = "fail";
+                    s.text = "Неожиданная ошибка";
+                }
+            }
+        }).finally(() => {
+            prep.running = false;
+            prep.done = true;
+        });
+    }
+
+    return prepareState();
+}
+
+module.exports = { status, plan, install, prepareStart, prepareState, _family: family, _env };
+

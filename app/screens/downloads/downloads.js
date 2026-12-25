@@ -1,9 +1,11 @@
 /* Загрузки */
 
+/* DL-LITE · страница только показывает загрузки: скорость, остаток, график */
+
 function downloadPage() {
     const size = innerHeight >= 900 ? 5 : 4;
 
-    const visible = paginate(dlOrdered(downloads),size);
+    const visible = paginate(dlOrdered(downloads), size);
 
     const top = `
         <div class="page-heading">
@@ -11,41 +13,18 @@ function downloadPage() {
                 <h1>Загрузки</h1>
                 ${dlSummary()}
             </div>
-
-            <div class="actions">
-                ${button(
-                    "add-magnet",
-                    `${icon("plus")} Magnet`,
-                    "primary"
-                )}
-
-                ${button(
-                    "add-torrent-file",
-                    `${icon("plus")} .torrent`
-                )}
-
-                ${button(
-                    "open-downloads-dir",
-                    "Папка"
-                )}
-
-                ${button(
-                    "refresh-downloads",
-                    icon("refresh-cw")
-                )}
-            </div>
         </div>
     `;
 
-    if (!transmissionOnline) {
+    if (!transmissionOnline && !downloads.length) {
         return top + dlOffline();
     }
 
     if (!visible.length) {
-        return top + empty(
+        return top + dlPanel() + empty(
             "package-open",
             "Очередь пуста",
-            "Добавь Magnet-ссылку для начала загрузки."
+            "Здесь появятся загрузки из магазина и Steam."
         );
     }
 
@@ -61,30 +40,36 @@ async function syncDownloads() {
 
     try {
         const previous = downloads;
+        let torrents = null;
 
-        downloads = await window.deck.downloads();
+        try {
+            torrents = await window.deck.downloads();
+        } catch {
+            torrents = null;
+        }
 
-        transmissionOnline = true;
-        await dlStatsPull();
+        transmissionOnline = Array.isArray(torrents);
+
+        if (transmissionOnline) dlSetup = null;
+
+        downloads = (transmissionOnline ? torrents : []).concat(await dlSteamPull());
 
         for (const item of downloads) {
-            const old = previous.find(
-                entry => entry.id === item.id
-            );
+            if (item.source === "steam") continue;
 
-            if (
-                old &&
-                old.percentDone < 1 &&
-                item.percentDone >= 1
-            ) {
+            const old = previous.find(entry => entry.id === item.id);
+
+            if (old && old.percentDone < 1 && item.percentDone >= 1) {
                 notify(`Загружено · ${item.name}`);
             }
         }
-    } catch {
-        transmissionOnline = false;
-        downloads = [];
-        dlStatsReset();
-        dlSetupLoad();
+
+        await dlStatsPull();
+
+        if (!transmissionOnline && !downloads.length) {
+            dlStatsReset();
+            dlSetupLoad();
+        }
     } finally {
         syncing = false;
     }
@@ -95,12 +80,13 @@ async function syncDownloads() {
         $("modal").classList.contains("hidden") &&
         config.configured
     ) {
-        render(false,true);
+        render(false, true);
     }
 
     updateWidgets();
     updateIsland();
 }
+
 
 // TORRENT-018: добавление .torrent-файлов
 async function torrentFileDialog() {

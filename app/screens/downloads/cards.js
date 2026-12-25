@@ -139,7 +139,7 @@ function dlCard(item) {
 }
 
 function dlSummary() {
-    if (!transmissionOnline || !downloads.length) return "";
+    if (!downloads.length) return "";
 
     const active = downloads.filter(item => !(item.percentDone >= 1));
 
