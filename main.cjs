@@ -320,16 +320,68 @@ handleMain("setup-install", (_event, id) => deckSetup.install(id));
 
 /* DECKSTEAM · автоподготовка, подключение Steam и его загрузки */
 const deckSteam = require("./app/native/steam-client.cjs");
+const deckSteamLogin = require("./app/native/steam-login.cjs");
 
 handleMain("setup-run", () => deckSetup.prepareStart());
 
 handleMain("setup-state", () => deckSetup.prepareState());
 
-handleMain("steam-status", () => deckSteam.status());
+handleMain("steam-status", async () => {
+    const base = deckSteam.status();
+
+    try {
+        const live = await deckSteamLogin.peek();
+
+        if (live) {
+            base.running = true;
+            base.loggedIn = !!live.loggedIn;
+
+            if (live.name) base.name = String(live.name);
+        }
+    } catch {}
+
+    return base;
+});
 
 handleMain("steam-downloads", () => deckSteam.downloads());
 
-handleMain("steam-install", (_event, appid) => deckSteam.install(appid));
+handleMain("steam-install", async (_event, appid) => {
+    const viaClient = await deckSteamLogin.install(appid);
+
+    if (viaClient !== null && viaClient !== undefined) return viaClient;
+
+    return deckSteam.install(appid);
+});
+
+handleMain("steam-login-start", event => {
+    const electron = require("electron");
+    let win = null;
+
+    try {
+        win = electron.BrowserWindow.fromWebContents(event.sender);
+    } catch {
+        win = null;
+    }
+
+    const alive = () => !!win && !win.isDestroyed();
+
+    const running = deckSteamLogin.start({
+        show: () => {
+            if (!alive()) return;
+            if (win.isMinimized()) win.restore();
+            win.show();
+            win.focus();
+        }
+    });
+
+    Promise.resolve(running).catch(() => {});
+
+    return { ok: true };
+});
+
+handleMain("steam-login-state", () => deckSteamLogin.state());
+
+handleMain("steam-login-cancel", () => deckSteamLogin.cancel());
 
 handleMain("clipboard-tracker", () => {
     const value = clipboard.readText().trim();

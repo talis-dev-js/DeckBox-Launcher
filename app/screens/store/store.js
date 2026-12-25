@@ -1511,11 +1511,148 @@ window.DeckStore = (() => {
         return steamState.installed ? "Не подключён" : "Не установлен";
     };
 
-    async function connectSteam() {
-        if (!window.deck || typeof window.deck.steamConnect !== "function") {
-            say("Нужно обновить приложение: нет steamConnect.");
+    let dsLoginBusy = false;
+
+    function dsLoginPause(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function dsLoginDialog(d) {
+        modal(`
+            <h2>Вход в Steam</h2>
+
+            <p id="dsQrText">Запускаю Steam…</p>
+
+            <div id="dsQrBox">
+                <img id="dsQr" alt="" width="260" height="260">
+            </div>
+
+            <div class="actions">
+                ${button("close", "Отмена")}
+            </div>
+        `);
+
+        const box = document.getElementById("dsQrBox");
+        const img = document.getElementById("dsQr");
+        const text = document.getElementById("dsQrText");
+
+        if (box) {
+            box.style.display = "flex";
+            box.style.justifyContent = "center";
+            box.style.margin = "12px 0";
+        }
+
+        if (img) {
+            img.style.display = "none";
+            img.style.imageRendering = "pixelated";
+            img.style.background = "#fff";
+            img.style.padding = "10px";
+            img.style.borderRadius = "8px";
+            img.style.boxSizing = "content-box";
+        }
+
+        let started = null;
+
+        try {
+            started = await d.steamLoginStart();
+        } catch {
+            started = null;
+        }
+
+        if (!started || !started.ok) {
+            closeModal();
+            say(started && started.error ? String(started.error) : "Не удалось начать вход в Steam");
             return false;
         }
+
+        let shown = "";
+        let seen = false;
+        let ok = false;
+        let failure = "";
+        const until = Date.now() + 11 * 60 * 1000;
+
+        while (Date.now() < until) {
+            await dsLoginPause(1500);
+
+            const pic = document.getElementById("dsQr");
+
+            if (!pic) {
+                try {
+                    await d.steamLoginCancel();
+                } catch {}
+
+                await refreshSteam();
+                repaintSettings();
+                say("Вход отменён");
+                return false;
+            }
+
+            let st = null;
+
+            try {
+                st = await d.steamLoginState();
+            } catch {
+                st = null;
+            }
+
+            if (!st) continue;
+
+            if (st.phase === "done") {
+                ok = true;
+                break;
+            }
+
+            if (st.phase === "error" || (st.error && st.phase !== "qr")) {
+                failure = st.error ? String(st.error) : "Не удалось войти в Steam";
+                break;
+            }
+
+            if (st.phase && st.phase !== "idle") {
+                seen = true;
+            } else if (seen) {
+                failure = "Вход прерван";
+                break;
+            }
+
+            if (typeof st.qr === "string" && st.qr.startsWith("data:image/") && st.qr !== shown) {
+                shown = st.qr;
+                pic.src = st.qr;
+                pic.style.display = "block";
+
+                if (text) text.textContent = "Отсканируй QR-код в приложении Steam на телефоне";
+            }
+        }
+
+        if (!ok && !failure) {
+            try {
+                await d.steamLoginCancel();
+            } catch {}
+
+            failure = "Вход в Steam не завершён";
+        }
+
+        closeModal();
+        await refreshSteam();
+        repaintSettings();
+
+        if (ok) {
+            say("Steam подключён");
+            return true;
+        }
+
+        say(failure);
+        return false;
+    }
+
+    async function connectSteam() {
+        const d = window.deck;
+
+        if (!d || typeof d.steamLoginStart !== "function") {
+            say("Нужно обновить приложение: нет steamLoginStart.");
+            return false;
+        }
+
+        if (dsLoginBusy) return false;
 
         await refreshSteam();
 
@@ -1526,26 +1663,13 @@ window.DeckStore = (() => {
 
         if (steamState && steamState.loggedIn) return true;
 
-        say("Открываю Steam. Войди в аккаунт, например по QR-коду с телефона.");
-
-        let result = null;
+        dsLoginBusy = true;
 
         try {
-            result = await window.deck.steamConnect();
-        } catch {
-            result = null;
+            return await dsLoginDialog(d);
+        } finally {
+            dsLoginBusy = false;
         }
-
-        await refreshSteam();
-        repaintSettings();
-
-        if (result && result.ok) {
-            say("Steam подключён");
-            return true;
-        }
-
-        say(result && result.error ? String(result.error) : "Не удалось подключить Steam");
-        return false;
     }
 
     async function steamRow() {

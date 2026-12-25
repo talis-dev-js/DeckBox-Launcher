@@ -91,6 +91,15 @@ contextBridge.exposeInMainWorld("deck", {
         ipcRenderer.invoke("steam-downloads"),
 
     clipboardTracker: () => ipcRenderer.invoke("clipboard-tracker"),
+    steamLoginStart: () =>
+        ipcRenderer.invoke("steam-login-start"),
+
+    steamLoginState: () =>
+        ipcRenderer.invoke("steam-login-state"),
+
+    steamLoginCancel: () =>
+        ipcRenderer.invoke("steam-login-cancel"),
+
     steamInstall: appid =>
         ipcRenderer.invoke("steam-install", appid),
 
