@@ -232,9 +232,16 @@ function libraries() {
 }
 
 function field(text, key) {
-    const m = new RegExp("\"" + key + "\"\s+\"([^\"]*)\"", "i").exec(text);
+    const q = String.fromCharCode(34);
+    const want = String(key).toLowerCase();
 
-    return m ? m[1] : "";
+    for (const line of String(text).split(String.fromCharCode(10))) {
+        const parts = line.split(q);
+
+        if (parts.length >= 4 && parts[1].toLowerCase() === want) return parts[3];
+    }
+
+    return "";
 }
 
 const samples = new Map();
