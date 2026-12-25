@@ -165,6 +165,8 @@ function deckPulseCurrent() {
 
     if (download) list.push(download);
 
+    const together = window.DeckTogether && window.DeckTogether.pulse ? window.DeckTogether.pulse() : null;
+    if (together) list.push(together);
     const music = deckPulseMusic();
 
     if (music) list.push(music);

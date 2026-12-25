@@ -132,6 +132,7 @@ window.DeckTogether = (() => {
         st.loading = false;
 
         if (isOpen()) paint(true);
+        else repaintStore();
     }
 
     function show() {
@@ -193,11 +194,49 @@ window.DeckTogether = (() => {
                 paint(false);
                 load(false);
             }
+            if (changed && !isOpen()) repaintStore();
         }, 300);
     }
 
     window.addEventListener("gamepadconnected", onPads);
     window.addEventListener("gamepaddisconnected", onPads);
 
-    return { open: show, handle };
+    /* Постоянная метка острова: пока геймпадов два или больше. */
+    function pulse() {
+        const names = togetherNames(padList());
+
+        if (names.length < 2) return null;
+
+        const title = togetherTitle(names.length);
+
+        return { type: "together", id: "pads", title, detail: names.join(" · "), hint: title, progress: 0, priority: 50, time: 0 };
+    }
+
+    /* Ряд для главной магазина. Загрузку запускает сам, при ошибке второй раз не пробует. */
+    function shelf() {
+        const n = togetherCount(padList());
+        const q = togetherQuery(n);
+
+        if (n < 2 || (!q.category && !q.tag)) return null;
+
+        const key = q.category + ":" + q.tag;
+
+        if (key !== st.key) {
+            if (!st.loading) load(false);
+
+            return null;
+        }
+
+        if (!st.items.length) return null;
+
+        return { title: togetherShelfTitle(n), games: st.items.slice(0, 12) };
+    }
+
+    function repaintStore() {
+        if (isOpen() || typeof view === "undefined" || view !== "store" || typeof render !== "function") return;
+
+        render(false, true);
+    }
+
+    return { open: show, handle, pulse, shelf };
 })();

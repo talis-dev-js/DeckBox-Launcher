@@ -445,6 +445,12 @@ window.DeckStore = (() => {
         `;
     }
 
+    function togetherShelf() {
+        const shelf = window.DeckTogether && window.DeckTogether.shelf ? window.DeckTogether.shelf() : null;
+
+        return shelf ? row(shelf.title, shelf.games) : "";
+    }
+
     function row(title, games) {
         if (!Array.isArray(games) || !games.length) return "";
 
@@ -806,6 +812,7 @@ window.DeckStore = (() => {
 
             body = `
                 ${hero(featured)}
+                ${togetherShelf()}
                 ${row("Популярное сейчас", data.top)}
                 ${row("Новинки", data.new)}
                 ${row("Специальные предложения", data.specials)}

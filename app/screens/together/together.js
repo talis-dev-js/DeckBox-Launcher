@@ -107,3 +107,13 @@ function togetherJoin(prev, now) {
 
     return now >= 1 ? togetherTitle(now) : "";
 }
+
+function togetherShelfTitle(n) {
+    n = Number(n) || 0;
+
+    if (n === 2) return "Игры на двоих";
+    if (n === 3) return "Игры на троих";
+    if (n === 4) return "Игры на четверых";
+
+    return "Игры на всю компанию";
+}

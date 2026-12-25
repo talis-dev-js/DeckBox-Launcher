@@ -34,7 +34,11 @@ DeckI18n.add({
         "Бесплатно": "Free",
         "Вместе": "Together",
         "Игры на всю компанию": "Games for the whole group",
-        "Открыть «Вместе»": "Open Together"
+        "Открыть «Вместе»": "Open Together",
+        "Игры на двоих": "Games for two",
+        "Игры на троих": "Games for three",
+        "Игры на четверых": "Games for four",
+        "Игры на всю компанию": "Games for the whole group"
     },
     patterns: []
 });
