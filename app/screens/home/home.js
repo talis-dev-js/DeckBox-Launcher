@@ -230,7 +230,7 @@ window.DeckHome = (() => {
                 data-hm-key="${esc(entry.key)}"
                 aria-label="${esc(entry.name)}"
             >
-                <span class="hm-cover">${posterFace(entry)}</span>
+                <span class="hm-shape ${deckShapeClass(entry)}"><span class="hm-cover">${posterFace(entry)}</span></span>
                 <span class="hm-name">${esc(entry.name)}</span>
             </button>
         `;
@@ -245,7 +245,7 @@ window.DeckHome = (() => {
                 data-hm-key="${esc(entry.key)}"
                 aria-label="${esc(entry.name)}"
             >
-                ${iconHtml(entry.app)}
+                <span class="hm-shape hm-ico ${deckShapeClass(entry, "app")}">${iconHtml(entry.app)}</span>
                 <span class="hm-name">${esc(entry.name)}</span>
             </button>
         `;
@@ -260,7 +260,7 @@ window.DeckHome = (() => {
 
         return m.appRow.map((entry, i) => appTile(entry, base + i)).join("") + `
             <button class="hm-tile hm-app hm-app-all" data-action="apps" aria-label="Все приложения">
-                <span class="ap-ico">${icon("layout-grid")}</span>
+                <span class="hm-shape hm-ico hm-sh-squircle"><span class="ap-ico">${icon("layout-grid")}</span></span>
                 <span class="hm-name">Все приложения</span>
             </button>
         `;
@@ -272,13 +272,15 @@ window.DeckHome = (() => {
         return `
             <div class="hm-root" id="hmRoot">
                 <div class="hm-screen">
+                        ${typeof deckShapeDefs === "function" ? deckShapeDefs() : ""}
 
-                    <div class="hm-glance">
+
+                    <section class="hm-hero">
+                        <div id="hmStage"><div class="hm-layer"></div></div>
+                        <div class="hm-glance">
                         <span class="hm-greet">${greeting()}</span>
                         <span class="hm-date">${esc(dateText())}</span>
                     </div>
-
-                    <section class="hm-hero">
                         <div class="hm-copy" id="hmCopy">
                             <h1 id="hmTitle">DeckBox</h1>
                             <p id="hmSub"></p>

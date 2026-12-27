@@ -1,0 +1,54 @@
+/* HM-M3-001: shaped tiles, hero card with the art inside, no full-screen backdrop */
+
+body.hm-home #wallpaper { visibility: visible; }
+body > #hmStage { display: none !important; }
+.hm-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+
+/* ── формы ── */
+.hm-sh-squircle > * { clip-path: url(#hm-s-squircle); }
+.hm-sh-arch > * { clip-path: url(#hm-s-arch); }
+.hm-sh-cookie > * { clip-path: url(#hm-s-cookie); }
+.hm-sh-blob > * { clip-path: url(#hm-s-blob); }
+.hm-sh-petal > * { clip-path: url(#hm-s-petal); }
+.hm-sh-bloom > * { clip-path: url(#hm-s-bloom); }
+.hm-sh-tri > * { clip-path: url(#hm-s-tri); }
+
+.hm-shape { display: block; position: relative; transition: transform .28s cubic-bezier(.2, .9, .3, 1.2), filter .25s ease; }
+.hm-poster .hm-shape { width: 100%; }
+.hm-poster .hm-shape > .hm-cover { aspect-ratio: 1 / 1.1; border-radius: 0; }
+.hm-poster .hm-shape .hm-img { object-position: 50% 20%; }
+.hm-shape > .ap-ico { border-radius: 0; }
+
+/* ── фокус: форма масштабируется целиком, рамка повторяет контур ── */
+html body.hm-home #hmRoot .hm-tile:is(.focused, :hover) .hm-shape.hm-shape > * { transform: none; box-shadow: none; }
+html body.hm-home #hmRoot .hm-tile:hover .hm-shape { transform: scale(1.03); }
+html body.hm-home #hmRoot .hm-tile.focused .hm-shape {
+  transform: scale(1.09);
+  filter: drop-shadow(.2rem 0 0 var(--text)) drop-shadow(-.2rem 0 0 var(--text)) drop-shadow(0 .2rem 0 var(--text)) drop-shadow(0 -.2rem 0 var(--text)) drop-shadow(0 .7rem 1rem rgb(0 0 0 / .35));
+}
+body.reduced .hm-shape { transition: none; }
+
+/* ── герой ── */
+body.hm-home .hm-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  flex: 1 1 auto; min-height: 14rem; max-height: 26rem;
+  width: min(100%, 66rem); margin: .8rem 0 1rem; padding: 1.6rem 2.4rem; box-sizing: border-box;
+  display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: .5rem;
+  border-radius: 2.25rem;
+}
+body.hm-home #hmGamesSection { margin-top: auto; }
+#hmStage#hmStage {
+  position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, var(--soft) 0%, var(--soft) 42%, color-mix(in srgb, var(--hm-tint, var(--accent)) 30%, var(--soft)) 100%);
+}
+#hmStage#hmStage::before, #hmStage#hmStage::after { content: none; display: none; }
+#hmStage#hmStage .hm-layer { left: 42%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40%); mask-image: linear-gradient(90deg, transparent 0, #000 40%); }
+#hmStage#hmStage .hm-art { object-position: 50% 22%; }
+body.hm-home .hm-hero .hm-glance { padding: 0; color: color-mix(in srgb, var(--text) 82%, var(--soft)); }
+body.hm-home .hm-hero .hm-copy { max-width: min(30rem, 56%); }
+#hmRoot .hm-hero .hm-copy h1 { font-size: clamp(2rem, 3.8vw, 4.2rem); color: var(--text); }
+#hmRoot .hm-hero .hm-copy p { color: color-mix(in srgb, var(--text) 82%, var(--soft)); }
+@media (max-width: 900px) {
+  body.hm-home .hm-hero .hm-copy { max-width: 100%; }
+  #hmStage#hmStage .hm-layer { left: 60%; }
+}
