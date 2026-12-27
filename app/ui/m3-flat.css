@@ -1,0 +1,14 @@
+/* M3-flat: одно кольцо фокуса вместо двух, без перекрытия соседей. Грузится последним. */
+
+/* настройки: кольцо внутри кнопки, цвет акцента, элемент поверх соседей */
+html[data-ou] body #shell #content .se-page .se-cat.focused, html[data-ou] body #shell #content .se-page .se-row.focused {
+  outline: none !important;
+  position: relative;
+  z-index: 2;
+  box-shadow: inset 0 0 0 .2rem var(--accent) !important;
+}
+html[data-ou] body #shell #content .se-page .se-cat, html[data-ou] body #shell #content .se-page .se-row { position: relative; }
+
+/* магазин: общий outline убран, остаётся кольцо на обложке и кнопках из store-ui.css */
+html[data-ou] body :is(#shell #content, #modal) [class*="st-"]:is(.focused, :focus-visible) { outline: none !important; outline-offset: 0 !important; }
+html[data-ou] body :is(#shell #content, #modal) [class*="st-"].focused { position: relative; z-index: 2; }
