@@ -48,7 +48,7 @@ html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.active svg {
   }
 }
 html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item:is(.focused, :focus-visible) {
-  outline: .1875rem solid var(--md-sys-color-primary);
+  outline: var(--md-sys-focus-ring-width) solid var(--md-sys-focus-ring-color);
   outline-offset: .125rem;
   color: var(--md-sys-color-on-surface);
 }

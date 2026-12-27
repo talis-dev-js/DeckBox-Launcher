@@ -131,3 +131,13 @@
   --md-sys-elevation-level4: 0 .125rem .1875rem rgb(0 0 0 / .30), 0 .375rem .625rem .25rem rgb(0 0 0 / .15);
   --md-sys-elevation-level5: 0 .25rem .25rem rgb(0 0 0 / .30), 0 .5rem .75rem .375rem rgb(0 0 0 / .15);
 }
+
+/* M3E-SPRING */
+:root {
+  --md-sys-motion-spring-fast-spatial: cubic-bezier(.42, 1.67, .21, .9);
+  --md-sys-motion-spring-fast-spatial-duration: calc(350ms * var(--motion, 1));
+  --md-sys-motion-spring-default-spatial: cubic-bezier(.38, 1.21, .22, 1);
+  --md-sys-motion-spring-default-spatial-duration: calc(500ms * var(--motion, 1));
+  --md-sys-focus-ring-color: var(--md-sys-color-primary);
+  --md-sys-focus-ring-width: .2rem;
+}
