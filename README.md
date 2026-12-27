@@ -2,7 +2,7 @@
 
 A console-style interface for Linux, controlled with a gamepad. A fullscreen shell for your living room: browse Steam, watch YouTube and Twitch and manage downloads from the couch, no mouse needed.
 
-> ⚠️ **Beta 0.0.1.** Everything works, but expect bugs, and the UI is still changing.
+> ⚠️ **Beta 0.0.5.** Everything works, but expect bugs, and the UI is still changing.
 
 ## Features
 - **Home**: time-of-day greeting and Steam recommendations
@@ -49,7 +49,7 @@ python3 launcher.py
 - Steam store region comes from the system locale; set `DECKUI_STEAM_CC=us` to override.
 
 ## Status
-Version 0.0.1 (beta). Linux only for now. There are no prebuilt packages (AppImage, deb) yet, so install from source.
+Version 0.0.5 (beta). Linux only for now. There are no prebuilt packages (AppImage, deb) yet, so install from source.
 
 ## License and credits
 Code: [MIT](LICENSE). Icons, fonts and mascot: [third-party notices](THIRD-PARTY-NOTICES.md).

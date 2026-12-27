@@ -108,7 +108,7 @@ async function download(url, attempt) {
             headers: {
                 "Accept": "application/json, text/html",
                 "Accept-Language": "ru-RU,ru;q=0.9,en;q=0.7",
-                "User-Agent": "DeckBox/0.0.1"
+                "User-Agent": "DeckBox/0.0.5"
             }
         });
 

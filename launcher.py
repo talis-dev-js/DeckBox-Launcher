@@ -100,7 +100,7 @@ if electron and not args.browser:
 
     env["DECKUI_DEV"] = "1" if args.dev else "0"
 
-    print("DeckBox 0.0.1 beta — Electron")
+    print("DeckBox 0.0.5 beta — Electron")
     print("Режим:", "DEV" if args.dev else "CONSOLE")
 
     try:
@@ -276,7 +276,7 @@ else:
         url
     ]
 
-print("DeckBox 0.0.1 beta — Chromium")
+print("DeckBox 0.0.5 beta — Chromium")
 print("Режим:",mode)
 print("Адрес:",url)
 

@@ -1,6 +1,6 @@
 {
   "name": "deckui",
-  "version": "0.0.1",
+  "version": "0.0.5",
   "description": "Console-style, gamepad-driven interface for Linux",
   "main": "main.cjs",
   "private": true,

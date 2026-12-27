@@ -50,7 +50,7 @@ function systemPage() {
             ${option(
                 "noop",
                 "Оболочка",
-                "DeckBox 0.0.1",
+                "DeckBox 0.0.5",
                 "monitor",
                 "Beta"
             )}
