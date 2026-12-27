@@ -10,39 +10,14 @@ function save() {
 }
 
 function customTheme() {
-    const h = config.customHue;
-    const s = config.customSaturation;
-    const l = clamp(config.customLightness, 80, 98);
-
-    const color = light =>
-        `hsl(${h} ${s}% ${clamp(light,0,100)}%)`;
-
-    if (config.customDark) {
-        return {
-            name: "Моя тема",
-            colors: [
-                color(10),
-                color(16),
-                color(23),
-                color(94),
-                color(72),
-                color(75),
-                color(27)
-            ]
-        };
-    }
-
     return {
         name: "Моя тема",
-        colors: [
-            color(l),
-            color(l+5),
-            color(l-7),
-            color(18),
-            color(40),
-            color(37),
-            color(l-13)
-        ]
+        colors: deckTonal(
+            config.customHue,
+            config.customSaturation,
+            config.customDark,
+            config.customLightness
+        )
     };
 }
 

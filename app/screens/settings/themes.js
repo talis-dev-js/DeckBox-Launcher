@@ -1,27 +1,15 @@
 function themesPage() {
     
     const extraThemes = Object.entries(extraPalettes).map(
-        ([name,palette]) => {
-            const hue = palette.hue;
-            const sat = palette.saturation;
-
-            const color = light =>
-                `hsl(${hue} ${sat}% ${light}%)`;
-
-            return {
-                name:name[0].toUpperCase()+name.slice(1),
-
-                colors:palette.dark
-                    ? [
-                        color(10),color(16),color(23),
-                        color(94),color(72),color(75),color(27)
-                    ]
-                    : [
-                        color(92),color(98),color(85),
-                        color(18),color(40),color(37),color(79)
-                    ]
-            };
-        }
+        ([name,palette]) => ({
+            name:name[0].toUpperCase()+name.slice(1),
+            colors:deckTonal(
+                palette.hue,
+                palette.saturation,
+                palette.dark,
+                palette.lightness
+            )
+        })
     );
 
     const all = [

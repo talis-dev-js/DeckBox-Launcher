@@ -10,6 +10,7 @@ let keyboardPreviousFocus = 0;
 let runtimeDetails = null;
 
 const extraPalettes = {
+    peach:{ hue:16, saturation:30, lightness:94, dark:true },
     paper:{
         hue:45,
         saturation:13,

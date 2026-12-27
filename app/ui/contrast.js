@@ -155,3 +155,18 @@ function deckSurfaceFix(colors) {
 function deckContrast(colors) {
   return deckContrastBase(deckSurfaceFix(colors));
 }
+
+/* TONAL-001: palette from one colour, tonal steps like Material 3 */
+function deckTonal(hue, saturation, dark, lightness) {
+  const num = (v, d) => { v = Number(v); return isNaN(v) ? d : v; };
+  const h = Math.round(((num(hue, 0) % 360) + 360) % 360);
+  const s = Math.max(0, Math.min(80, Math.round(num(saturation, 0))));
+  const accent = Math.min(90, Math.round(s * 1.8));
+  const chip = Math.min(90, Math.round(s * 1.5));
+  const c = (sat, tone) => "hsl(" + h + " " + Math.round(sat) + "% " + Math.max(0, Math.min(100, Math.round(tone))) + "%)";
+  if (dark) {
+    return [c(s, 8), c(s, 12), c(s, 19), c(Math.min(s, 20), 93), c(Math.min(s, 16), 75), c(accent, 78), c(chip, 26)];
+  }
+  const l = Math.max(80, Math.min(98, num(lightness, 94)));
+  return [c(s, l), c(s, Math.min(99, l + 4)), c(s, l - 8), c(Math.min(s, 30), 11), c(Math.min(s, 20), 36), c(accent, 34), c(chip, 88)];
+}
