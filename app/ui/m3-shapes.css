@@ -1,0 +1,45 @@
+/* M3E: формы кнопок. Морфинг через border-radius: покой, активная, фокус, нажатие. Грузится после topbar.css. */
+
+/* вкладки */
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item {
+  border-radius: 1.375rem;
+  transition: background-color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard), color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard), border-radius .35s cubic-bezier(.2,.9,.3,1.25);
+}
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.active { border-radius: 1.375rem .55rem 1.375rem .55rem; }
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item:is(.focused, :focus-visible) { border-radius: .9rem; }
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item:is(.pressed, :active) { border-radius: .6rem; }
+
+/* шестерёнка */
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.nav-gear { border-radius: 50%; }
+html[data-m3] body:not(.gx-running) #shell #tabs .tab.form-nav-item.nav-gear:is(.focused, :focus-visible, .active) { border-radius: 30%; }
+
+/* LB / RB */
+html[data-m3] body:not(.gx-running) #shell #tabs .shoulder.form-shoulder, html[data-m3] #shell #pagination .shoulder.form-shoulder { border-radius: .8rem; }
+
+/* шапка: бренд и статус зеркальными листками */
+html[data-m3] body:not(.gx-running) #shell > header .brand { border-radius: .7rem 1.6rem .7rem 1.6rem; }
+html[data-m3] body:not(.gx-running) #shell > header .top-badge { border-radius: .45rem; }
+html[data-m3] body:not(.gx-running) #shell > header .status { border-radius: 1.6rem .7rem 1.6rem .7rem; }
+html[data-m3] body:not(.gx-running) #shell > header .status > span { border-radius: .8rem; }
+
+/* подсказки внизу */
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key { border-radius: .6rem; }
+
+/* кнопка героя: пилюля, при фокусе мягкий квадрат */
+html body.hm-home #shell #content #hmRoot .hm-primary {
+  border-radius: 999px !important;
+  transition: transform .28s cubic-bezier(.2, .9, .3, 1.2), border-radius .35s cubic-bezier(.2,.9,.3,1.25) !important;
+}
+html body.hm-home #shell #content #hmRoot .hm-primary:is(.focused, :focus-visible) { border-radius: 1.1rem !important; }
+html body.hm-home #shell #content #hmRoot .hm-primary:is(.pressed, :active) { border-radius: .8rem !important; }
+
+/* без анимаций */
+html[data-m3] body.reduced #shell #tabs .tab.form-nav-item, html body.reduced.hm-home #hmRoot .hm-primary { transition: none !important; }
+
+/* M3E keys: формы A / B / X / Y / home. Только border-radius, без clip-path. */
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key { display: inline-grid; place-items: center; min-width: 1.9rem; aspect-ratio: 1; padding: 0 .35rem; box-sizing: border-box; font-weight: 700; }
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.a { border-radius: 50%; }
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.b { border-radius: 38%; }
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.x { border-radius: 26%; }
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.y { border-radius: 52% 14% 52% 14%; }
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.home { border-radius: 14% 52% 14% 52%; }
