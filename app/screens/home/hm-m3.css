@@ -55,3 +55,12 @@ body.hm-home .hm-hero .hm-copy { max-width: min(30rem, 56%); }
 
 /* настройка формы: круг */
 .hm-shape.hm-sh-circle { clip-path: url(#hm-s-circle); }
+
+/* HM poster 2:3: вертикальные обложки, как у Steam, одинаковые в покое и в фокусе */
+.hm-poster .hm-shape > .hm-cover { aspect-ratio: 2 / 3; }
+
+/* HM big tiles: крупнее плитки, ровный ряд, место под кольцо фокуса и подпись */
+html body.hm-home #hmRoot { --hm-w: clamp(7rem, min(12vw, 20vh), 15rem); --hm-face: clamp(3.8rem, min(7vw, 13vh), 7rem); }
+html body.hm-home #hmRoot .hm-tile.hm-poster { gap: .9rem; }
+html body.hm-home #hmRoot .hm-rail { gap: 1.2rem; padding-top: 1.4rem; padding-bottom: 1.5rem; }
+.hm-poster .hm-shape.hm-sh-rect > .hm-cover { border-radius: 1.25rem; }
