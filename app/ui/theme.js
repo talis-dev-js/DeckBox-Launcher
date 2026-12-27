@@ -12,7 +12,7 @@ function save() {
 function customTheme() {
     const h = config.customHue;
     const s = config.customSaturation;
-    const l = config.customLightness;
+    const l = clamp(config.customLightness, 80, 98);
 
     const color = light =>
         `hsl(${h} ${s}% ${clamp(light,0,100)}%)`;
@@ -73,6 +73,9 @@ function applyTheme() {
             ? "custom"
             : theme.name.toLowerCase();
 
+    const fixed = deckContrast(theme.colors);
+    formRoot.style.setProperty("--color-on-accent", deckOnAccent(fixed[5]));
+
     const properties = [
         "bg","surface","surface2",
         "text","muted","accent","soft"
@@ -81,7 +84,7 @@ function applyTheme() {
     properties.forEach((property,index) => {
         document.documentElement.style.setProperty(
             `--${property}`,
-            theme.colors[index]
+            fixed[index]
         );
     });
 
