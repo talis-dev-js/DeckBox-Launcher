@@ -60,6 +60,10 @@ function personalizationPage() {
                 esc(wallpaperNames[config.wallpaper])
             )}
 
+            ${shapeRow("app-shape", "Форма приложений", "appShape", true)}
+
+            ${shapeRow("game-shape", "Форма игр", "gameShape", false)}
+
             ${option(
                 "focus-style",
                 "Выделение",
@@ -119,3 +123,34 @@ function cycleWallpaper() {
 
 // Избранное
 
+function shapeLabel(value) {
+    const list = window.DECK_SHAPES || [];
+    const found = list.find(item => item[0] === value);
+    return found ? found[1] : "Авто";
+}
+
+function shapeSwatch(value) {
+    if (!value || value === "auto") return "";
+    return `<span style="display:inline-block;width:1.3rem;height:1.3rem;margin-right:.5rem;vertical-align:middle;background:var(--accent);clip-path:url(#hm-s-${esc(value)})"></span>`;
+}
+
+function shapeRow(action, title, key, withDefs) {
+    const value = config[key] || "auto";
+    const defs = withDefs && typeof deckShapeDefs === "function" ? deckShapeDefs() : "";
+    return option(
+        action,
+        title,
+        "Нажми, чтобы сменить",
+        "layout-grid",
+        defs + shapeSwatch(value) + esc(shapeLabel(value))
+    );
+}
+
+function cycleShape(key) {
+    const list = (window.DECK_SHAPES || []).map(item => item[0]);
+    if (!list.length) return;
+    const at = list.indexOf(config[key] || "auto");
+    config[key] = list[(at + 1) % list.length];
+    save();
+    render(false, true);
+}

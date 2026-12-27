@@ -30,6 +30,8 @@ const defaults = {
     wallpaper: "ambient",
 
     focusStyle: "outline",
+    appShape: "auto",
+    gameShape: "auto",
 
 
 

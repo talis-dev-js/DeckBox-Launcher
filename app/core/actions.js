@@ -577,6 +577,14 @@ async function action(value) {
             cycleHomeStyle();
             break;
 
+        case "app-shape":
+            cycleShape("appShape");
+            break;
+
+        case "game-shape":
+            cycleShape("gameShape");
+            break;
+
         case "wallpaper":
             cycleWallpaper();
             break;

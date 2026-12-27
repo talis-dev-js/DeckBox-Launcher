@@ -38,7 +38,8 @@
     ["blob", ring(blob, 0)],
     ["petal", ring(flower(6, 0.05), 0)],
     ["bloom", ring(flower(8, 0.09), 0)],
-    ["tri", ring(tri, -Math.PI / 2)]
+    ["tri", ring(tri, -Math.PI / 2)],
+    ["circle", ring(function () { return 1; }, 0)]
   ];
   var GAME = ["squircle", "arch", "cookie", "blob", "petal"];
   var APP = ["bloom", "cookie", "tri", "squircle", "blob"];
@@ -49,6 +50,7 @@
     for (i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
     return h;
   }
+  window.DECK_SHAPES = [["auto", "Авто"], ["squircle", "Сквиркл"], ["cookie", "Печенье"], ["bloom", "Цветок"], ["blob", "Капля"], ["tri", "Треугольник"], ["circle", "Круг"], ["arch", "Арка"], ["petal", "Лепесток"]];
   window.deckShapeDefs = function () {
     if (defs !== null) return defs;
     var out = "<svg class=" + Q + "hm-defs" + Q + " width=" + Q + "0" + Q + " height=" + Q + "0" + Q + " aria-hidden=" + Q + "true" + Q + " focusable=" + Q + "false" + Q + "><defs>";
@@ -62,6 +64,8 @@
     var e = entry || {};
     var k = kind || e.kind;
     if (k === "store" || k === "together") return "hm-sh-squircle";
+    var pref = typeof config !== "undefined" && config ? (k === "app" ? config.appShape : config.gameShape) : "auto";
+    if (pref && pref !== "auto" && LIST.some(function (s) { return s[0] === pref; })) return "hm-sh-" + pref;
     var pool = k === "app" ? APP : GAME;
     return "hm-sh-" + pool[hash(e.key || e.name || "") % pool.length];
   };
