@@ -43,3 +43,6 @@ html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.b { border-r
 html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.x { border-radius: 26%; }
 html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.y { border-radius: 52% 14% 52% 14%; }
 html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key.home { border-radius: 14% 52% 14% 52%; }
+
+/* M3E keys size: квадрат, чтобы A был кругом (перебивает width/height из shell.css) */
+html[data-m3] body:not(.gx-running) #shell > footer .form-hint .key { width: 1.85rem; height: 1.85rem; min-width: 1.85rem; min-height: 1.85rem; padding: 0; aspect-ratio: auto; font-size: .9rem; line-height: 1; }
