@@ -37,7 +37,6 @@ function powerMenu() {
         <p>Что будем делать?</p>
 
         <div class="modal-options">
-            ${option("desktop-mode", "Настольный режим", "", "app-window")}
             ${option(
                 "close","Вернуться","",
                 "arrow-left"

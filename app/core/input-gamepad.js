@@ -38,7 +38,7 @@ function pollGamepad() {
 
     
     /* TOUR-001 — экскурсия владеет вводом */
-    if ((window.DeckTour && window.DeckTour.active()) || window.DeckDesktop?.active()) {
+    if (window.DeckTour && window.DeckTour.active()) {
         previousButtons = [];
         held = "";
         requestAnimationFrame(pollGamepad);

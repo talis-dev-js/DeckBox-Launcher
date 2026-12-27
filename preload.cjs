@@ -165,8 +165,6 @@ contextBridge.exposeInMainWorld("deck", {
 
     padBattery: () =>
         ipcRenderer.invoke("pad-battery"),
-    windowMode: mode => ipcRenderer.invoke("deck-window-mode", mode),
-    hasPad: () => ipcRenderer.invoke("deck-has-pad"),
     onPowerMenu: callback =>
         ipcRenderer.on("open-power-menu", callback)
 });
