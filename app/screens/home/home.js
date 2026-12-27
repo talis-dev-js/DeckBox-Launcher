@@ -209,12 +209,13 @@ window.DeckHome = (() => {
         const cover = safeImage(game.portrait) ||
             (id ? STEAM_CDN + id + "/library_600x900.jpg" : "");
         const fallback = safeImage(game.header);
+        const wide = fallback ? `<img class="hm-wide" src="${esc(fallback)}" loading="lazy" draggable="false" alt="">` : "";
 
         if (!cover) {
             return `<span class="hm-sym">${icon("gamepad-2")}</span>`;
         }
 
-        return `<img class="hm-img" src="${esc(cover)}" data-fb="${esc(fallback)}" loading="lazy" draggable="false" alt="">`;
+        return `<img class="hm-img" src="${esc(cover)}" data-fb="${esc(fallback)}" loading="lazy" draggable="false" alt="">${wide}`;
     }
 
     function poster(entry, index) {
@@ -692,8 +693,9 @@ window.DeckHome = (() => {
 
         if (group.classList.contains("hm-rail")) {
             const margin = group.clientWidth * .1;
-            const left = element.offsetLeft;
-            const right = left + element.offsetWidth;
+            const box = hmFinalBox(group, element);
+            const left = box.left;
+            const right = box.right;
 
             let target = null;
 
@@ -716,6 +718,29 @@ window.DeckHome = (() => {
             if (section) section.scrollIntoView({ block: "nearest", behavior });
         }
     }
+
+    function hmFinalBox(group, element) {
+        const style = getComputedStyle(group);
+        const gap = parseFloat(style.columnGap) || 0;
+        let x = parseFloat(style.paddingLeft) || 0;
+
+        for (const tile of group.children) {
+            let w = tile.offsetWidth;
+            const cover = tile.classList.contains("hm-poster") ? tile.querySelector(".hm-cover") : null;
+
+            if (cover) {
+                const side = cover.offsetHeight;
+                w = tile.classList.contains("hm-selected") ? Math.round(side * 1.78) : side;
+            }
+
+            if (tile === element) return { left: x, right: x + w };
+
+            x += w + gap;
+        }
+
+        return { left: element.offsetLeft, right: element.offsetLeft + element.offsetWidth };
+    }
+
 
     function move(direction) {
         const all = focusable();

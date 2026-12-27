@@ -55,3 +55,14 @@ body.hm-home .hm-hero .hm-copy { max-width: min(30rem, 56%); }
 
 /* настройка формы: круг */
 .hm-shape.hm-sh-circle { clip-path: url(#hm-s-circle); }
+
+/* HM expand: игра квадратом, выбранная раскрывается вправо в 16:9 */
+html body.hm-home #hmRoot { --hm-w: clamp(7rem, min(10vw, 18vh), 13rem); }
+html body.hm-home #hmRoot .hm-tile.hm-poster { width: var(--hm-w); transition: width .38s cubic-bezier(.2, .9, .3, 1); }
+html body.hm-home #hmRoot .hm-tile.hm-poster.hm-selected { width: calc(var(--hm-w) * 1.78); }
+html body.hm-home #hmRoot .hm-poster .hm-shape > .hm-cover { aspect-ratio: auto; height: var(--hm-w); clip-path: none; border-radius: 1.6rem; }
+html body.hm-home #hmRoot .hm-tile.hm-poster.focused .hm-shape, html body.hm-home #hmRoot .hm-tile.hm-poster:hover .hm-shape { transform: none; filter: none; }
+html body.hm-home #hmRoot .hm-tile.hm-poster.focused .hm-shape.hm-shape > .hm-cover { box-shadow: 0 0 0 .16rem var(--bg), 0 0 0 .34rem var(--text), 0 .8rem 2rem rgb(0 0 0 / .35); }
+.hm-wide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease .08s; }
+html body.hm-home #hmRoot .hm-selected .hm-wide { opacity: 1; }
+html body.hm-home #hmRoot .hm-rail { padding-top: 1.3rem; padding-bottom: 1.4rem; }
