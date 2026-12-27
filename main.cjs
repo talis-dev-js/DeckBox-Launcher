@@ -1320,3 +1320,5 @@ require("./app/native/steam.cjs").register(
     ipcMain,
     () => mainWindow
 );
+
+require("./app/native/padbattery.cjs").register(ipcMain);

@@ -51,6 +51,7 @@ function statisticsPage() {
         </div>
 
         <div class="actions">
+            ${button("achievements","Достижения")}
             ${button(
                 "clear-statistics",
                 "Очистить статистику"

@@ -163,6 +163,8 @@ contextBridge.exposeInMainWorld("deck", {
     downloadAction: (id, action) =>
         ipcRenderer.invoke("download-action", id, action),
 
+    padBattery: () =>
+        ipcRenderer.invoke("pad-battery"),
     onPowerMenu: callback =>
         ipcRenderer.on("open-power-menu", callback)
 });

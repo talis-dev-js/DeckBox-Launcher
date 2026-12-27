@@ -31,6 +31,9 @@ function render(animate=true,preserve=false,animation="enter") {
         case "favorites":
             html = favoritesPage();
             break;
+        case "achievements":
+            html = achievementsPage();
+            break;
 
         case "statistics":
             html = statisticsPage();
