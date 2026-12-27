@@ -1322,3 +1322,28 @@ require("./app/native/steam.cjs").register(
 );
 
 require("./app/native/padbattery.cjs").register(ipcMain);
+
+ipcMain.handle("deck-window-mode", (event, mode) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    if (!win) return;
+    if (mode === "desktop") {
+        win.setKiosk(false);
+        win.setFullScreen(false);
+        win.setMinimizable(true);
+        win.setMaximizable(true);
+        win.setSize(1280, 800);
+        win.center();
+    } else if (!deckDevelopment) {
+        win.setFullScreen(true);
+        win.setKiosk(true);
+    }
+});
+
+ipcMain.handle("deck-has-pad", async () => {
+    try {
+        const list = await require("node:fs/promises").readFile("/proc/bus/input/devices", "utf8");
+        return /Handlers=.*js[0-9]/.test(list);
+    } catch {
+        return false;
+    }
+});

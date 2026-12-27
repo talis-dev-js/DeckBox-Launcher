@@ -1,0 +1,11 @@
+#desk { position: fixed; inset: 0; z-index: 9000; display: grid; grid-template: auto 1fr / 17rem 1fr; gap: .75rem; padding: .75rem; box-sizing: border-box; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); font-family: var(--md-ref-typeface-plain); cursor: default; }
+#desk[hidden] { display: none; }
+#desk header { grid-column: 1 / -1; display: flex; align-items: center; gap: .75rem; -webkit-app-region: drag; }
+#desk .desk-tab { margin-right: auto; padding: .5rem 1rem; border-radius: 2rem; background: var(--md-sys-color-secondary-container); }
+#desk button, #desk input { -webkit-app-region: no-drag; border: 0; border-radius: 2rem; padding: .6rem 1rem; font: inherit; background: var(--md-sys-color-surface-container-high); color: inherit; }
+#desk button { cursor: pointer; }
+#desk button:hover { background: var(--md-sys-color-secondary-container); }
+#desk aside { display: flex; flex-direction: column; gap: .75rem; min-height: 0; }
+#desk aside div { display: flex; flex-direction: column; gap: .25rem; overflow: auto; }
+#desk aside div button { flex: none; text-align: left; }
+#desk main { padding: 2rem; border-radius: 1.75rem; background: var(--md-sys-color-surface-container); }
