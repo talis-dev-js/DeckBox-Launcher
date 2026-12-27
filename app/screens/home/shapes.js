@@ -41,7 +41,7 @@
     ["tri", ring(tri, -Math.PI / 2)],
     ["circle", ring(function () { return 1; }, 0)]
   ];
-  var GAME = ["rect"];
+  var GAME = ["squircle", "arch", "cookie", "blob", "petal"];
   var APP = ["bloom", "cookie", "tri", "squircle", "blob"];
   var defs = null;
   function hash(s) {
@@ -63,7 +63,7 @@
   window.deckShapeClass = function (entry, kind) {
     var e = entry || {};
     var k = kind || e.kind;
-    if (k === "store" || k === "together") return "hm-sh-rect";
+    if (k === "store" || k === "together") return "hm-sh-squircle";
     var pref = typeof config !== "undefined" && config ? (k === "app" ? config.appShape : config.gameShape) : "auto";
     if (pref && pref !== "auto" && LIST.some(function (s) { return s[0] === pref; })) return "hm-sh-" + pref;
     var pool = k === "app" ? APP : GAME;
