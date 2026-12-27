@@ -15,6 +15,38 @@
   const exact = Object.create(null);
   const patterns = [];
   const missing = new Set();
+  const textOrig = new WeakMap();
+  const attrOrig = new WeakMap();
+  let seen = [];
+
+  function track(node) {
+    seen.push(new WeakRef(node));
+    if (seen.length > 20000) {
+      seen = seen.filter(r => { const n = r.deref(); return n && n.isConnected; });
+    }
+  }
+
+  function restore() {
+    observer.disconnect();
+    for (const r of seen) {
+      const n = r.deref();
+      if (!n) continue;
+      if (n.nodeType === 3) {
+        const rec = textOrig.get(n);
+        if (rec && n.nodeValue === rec[1]) n.nodeValue = rec[0];
+        textOrig.delete(n);
+      } else {
+        const rec = attrOrig.get(n);
+        if (rec) {
+          for (const a of Object.keys(rec)) {
+            if (n.getAttribute(a) === rec[a][1]) n.setAttribute(a, rec[a][0]);
+          }
+        }
+        attrOrig.delete(n);
+      }
+    }
+    seen = [];
+  }
 
   function detect() {
     try {
@@ -76,7 +108,11 @@
     if (!v || !CYR.test(v)) return;
     if (skipped(node.parentElement)) return;
     const r = translateText(v);
-    if (r !== v) node.nodeValue = r;
+    if (r !== v) {
+      textOrig.set(node, [v, r]);
+      track(node);
+      node.nodeValue = r;
+    }
   }
 
   function fixAttrs(el) {
@@ -84,7 +120,12 @@
       const v = el.getAttribute(a);
       if (!v || !CYR.test(v)) continue;
       const r = translateText(v);
-      if (r !== v) el.setAttribute(a, r);
+      if (r !== v) {
+        let rec = attrOrig.get(el);
+        if (!rec) { rec = {}; attrOrig.set(el, rec); track(el); }
+        rec[a] = [v, r];
+        el.setAttribute(a, r);
+      }
     }
   }
 
@@ -135,7 +176,10 @@
   function set(next) {
     if (!LANGS.includes(next) || next === lang) return;
     try { localStorage.setItem(KEY, next); } catch {}
-    location.reload();
+    lang = next;
+    document.documentElement.lang = lang;
+    if (lang === "en") start(); else restore();
+    document.dispatchEvent(new CustomEvent("deck-lang", { detail: lang }));
   }
 
   function toggle() {
