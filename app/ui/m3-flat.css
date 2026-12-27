@@ -12,3 +12,6 @@ html[data-ou] body #shell #content .se-page .se-cat, html[data-ou] body #shell #
 /* магазин: общий outline убран, остаётся кольцо на обложке и кнопках из store-ui.css */
 html[data-ou] body :is(#shell #content, #modal) [class*="st-"]:is(.focused, :focus-visible) { outline: none !important; outline-offset: 0 !important; }
 html[data-ou] body :is(#shell #content, #modal) [class*="st-"].focused { position: relative; z-index: 2; }
+
+/* магазин: размытый фон-обложка давал прямоугольную плашку */
+html[data-ou] body #shell #content .st-backdrop { display: none !important; }
