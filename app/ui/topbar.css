@@ -1,0 +1,21 @@
+/* TOPBAR-001: top bar pills, brand on the left, status on the right, island stays in the centre */
+
+html[data-m3] body:not(.gx-running) #shell > header .brand { gap: .6rem; padding: .4rem 1.1rem .4rem .8rem; border-radius: 999rem; background: var(--md-sys-color-surface-container-high); font-size: 1.3rem; letter-spacing: -.02em; }
+
+html[data-m3] body:not(.gx-running) #shell > header .top-badge { padding: .12rem .6rem; border-radius: 999rem; background: var(--soft); color: var(--text); font-family: var(--md-ref-typeface-plain); font-size: .78rem; font-weight: 600; letter-spacing: .02em; }
+
+html[data-m3] body:not(.gx-running) #shell > header .status { gap: .1rem; padding: .3rem .55rem; border-radius: 999rem; background: var(--md-sys-color-surface-container-high); }
+
+html[data-m3] body:not(.gx-running) #shell > header .status > span { padding: .2rem .55rem; border-radius: 999rem; background: none; color: var(--md-sys-color-on-surface); font-size: 1.05rem; font-weight: 600; }
+
+html[data-m3] body:not(.gx-running) #shell > header .status > span:empty { display: none; }
+
+html[data-m3] body:not(.gx-running) #shell > header .status > .pad-dots { display: none; align-items: center; gap: .28rem; padding: .2rem .5rem .2rem 0; }
+
+html[data-m3] body:not(.gx-running) #shell > header .status > .pad-dots[data-lit="1"], html[data-m3] body:not(.gx-running) #shell > header .status > .pad-dots[data-lit="2"], html[data-m3] body:not(.gx-running) #shell > header .status > .pad-dots[data-lit="3"], html[data-m3] body:not(.gx-running) #shell > header .status > .pad-dots[data-lit="4"] { display: inline-flex; }
+
+html[data-m3] body:not(.gx-running) #shell > header .pad-dots i { display: block; width: .55rem; height: .55rem; border-radius: 50%; background: color-mix(in srgb, var(--md-sys-color-on-surface-variant) 35%, transparent); }
+
+html[data-m3] body:not(.gx-running) #shell > header .pad-dots i.on { background: var(--md-sys-color-primary); box-shadow: 0 0 .55rem color-mix(in srgb, var(--md-sys-color-primary) 75%, transparent); }
+
+html[data-m3] body:not(.gx-running) #shell > header #clock { display: none; }

@@ -797,6 +797,7 @@ handleMain("deck-fullscreen", () => {
 
 handleMain("deck-runtime-info", () => ({
     electron: process.versions.electron,
+    version: require("./package.json").version,
     chromium: process.versions.chrome,
     node: process.versions.node,
     development: deckDevelopment,
