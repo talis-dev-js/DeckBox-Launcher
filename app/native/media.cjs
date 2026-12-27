@@ -147,7 +147,7 @@ function register(getWindow) {
         wc.on("before-input-event", (event, input) => {
             if (input.type !== "keyDown") return;
 
-            if (input.key === "F10" || (input.key === "Escape" && !tvMode)) {
+            if (input.key === "F10") {
                 event.preventDefault();
                 closeMedia();
             }
@@ -314,8 +314,6 @@ function register(getWindow) {
         if (action === "back") {
             if (wc.navigationHistory.canGoBack()) {
                 wc.navigationHistory.goBack();
-            } else {
-                closeMedia();
             }
 
             return;

@@ -1,0 +1,36 @@
+/* EXIT-001 · полоса удержания Start + Select */
+#exitHold {
+    position: fixed;
+    left: 50%;
+    bottom: 5.5rem;
+    transform: translateX(-50%);
+    z-index: 9995;
+    display: none;
+    align-items: center;
+    gap: 1rem;
+    padding: .9rem 1.6rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface2) 94%, transparent);
+    color: var(--text);
+    border: 2px solid var(--accent);
+    font-size: clamp(1rem, 2.2vmin, 1.4rem);
+    font-weight: 600;
+    box-shadow: 0 .6rem 2rem rgba(0, 0, 0, .45);
+    pointer-events: none;
+}
+#exitHold.show { display: flex; }
+#exitHold i {
+    display: block;
+    width: clamp(8rem, 20vmin, 14rem);
+    height: .6rem;
+    border-radius: 999px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--muted) 30%, transparent);
+}
+#exitHold b {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width .1s linear;
+}

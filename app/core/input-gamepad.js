@@ -244,11 +244,15 @@ function pollGamepad() {
 
             
             if (!keyboardActive && triggered(8)) {
-                notificationMenu();
+                setTimeout(() => {
+                    if (!(window.DeckExit && window.DeckExit.combo())) notificationMenu();
+                }, 160);
             }
 
             if (!keyboardActive && triggered(9)) {
-                powerMenu();
+                setTimeout(() => {
+                    if (!(window.DeckExit && window.DeckExit.combo())) powerMenu();
+                }, 160);
             }
 
 

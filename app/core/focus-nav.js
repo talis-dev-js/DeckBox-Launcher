@@ -568,7 +568,7 @@ function back() {
 
     if (view !== "home") {
         open("home",false,"reverse");
-    } else {
-        powerMenu();
+    } else if (window.DeckExit) {
+        window.DeckExit.hint();
     }
 }

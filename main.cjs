@@ -198,6 +198,11 @@ app.whenReady().then(() => {
         }
     );
 
+    // Стандартное меню Electron закрывало приложение по Ctrl+Q без подтверждения.
+    if (typeof deckDevelopment === "undefined" || !deckDevelopment) {
+        require("electron").Menu.setApplicationMenu(null);
+    }
+
     createWindow();
 });
 
