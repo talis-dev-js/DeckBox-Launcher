@@ -94,6 +94,8 @@ function confirmPower(action) {
 }
 
 function notificationMenu() {
+    /* NOTICE-001 */
+    if (window.DeckNotice && window.DeckNotice.center()) return;
     modal(`
         <h2>Уведомления</h2>
 

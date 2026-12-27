@@ -118,6 +118,8 @@ function feedback(type="move") {
 /* Уведомления */
 
 function toast(message) {
+    /* NOTICE-001 */
+    if (window.DeckNotice && window.DeckNotice.toast(message)) return;
     $("toast").textContent = message;
     $("toast").classList.remove("hidden");
 
@@ -128,7 +130,9 @@ function toast(message) {
     },2700);
 }
 
-function notify(message) {
+function notify(message, options) {
+    /* NOTICE-001 */
+    if (window.DeckNotice && window.DeckNotice.push(message, options)) return;
     notifications.unshift(message);
     notifications = notifications.slice(0,12);
 

@@ -80,11 +80,16 @@ async function action(value) {
             island();
             break;
 
+        case "nt-open":
+            window.DeckNotice?.pick(arg); /* NOTICE-001 */
+            break;
+
         case "notifications":
             notificationMenu();
             break;
 
         case "clear-notifications":
+            window.DeckNotice?.clear();
             notifications = [];
             closeModal();
             break;

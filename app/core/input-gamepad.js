@@ -181,6 +181,22 @@ function pollGamepad() {
 
         if (triggered(0)) select();
         if (triggered(1)) back();
+        if (
+            window.DeckNoticePanel &&
+            window.DeckNoticePanel.open() &&
+            (triggered(2) || triggered(3))
+        ) {
+            if (triggered(2)) window.DeckNoticePanel.remove();
+            else window.DeckNoticePanel.wipe();
+
+            previousButtons = pad.buttons.map(
+                button => button.pressed
+            );
+
+            requestAnimationFrame(pollGamepad);
+            return;
+        }
+
 
         if (config.configured) {
             

@@ -84,6 +84,12 @@
     E.notify = function(title, description = "", icon = "✦", id = "") {
         if (!E.settings.notifications) return;
 
+        /* NOTICE-001 */
+        if (window.DeckNotice) {
+            window.DeckNotice.push(String(title), { text: String(description), icon: String(icon), id: String(id) });
+            return;
+        }
+
         const key = id || title;
 
         if (current?.key === key) return;

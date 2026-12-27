@@ -161,7 +161,7 @@ function settings() {
                         "Уведомления",
                         "Последние события",
                         "bell",
-                        String(notifications.length)
+                        String(window.DeckNotice ? window.DeckNotice.count() : notifications.length)
                     ),
                     seRow(
                         "island",
