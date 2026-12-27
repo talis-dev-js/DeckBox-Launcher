@@ -32,6 +32,7 @@ const defaults = {
     focusStyle: "outline",
     appShape: "auto",
     gameShape: "auto",
+    winter: true,
 
 
 

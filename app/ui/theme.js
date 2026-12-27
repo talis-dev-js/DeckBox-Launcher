@@ -51,6 +51,19 @@ function applyTheme() {
     const fixed = deckContrast(theme.colors);
     formRoot.style.setProperty("--color-on-accent", deckOnAccent(fixed[5]));
 
+    /* THEME_EARLY_001: кэш темы для раннего скрипта */
+    try {
+        localStorage.setItem("deckui.themecache.v1", JSON.stringify({
+            c: fixed,
+            s: formRoot.dataset.formScheme,
+            n: formRoot.dataset.formTheme,
+            o: String(formRoot.style.getPropertyValue("--color-on-accent")).trim(),
+            r: (config.radius / 17) + "rem",
+            u: config.scale / 100,
+            m: 100 / config.speed
+        }));
+    } catch {}
+
     const properties = [
         "bg","surface","surface2",
         "text","muted","accent","soft"

@@ -155,10 +155,26 @@ function deckMochiGeometry(frame = {}) {
 
     return {
         body: bodyD,
-        tail: tailD
+        tail: tailD,
+        ...deckMochiHat(right)
     };
 }
 
+
+/* WINTER_001: пиксельная шапка на правом ухе, та же сетка 32x22 */
+function deckMochiHat(r) {
+    const rect = (x, y, w, h) => `M${x} ${y}h${w}v${h}h${-w}Z`;
+    const red = [
+        rect(24, r - 1, 4, 1),
+        rect(23, r, 5, 1),
+        rect(22, r + 1, 8, 2)
+    ];
+    const white = [
+        rect(28, r - 1, 2, 2),
+        rect(21, r + 3, 9, 2)
+    ];
+    return { hatRed: red.join(""), hatWhite: white.join("") };
+}
 
 function deckMochiFrame(
     tick,
@@ -467,6 +483,12 @@ function deckMochiCreateEngine() {
             cache.tail.setAttribute("d",shape.tail);
         }
 
+        const hatRed = node.querySelector("[data-hat-red]");
+        const hatWhite = node.querySelector("[data-hat-white]");
+        if (hatRed && hatWhite && shape.hatRed) {
+            hatRed.setAttribute("d", shape.hatRed);
+            hatWhite.setAttribute("d", shape.hatWhite);
+        }
         cache.key = key;
     }
 
@@ -589,6 +611,8 @@ function deckMochiCreateEngine() {
                     fill-rule="evenodd"
                     d="${shape.body}"
                 />
+            <path data-hat-red fill="#d92d3a" d="${shape.hatRed}" />
+                <path data-hat-white fill="#ffffff" d="${shape.hatWhite}" />
             </svg>
         `;
     }

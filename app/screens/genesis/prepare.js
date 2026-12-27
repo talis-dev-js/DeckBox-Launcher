@@ -61,23 +61,28 @@ window.DeckPrepare = (() => {
         return now ? now.title : "Это займёт немного времени.";
     }
 
+    function must() {
+        return !(state.data && state.data.done && state.data.ok);
+    }
+
+    function note() {
+        return must() ? `<p class="wz-must">Этот шаг обязателен: без компонентов DeckBox не заработает.</p>` : "";
+    }
+
     function tail() {
         const d = state.data;
 
-        if (d && d.done && !d.ok) {
-            return btn("gx:next", "Продолжить", "arrow-right", "") + btn("gx:prep-retry", "Повторить", "", "ghost");
-        }
-
+        if (d && d.done && !d.ok) return btn("gx:prep-retry", "Повторить", "", "");
         if (d && d.done) return btn("gx:next", "Продолжить", "arrow-right", "");
 
-        return btn("gx:next", "Пропустить", "arrow-right", "ghost");
+        return `<button class="wz-btn ghost" disabled><span>Идёт установка</span></button>`;
     }
 
     function screen() {
         return `<div class="wz-scene" id="wzPrep">` +
             `<div class="wz-mochi wz-big">${mochiSvg()}</div>` +
             `<div class="wz-copy"><h1>Подготавливаем DeckBox</h1><p id="wzPrepLine">${esc(headline())}</p></div>` +
-            `<ul class="wz-steps" id="wzPrepSteps">${rows()}</ul>` +
+            `<ul class="wz-steps" id="wzPrepSteps">${rows()}</ul>${note()}` +
             `<div class="wz-actions">${tail()}</div></div>`;
     }
 
@@ -173,7 +178,8 @@ window.DeckPrepare = (() => {
     }
 
     function busy() {
-        return false;
+        if (!document.getElementById("wzPrep")) return false;
+        return must();
     }
 
     return { enter, screen, handle, busy };

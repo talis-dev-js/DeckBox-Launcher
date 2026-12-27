@@ -64,7 +64,7 @@ async function init() {
         window.deck.onIsland(island);
     }
 
-    await sleep(config.animations ? 1600 : 100);
+    await sleep(config.animations ? 2600 : 100);
 
     if (config.configured) {
         render(true);
@@ -72,11 +72,12 @@ async function init() {
         renderSetup();
     }
 
+    const bootMs = window.deckBoot ? window.deckBoot.finish() : 700;
     $("boot").classList.add("done");
 
     pollGamepad();
 
-    await sleep(700);
+    await sleep(bootMs);
 
     $("boot").remove();
 }

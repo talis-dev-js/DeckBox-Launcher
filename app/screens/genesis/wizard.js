@@ -1,10 +1,15 @@
-/* WIZARD-049 · мастер первой настройки (замена genesis.js).
+/* WIZARD-050 · мастер первой настройки.
+   Шаги: приветствие (один раз), язык, устройство, тема, вид и звук, Мяво, источник загрузок, подготовка, итог.
    API прежний: render, next, previous, restart, handle, active, move. */
 window.DeckGenesis = (() => {
     "use strict";
 
-    const version = "1.2.0";
-    const routes = ["welcome", "play", "look", "tune", "mascot", "load", "prepare", "done"];
+    const version = "2.0.0";
+    const routes = ["intro", "lang", "device", "theme", "feel", "mascot", "source", "prepare", "done"];
+    const FIRST = 1;
+    const GREETINGS = ["Привет", "Hello", "Привіт", "Hola", "Bonjour", "Hallo", "こんにちは"];
+    const FINAL = "Добро пожаловать в DeckBox";
+    const SELECTABLE = ["lang", "device", "theme", "source"];
 
     const devices = [
         ["tv", "Телевизор", "Играю с дивана", "tv"],
@@ -12,7 +17,7 @@ window.DeckGenesis = (() => {
         ["portable", "Портатив", "Небольшой экран", "gamepad-2"]
     ];
 
-    const state = { started: false, preview: null, page: "" };
+    const state = { started: false, preview: null, page: "", timers: [], langBusy: false, langAt: 0 };
 
     function current() {
         return routes[setupStep] || routes[0];
@@ -26,6 +31,64 @@ window.DeckGenesis = (() => {
         config.genesisStep = setupStep;
         config.genesisVersion = version;
         save();
+    }
+
+    function motionOff() {
+        const media = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const body = document.body && document.body.classList.contains("reduced");
+        return Boolean(media) || Boolean(body) || config.animations === false;
+    }
+
+    function tr(text) {
+        try { return window.DeckI18n ? window.DeckI18n.t(text) : text; } catch (e) { return text; }
+    }
+
+    /* ---------- первая анимация ---------- */
+
+    function at(ms, fn) {
+        state.timers.push(setTimeout(fn, ms));
+    }
+
+    function stopIntro() {
+        state.timers.forEach(id => clearTimeout(id));
+        state.timers = [];
+    }
+
+    function show(el, text) {
+        el.textContent = text;
+        if (el.animate) {
+            el.animate(
+                [{ opacity: 0, transform: "translateY(16px) scale(.96)" }, { opacity: 1, transform: "none" }],
+                { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" }
+            );
+        }
+    }
+
+    function startIntro(root) {
+        const hello = root.querySelector("#wzHello");
+        const start = root.querySelector("#wzStart");
+        const mochiEl = root.querySelector(".wz-mochi .mochi");
+        if (!hello || !start) return;
+
+        const reveal = () => {
+            hello.classList.add("wz-final");
+            start.classList.add("wz-in");
+            if (active() && current() === "intro") setFocus(0);
+        };
+
+        if (motionOff()) {
+            hello.textContent = tr(FINAL);
+            reveal();
+            return;
+        }
+
+        if (mochiEl) mochiEl.classList.add("sleeping");
+        at(900, () => { if (mochiEl) mochiEl.classList.remove("sleeping"); });
+        GREETINGS.forEach((word, i) => at(1300 + i * 480, () => show(hello, word)));
+        at(1300 + GREETINGS.length * 480 + 250, () => {
+            show(hello, tr(FINAL));
+            reveal();
+        });
     }
 
     /* ---------- темы ---------- */
@@ -98,7 +161,7 @@ window.DeckGenesis = (() => {
     }
 
     function previewTheme(id) {
-        if (!active() || current() !== "look") return;
+        if (!active() || current() !== "theme") return;
         if (state.preview === id) return;
 
         const original = themeSnapshot();
@@ -134,14 +197,15 @@ window.DeckGenesis = (() => {
     function mochiSvg() {
         let s = "";
         try { s = mochi("wz-mochi-svg"); } catch (e) { s = ""; }
-        return s.replace('viewBox="0 0 32 22"', 'viewBox="1 3 29 17"');
+        const q = String.fromCharCode(34);
+        return s.replace("viewBox=" + q + "0 0 32 22" + q, "viewBox=" + q + "1 3 29 17" + q);
     }
 
     function copy(title, text) {
         return `<div class="wz-copy"><h1>${esc(title)}</h1><p>${esc(text)}</p></div>`;
     }
 
-    function card(id, title, text, ico) {
+    function deviceCard(id, title, text, ico) {
         const sel = config.displayMode === id;
         return `<button class="wz-card ${sel ? "wz-sel" : ""}" data-action="gx:set:displayMode:${id}" aria-pressed="${sel}">` +
             `${icon(ico)}<b>${esc(title)}</b><span>${esc(text)}</span></button>`;
@@ -184,10 +248,36 @@ window.DeckGenesis = (() => {
     }
 
     const SCALES = [85, 90, 95, 100, 105, 110, 115];
-    const FLIPS = ["sound", "vibration"];
+    const FLIPS = ["sound", "vibration", "animations"];
+
+    function langCodes() {
+        const api = window.DeckI18n;
+        if (!api) return ["ru"];
+        const raw = api.list;
+        let list = [];
+        if (Array.isArray(raw)) {
+            list = raw.map(x => typeof x === "string" ? x : (x && (x.code || x.id || x.lang)));
+        } else if (raw && typeof raw === "object") {
+            list = Object.keys(raw);
+        }
+        list = list.filter(x => typeof x === "string" && /^[a-z]{2,3}$/.test(x));
+        return list.length ? list : ["ru", "en"];
+    }
 
     function langName() {
         return window.DeckI18n ? window.DeckI18n.name(window.DeckI18n.lang()) : "Русский";
+    }
+
+    function langCard(code) {
+        const sel = window.DeckI18n && window.DeckI18n.lang() === code;
+        const name = window.DeckI18n ? window.DeckI18n.name(code) : code;
+        return `<button class="wz-card ${sel ? "wz-sel" : ""}" data-action="gx:lang:${esc(code)}" aria-pressed="${Boolean(sel)}">` +
+            `${icon("languages")}<b>${esc(name)}</b><span>${esc(code.toUpperCase())}</span></button>`;
+    }
+
+    function shapeText() {
+        const value = config.appShape || "auto";
+        try { return typeof shapeLabel === "function" ? shapeLabel(value) : String(value); } catch (e) { return String(value); }
     }
 
     function sourceName() {
@@ -216,19 +306,29 @@ window.DeckGenesis = (() => {
     }
 
     const screens = {
-        welcome() {
-            return `<div class="wz-scene">
+        intro() {
+            return `<div class="wz-intro">
                 <div class="wz-mochi wz-big">${mochiSvg()}</div>
-                ${copy("Добро пожаловать", "Настроим DeckBox за минуту.")}
-                <div class="wz-actions">${btn("setup-next", "Начать", "arrow-right")}</div>
+                <div class="wz-hello" id="wzHello"></div>
+                <div class="wz-actions wz-late" id="wzStart">${btn("gx:next", "Начать", "arrow-right")}</div>
             </div>`;
         },
 
-        play() {
+        lang() {
+            return `<div class="wz-scene">
+                <div class="wz-copy"><h1>Language · Язык</h1></div>
+                <div class="wz-cards wz-two">
+                    ${langCodes().map(langCard).join("")}
+                </div>
+                <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
+            </div>`;
+        },
+
+        device() {
             return `<div class="wz-scene">
                 ${copy("Как будешь играть?", "Выбери основное устройство.")}
                 <div class="wz-cards">
-                    ${devices.map(d => card(d[0], d[1], d[2], d[3])).join("")}
+                    ${devices.map(d => deviceCard(d[0], d[1], d[2], d[3])).join("")}
                 </div>
                 <div class="wz-pad" id="wzPad">${padLine()}</div>
                 <div class="wz-actions">
@@ -238,12 +338,31 @@ window.DeckGenesis = (() => {
             </div>`;
         },
 
-        look() {
+        theme() {
             return `<div class="wz-scene wz-wide">
-                ${copy("Выбери настроение", "Переключай темы, окно меняется сразу.")}
+                ${copy("Выбери настроение", "Нажми на тему, чтобы применить её.")}
                 <div class="wz-themes">${themeChips()}</div>
                 <h2 class="wz-caption" id="wzThemeName">${esc(themeName())}</h2>
                 <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
+            </div>`;
+        },
+
+        feel() {
+            return `<div class="wz-split">
+                <div class="wz-side">
+                    <div class="wz-mochi">${mochiSvg()}</div>
+                    ${copy("Вид и звук", "Подгони DeckBox под свой экран.")}
+                </div>
+                <div class="wz-side">
+                    <div class="wz-list">
+                        ${rowOpt("scale", "Масштаб", String(config.scale || 100) + "%", "monitor")}
+                        ${rowOpt("shape", "Форма плиток", shapeText(), "palette")}
+                        ${rowFlip("animations", "Анимации", "Плавные переходы и живой Мяво", "sparkles")}
+                        ${rowFlip("sound", "Звуки интерфейса", "Щелчки при навигации", "volume-2")}
+                        ${rowFlip("vibration", "Вибрация геймпада", "Отклик на нажатия", "vibrate")}
+                    </div>
+                    <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
+                </div>
             </div>`;
         },
 
@@ -264,25 +383,7 @@ window.DeckGenesis = (() => {
             </div>`;
         },
 
-        tune() {
-            return `<div class="wz-split">
-                <div class="wz-side">
-                    <div class="wz-mochi">${mochiSvg()}</div>
-                    ${copy("Вид и звук", "Подгони DeckBox под свой экран.")}
-                </div>
-                <div class="wz-side">
-                    <div class="wz-list">
-                        ${rowOpt("lang", "Язык", langName(), "languages")}
-                        ${rowOpt("scale", "Масштаб", String(config.scale || 100) + "%", "monitor")}
-                        ${rowFlip("sound", "Звуки интерфейса", "Щелчки при навигации", "volume-2")}
-                        ${rowFlip("vibration", "Вибрация геймпада", "Отклик на нажатия", "vibrate")}
-                    </div>
-                    <div class="wz-actions">${btn("gx:next", "Продолжить", "arrow-right")}</div>
-                </div>
-            </div>`;
-        },
-
-        load() {
+        source() {
             return `<div class="wz-scene">
                 ${copy("Откуда качать игры?", "Это можно поменять в настройках.")}
                 <div class="wz-cards">
@@ -322,11 +423,13 @@ window.DeckGenesis = (() => {
     function render(index = 0) {
         const root = $("setup");
 
+        stopIntro();
+
         if (!state.started) {
             state.started = true;
             const stored = Number(config.genesisStep);
             if (config.genesisVersion === version &&
-                Number.isInteger(stored) && stored >= 0 && stored < routes.length) {
+                Number.isInteger(stored) && stored >= FIRST && stored < routes.length) {
                 setupStep = stored;
             } else {
                 setupStep = 0;
@@ -347,28 +450,35 @@ window.DeckGenesis = (() => {
         root.classList.add("wz");
         document.body.classList.add("gx-running");
 
-        const dots = routes.map((n, i) =>
-            `<i class="${i < setupStep ? "done" : i === setupStep ? "now" : ""}"></i>`
-        ).join("");
+        const dots = page === "intro" ? "" : routes.slice(FIRST).map((n, i) => {
+            const at = i + FIRST;
+            return `<i class="${at < setupStep ? "done" : at === setupStep ? "now" : ""}"></i>`;
+        }).join("");
+
+        const bottom = page === "intro"
+            ? `<div class="wz-bottom"><span></span><span></span><span></span></div>`
+            : `<div class="wz-bottom">
+                    ${setupStep > FIRST ? btn("gx:back", "Назад", "arrow-left", "ghost small") : "<span></span>"}
+                    <div class="wz-hints"><span>Ⓐ Выбрать</span><span>Ⓑ Назад</span></div>
+                    <span></span>
+                </div>`;
 
         root.innerHTML = `
             <div class="wz-frame">
                 <div class="wz-dots">${dots}</div>
                 <div class="wz-stage ${changed ? "wz-enter" : ""}" id="wzStage">${screens[page]()}</div>
-                <div class="wz-bottom">
-                    ${setupStep > 0 ? btn("gx:back", "Назад", "arrow-left", "ghost small") : "<span></span>"}
-                    <div class="wz-hints"><span>Ⓐ Выбрать</span><span>Ⓑ Назад</span></div>
-                    <span></span>
-                </div>
+                ${bottom}
             </div>`;
 
         icons();
         if (typeof updateIsland === "function") updateIsland();
 
-        if (changed && (page === "play" || page === "look" || page === "load")) {
+        if (changed && SELECTABLE.includes(page)) {
             const sel = root.querySelector(".wz-sel");
             if (sel) index = Math.max(0, Array.from(focusable()).indexOf(sel));
         }
+
+        if (page === "intro") startIntro(root);
 
         setFocus(index);
         keep();
@@ -383,12 +493,14 @@ window.DeckGenesis = (() => {
 
     function previous() {
         if (window.DeckPrepare?.busy()) return;
+        if (setupStep <= FIRST) return;
         clearPreview();
-        setupStep = Math.max(0, setupStep - 1);
+        setupStep = setupStep - 1;
         render();
     }
 
     function restart() {
+        stopIntro();
         clearPreview();
         setupStep = 0;
         config.genesisStep = 0;
@@ -398,6 +510,7 @@ window.DeckGenesis = (() => {
 
     function finish() {
         if (window.DeckPrepare?.busy()) return;
+        stopIntro();
         clearPreview();
         state.started = false;
         state.page = "";
@@ -485,6 +598,13 @@ window.DeckGenesis = (() => {
                 await finish();
                 return;
 
+            case "lang":
+                if (!window.DeckI18n || typeof window.DeckI18n.set !== "function") return;
+                if (!langCodes().includes(key)) return;
+                state.langBusy = true;
+                try { window.DeckI18n.set(key); } finally { state.langBusy = false; }
+                break;
+
             case "theme":
                 clearPreview();
                 setPalette(key);
@@ -492,15 +612,15 @@ window.DeckGenesis = (() => {
                 break;
 
             case "opt":
-                if (key === "lang") {
-                    if (!window.DeckI18n || typeof window.DeckI18n.toggle !== "function") return;
-                    window.DeckI18n.toggle();
-                    break;
-                }
                 if (key === "scale") {
                     const at = SCALES.indexOf(Number(config.scale));
                     config.scale = SCALES[(at + 1) % SCALES.length];
                     applyTheme();
+                    break;
+                }
+                if (key === "shape") {
+                    if (typeof cycleShape !== "function") return;
+                    cycleShape("appShape");
                     break;
                 }
                 return;
@@ -544,23 +664,8 @@ window.DeckGenesis = (() => {
         render(index);
     }
 
-    document.addEventListener("focusin", event => {
-        if (!active() || current() !== "look") return;
-        const item = event.target.closest("[data-gx-theme]");
-        if (item) previewTheme(item.dataset.gxTheme);
-        else clearPreview();
-    });
-
-    document.addEventListener("pointerover", event => {
-        if (!active() || current() !== "look") return;
-        if (document.body.classList.contains("gamepad")) return;
-        const item = event.target.closest("[data-gx-theme]");
-        if (item) previewTheme(item.dataset.gxTheme);
-        else if (event.target.closest("#setup")) clearPreview();
-    });
-
     function padRefresh() {
-        if (!active() || current() !== "play") return;
+        if (!active() || current() !== "device") return;
         const el = document.getElementById("wzPad");
         if (el) {
             el.innerHTML = padLine();
@@ -570,6 +675,18 @@ window.DeckGenesis = (() => {
 
     window.addEventListener("gamepadconnected", padRefresh);
     window.addEventListener("gamepaddisconnected", padRefresh);
+
+    /* смена языка снаружи (Ctrl+Shift+L и т.п.): перерисовываем мастер сразу */
+    function onLang() {
+        if (state.langBusy || !active()) return;
+        const now = Date.now();
+        if (now - state.langAt < 80) return;
+        state.langAt = now;
+        render(focusIndex);
+    }
+
+    document.addEventListener("deck-lang", onLang);
+    window.addEventListener("deck-lang", onLang);
 
     return {
         render,

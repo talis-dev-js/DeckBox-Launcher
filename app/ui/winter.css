@@ -1,0 +1,28 @@
+/* WINTER_002 · слой снега и шапка Мяво */
+#winterSnow {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9990;
+}
+
+.mochi [data-hat-red],
+.mochi [data-hat-white] {
+    display: none;
+}
+
+body.winter .mochi {
+    overflow: visible;
+}
+
+body.winter .mochi [data-hat-red] {
+    display: inline;
+    fill: #d92d3a !important;
+}
+
+body.winter .mochi [data-hat-white] {
+    display: inline;
+    fill: #ffffff !important;
+}
