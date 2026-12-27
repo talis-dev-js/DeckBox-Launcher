@@ -2,6 +2,7 @@
 
 let guideDown = 0;
 let guideLongPress = false;
+let holdSteps = 0;
 
 function pollGamepad() {
     if (window.deckMediaActive) {
@@ -97,10 +98,22 @@ function pollGamepad() {
         else if (pressed(14)) direction = "left";
         else if (pressed(15)) direction = "right";
 
-        else if (Math.max(Math.abs(x),Math.abs(y)) > threshold) {
-            direction = Math.abs(x) > Math.abs(y)
-                ? x > 0 ? "right" : "left"
-                : y > 0 ? "down" : "up";
+        else {
+            const flat = held === "left" || held === "right";
+            const along = flat ? x : y;
+            const across = flat ? y : x;
+            const heldSign = held === "left" || held === "up" ? -1 : 1;
+            if (
+                held &&
+                along * heldSign > threshold * .7 &&
+                Math.abs(across) < Math.abs(along) * 1.4
+            ) {
+                direction = held;
+            } else if (Math.max(Math.abs(x), Math.abs(y)) > threshold) {
+                direction = Math.abs(x) > Math.abs(y)
+                    ? x > 0 ? "right" : "left"
+                    : y > 0 ? "down" : "up";
+            }
         }
 
         const now = performance.now();
@@ -161,12 +174,12 @@ function pollGamepad() {
 
             if (direction !== held) {
                 held = direction;
+                holdSteps = 0;
                 repeatAt = now+370;
-
                 move(direction);
-
             } else if (now >= repeatAt) {
-                repeatAt = now+config.repeat;
+                holdSteps++;
+                repeatAt = now + config.repeat * Math.max(.55, 1 - holdSteps * .09);
                 move(direction);
             }
         } else {

@@ -89,8 +89,9 @@ function setFocus(index) {
     }
 
     if (
-        (view === "store" || view === "downloads") &&
-        getRoot() === $("content")
+        getRoot() === $("modalBody") ||
+        ((view === "store" || view === "downloads") &&
+        getRoot() === $("content"))
     ) {
         element.scrollIntoView({
             block: "nearest",
@@ -384,7 +385,8 @@ function move(direction) {
         }
 
     } else {
-        target += sign;
+        deckStoreMove(direction, items, current);
+        return;
     }
 
     target = clamp(target,0,items.length-1);
