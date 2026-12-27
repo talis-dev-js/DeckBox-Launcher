@@ -36,6 +36,14 @@ function pollGamepad() {
     );
 
     
+    /* TOUR-001 — экскурсия владеет вводом */
+    if (window.DeckTour && window.DeckTour.active()) {
+        previousButtons = [];
+        held = "";
+        requestAnimationFrame(pollGamepad);
+        return;
+    }
+
     /* DECKBOX_AMBIENT_NATIVE_V2 — input gate */
 
     if (

@@ -15,6 +15,7 @@ const developmentMode =
 const defaults = {
     
     configured: false,
+    tourDone: false,
 
     favoriteApps: [],
     launchHistory: [],

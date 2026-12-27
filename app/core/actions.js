@@ -349,6 +349,10 @@ async function action(value) {
             window.DeckI18n.toggle();
             break;
 
+        case "tour-again":
+            window.DeckTour?.start();
+            break;
+
         case "setup-finish":
             config.configured = true;
 
@@ -361,6 +365,7 @@ async function action(value) {
             open("home",false);
 
             notify("Добро пожаловать в DeckBox!");
+            if (window.DeckTour && !config.tourDone) window.DeckTour.start();
             break;
 
         case "add-magnet":
